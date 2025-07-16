@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { clsx } from "clsx";
 import {
-  Search,
   Bell,
   Menu,
   X,
@@ -18,24 +17,34 @@ import {
 } from "lucide-react";
 import type { RootState, AppDispatch } from "../../store/store";
 import { logout } from "../../store/slices/authSlice";
-import ThemeToggle from "../ui/ThemeToggle";
 import Button from "../ui/Button";
 
 interface HeaderProps {
   onMenuToggle?: () => void;
   showMobileMenu?: boolean;
+  activeTab?: string;
+  setActiveTab?: (tab: string) => void;
+  navItems?: string[];
 }
 
 const Header: React.FC<HeaderProps> = ({
   onMenuToggle,
   showMobileMenu = false,
+  activeTab = "Dashboard",
+  setActiveTab,
+  navItems = [
+    "Dashboard",
+    "Internship Progress",
+    "Coursers",
+    "Support",
+    "Queries",
+    "Leave",
+  ],
 }) => {
   const navigate = useNavigate();
   const dispatch = useDispatch<AppDispatch>();
   const { user } = useSelector((state: RootState) => state.auth);
-  const { isDarkMode } = useSelector((state: RootState) => state.theme);
 
-  const [searchQuery, setSearchQuery] = useState("");
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifications] = useState([
@@ -67,10 +76,32 @@ const Header: React.FC<HeaderProps> = ({
     navigate("/login");
   };
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate(`/search?q=${encodeURIComponent(searchQuery)}`);
+  const handleNavItemClick = (item: string) => {
+    if (setActiveTab) {
+      setActiveTab(item);
+    }
+    // Handle routing here if needed
+    switch (item) {
+      case "Dashboard":
+        navigate("/dashboard");
+        break;
+      case "Internship Progress":
+        navigate("/internship-progress");
+        break;
+      case "Coursers":
+        navigate("/courses");
+        break;
+      case "Support":
+        navigate("/support");
+        break;
+      case "Queries":
+        navigate("/queries");
+        break;
+      case "Leave":
+        navigate("/leave");
+        break;
+      default:
+        break;
     }
   };
 
@@ -96,12 +127,13 @@ const Header: React.FC<HeaderProps> = ({
     <header className="bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          {/* Left Section */}
+          {/* Left Section - Logo and Mobile Menu */}
           <div className="flex items-center">
             {/* Mobile Menu Button */}
             <button
               onClick={onMenuToggle}
-              className="lg:hidden p-2 rounded-lg text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+              className="lg:hidden p-2 rounded-lg text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors mr-2"
+              aria-label="Toggle mobile menu"
             >
               {showMobileMenu ? (
                 <X className="h-6 w-6" />
@@ -111,39 +143,48 @@ const Header: React.FC<HeaderProps> = ({
             </button>
 
             {/* Logo */}
-            <Link to="/dashboard" className="flex items-center ml-2 lg:ml-0">
-              <div className="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center mr-3">
-                <span className="text-white font-bold text-sm">K</span>
+            <Link to="/dashboard" className="flex items-center">
+              <div className="w-8 h-8 bg-indigo-700 rounded-xl flex items-center justify-center mr-3">
+                <svg
+                  className="w-5 h-5 text-white"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    d="M12 4v16m0 0l-6-6m6 6l6-6"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </div>
-              <span className="text-xl font-bold text-gray-900 dark:text-white hidden sm:block">
+              <span className="text-xl font-semibold text-gray-900 dark:text-white">
                 Knovista
               </span>
             </Link>
           </div>
 
-          {/* Search Bar */}
-          <div className="flex-1 max-w-md mx-4 lg:mx-8">
-            <form onSubmit={handleSearch}>
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search courses, lessons..."
-                  className="w-full pl-10 pr-4 py-2 bg-gray-100 dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 text-gray-900 dark:text-white placeholder-gray-500 dark:placeholder-gray-400 transition-colors"
-                />
-              </div>
-            </form>
-          </div>
+          {/* Center - Navigation (Desktop only) */}
+          <nav className="hidden lg:flex space-x-8">
+            {navItems.map((item) => (
+              <button
+                key={item}
+                onClick={() => handleNavItemClick(item)}
+                className={clsx(
+                  "px-3 py-2 text-sm font-medium transition-colors border-b-2",
+                  activeTab === item
+                    ? "text-indigo-700 dark:text-indigo-400 border-indigo-700 dark:border-indigo-400"
+                    : "text-gray-700 dark:text-gray-300 hover:text-indigo-700 dark:hover:text-indigo-400 border-transparent"
+                )}
+              >
+                {item}
+              </button>
+            ))}
+          </nav>
 
-          {/* Right Section */}
-          <div className="flex items-center space-x-2 lg:space-x-4">
-            {/* Theme Toggle */}
-            <div className="hidden sm:block">
-              <ThemeToggle variant="button" size="md" />
-            </div>
-
+          {/* Right Section - Notifications and User */}
+          <div className="flex items-center space-x-4">
             {/* Notifications */}
             <div className="relative">
               <button
@@ -172,7 +213,7 @@ const Header: React.FC<HeaderProps> = ({
                           Notifications
                         </h3>
                         {unreadCount > 0 && (
-                          <span className="text-sm text-primary-600 dark:text-primary-400">
+                          <span className="text-sm text-indigo-600 dark:text-indigo-400">
                             {unreadCount} new
                           </span>
                         )}
@@ -185,7 +226,7 @@ const Header: React.FC<HeaderProps> = ({
                           className={clsx(
                             "p-4 border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors cursor-pointer",
                             notification.unread &&
-                              "bg-primary-50 dark:bg-primary-900/20"
+                              "bg-indigo-50 dark:bg-indigo-900/20"
                           )}
                         >
                           <div className="flex items-start space-x-3">
@@ -193,7 +234,7 @@ const Header: React.FC<HeaderProps> = ({
                               className={clsx(
                                 "w-2 h-2 rounded-full mt-2",
                                 notification.unread
-                                  ? "bg-primary-600"
+                                  ? "bg-indigo-600"
                                   : "bg-gray-300"
                               )}
                             />
@@ -226,21 +267,9 @@ const Header: React.FC<HeaderProps> = ({
             <div className="relative">
               <button
                 onClick={() => setShowUserMenu(!showUserMenu)}
-                className="flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                className="w-8 h-8 bg-orange-400 rounded-full flex items-center justify-center hover:bg-orange-500 transition-colors"
               >
-                <div className="w-8 h-8 bg-primary-600 rounded-full flex items-center justify-center">
-                  <span className="text-white text-sm font-medium">
-                    {user?.name?.charAt(0)?.toUpperCase() || "U"}
-                  </span>
-                </div>
-                <div className="hidden md:block text-left">
-                  <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                    {user?.name || "User"}
-                  </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 capitalize">
-                    {user?.role || "Student"}
-                  </p>
-                </div>
+                <User size={16} className="text-white" />
               </button>
 
               {/* User Dropdown */}
@@ -251,6 +280,14 @@ const Header: React.FC<HeaderProps> = ({
                     onClick={() => setShowUserMenu(false)}
                   />
                   <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-20">
+                    <div className="p-4 border-b border-gray-200 dark:border-gray-700">
+                      <p className="text-sm font-medium text-gray-900 dark:text-white">
+                        {user?.name || "Midhun"}
+                      </p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 capitalize">
+                        {user?.role || "Student"}
+                      </p>
+                    </div>
                     <div className="py-2">
                       {userMenuItems.map((item, index) => (
                         <Link
@@ -289,6 +326,28 @@ const Header: React.FC<HeaderProps> = ({
             </div>
           </div>
         </div>
+
+        {/* Mobile Navigation Menu */}
+        {showMobileMenu && (
+          <div className="lg:hidden border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+            <div className="px-4 py-2 space-y-1">
+              {navItems.map((item) => (
+                <button
+                  key={item}
+                  onClick={() => handleNavItemClick(item)}
+                  className={clsx(
+                    "block w-full text-left px-3 py-2 text-sm font-medium rounded-md transition-colors",
+                    activeTab === item
+                      ? "text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20"
+                      : "text-gray-700 dark:text-gray-300 hover:text-indigo-700 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-700"
+                  )}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </header>
   );

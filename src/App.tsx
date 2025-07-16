@@ -9,8 +9,8 @@ import Login from "./pages/auth/Login";
 import Register from "./pages/auth/Register";
 import StudentDashboard from "./pages/dashboard/StudentDashboard";
 import AdminDashboard from "./pages/dashboard/AdminDashboard";
-import CourseList from "./pages/courses/CourseList";
-import CourseDetail from "./pages/courses/CourseDetails";
+import CoursePage from "./pages/courses/CoursePage";
+import SupportPage from "./pages/support/SupportPage";
 
 // Layout
 import Layout from "./components/layout/Layout";
@@ -84,7 +84,7 @@ function App() {
   };
 
   return (
-    <div className={`min-h-screen ${isDarkMode ? "dark" : ""}`}>
+    <div className={`h-full ${isDarkMode ? "dark" : ""}`}>
       <Routes>
         {/* Public Routes */}
         <Route
@@ -127,23 +127,190 @@ function App() {
           }
         />
 
+        {/* Course Routes */}
         <Route
           path="/courses"
           element={
             <ProtectedRoute>
               <Layout>
-                <CourseList />
+                <CoursePage />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Support Route */}
+        <Route
+          path="/support"
+          element={
+            <ProtectedRoute>
+              <Layout>
+                <SupportPage />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Additional Routes for Navigation Items */}
+        <Route
+          path="/internship-progress"
+          element={
+            <ProtectedRoute>
+              <Layout>
+                <div className="p-6">
+                  <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                    Internship Progress
+                  </h1>
+                  <p className="text-gray-600 dark:text-gray-400 mt-2">
+                    Track your internship progress and milestones here.
+                  </p>
+                </div>
               </Layout>
             </ProtectedRoute>
           }
         />
 
         <Route
-          path="/courses/:id"
+          path="/queries"
           element={
             <ProtectedRoute>
               <Layout>
-                <CourseDetail />
+                <div className="p-6">
+                  <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                    Queries
+                  </h1>
+                  <p className="text-gray-600 dark:text-gray-400 mt-2">
+                    View and manage your queries here.
+                  </p>
+                </div>
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/leave"
+          element={
+            <ProtectedRoute>
+              <Layout>
+                <div className="p-6">
+                  <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                    Leave Management
+                  </h1>
+                  <p className="text-gray-600 dark:text-gray-400 mt-2">
+                    Request and manage your leave applications here.
+                  </p>
+                </div>
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Settings and Profile Routes */}
+        <Route
+          path="/settings"
+          element={
+            <ProtectedRoute>
+              <Layout>
+                <div className="p-6">
+                  <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                    Settings
+                  </h1>
+                  <p className="text-gray-600 dark:text-gray-400 mt-2">
+                    Manage your account settings and preferences.
+                  </p>
+                </div>
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <Layout>
+                <div className="p-6">
+                  <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                    Profile
+                  </h1>
+                  <p className="text-gray-600 dark:text-gray-400 mt-2">
+                    View and edit your profile information.
+                  </p>
+                </div>
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/progress"
+          element={
+            <ProtectedRoute>
+              <Layout>
+                <div className="p-6">
+                  <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                    Learning Progress
+                  </h1>
+                  <p className="text-gray-600 dark:text-gray-400 mt-2">
+                    Track your learning progress and achievements.
+                  </p>
+                </div>
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/help"
+          element={
+            <ProtectedRoute>
+              <Layout>
+                <div className="p-6">
+                  <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                    Help & Support
+                  </h1>
+                  <p className="text-gray-600 dark:text-gray-400 mt-2">
+                    Find answers to frequently asked questions and get help.
+                  </p>
+                </div>
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Admin Routes */}
+        <Route
+          path="/admin/users"
+          element={
+            <ProtectedRoute adminOnly>
+              <Layout>
+                <div className="p-6">
+                  <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                    User Management
+                  </h1>
+                  <p className="text-gray-600 dark:text-gray-400 mt-2">
+                    Manage users, students, and instructors.
+                  </p>
+                </div>
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/reports"
+          element={
+            <ProtectedRoute adminOnly>
+              <Layout>
+                <div className="p-6">
+                  <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+                    Reports
+                  </h1>
+                  <p className="text-gray-600 dark:text-gray-400 mt-2">
+                    View detailed reports and analytics.
+                  </p>
+                </div>
               </Layout>
             </ProtectedRoute>
           }

@@ -3,29 +3,31 @@ import { useSelector } from "react-redux";
 import { clsx } from "clsx";
 import type { RootState } from "../../store/store";
 import Header from "./Header";
-import Sidebar from "./Sidebar";
 
 interface LayoutProps {
   children: React.ReactNode;
   className?: string;
-  sidebarCollapsed?: boolean;
   showBreadcrumbs?: boolean;
-}
-
-interface BreadcrumbItem {
-  label: string;
-  href?: string;
 }
 
 const Layout: React.FC<LayoutProps> = ({
   children,
   className,
-  sidebarCollapsed = false,
   showBreadcrumbs = false,
 }) => {
   const { isDarkMode } = useSelector((state: RootState) => state.theme);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [activeTab, setActiveTab] = useState("Dashboard");
+
+  const navItems = [
+    "Dashboard",
+    "Internship Progress",
+    "Coursers",
+    "Support",
+    "Queries",
+    "Leave",
+  ];
 
   // Handle responsive behavior
   useEffect(() => {
@@ -38,31 +40,27 @@ const Layout: React.FC<LayoutProps> = ({
     return () => window.removeEventListener("resize", checkScreenSize);
   }, []);
 
-  // Close sidebar when screen size changes to desktop
+  // Close mobile menu when screen size changes to desktop
   useEffect(() => {
     if (!isMobile) {
-      setSidebarOpen(false);
+      setMobileMenuOpen(false);
     }
   }, [isMobile]);
 
-  // Close sidebar on mobile when route changes
+  // Close mobile menu when route changes
   useEffect(() => {
     if (isMobile) {
-      setSidebarOpen(false);
+      setMobileMenuOpen(false);
     }
-  }, [children]); // This will trigger when the route changes
+  }, [children]);
 
-  const handleSidebarToggle = () => {
-    setSidebarOpen(!sidebarOpen);
+  const handleMobileMenuToggle = () => {
+    setMobileMenuOpen(!mobileMenuOpen);
   };
 
-  const handleSidebarClose = () => {
-    setSidebarOpen(false);
-  };
-
-  // Prevent body scroll when mobile sidebar is open
+  // Prevent body scroll when mobile menu is open
   useEffect(() => {
-    if (isMobile && sidebarOpen) {
+    if (isMobile && mobileMenuOpen) {
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "unset";
@@ -71,7 +69,7 @@ const Layout: React.FC<LayoutProps> = ({
     return () => {
       document.body.style.overflow = "unset";
     };
-  }, [isMobile, sidebarOpen]);
+  }, [isMobile, mobileMenuOpen]);
 
   return (
     <div
@@ -81,110 +79,110 @@ const Layout: React.FC<LayoutProps> = ({
       )}
     >
       {/* Header */}
-      <Header onMenuToggle={handleSidebarToggle} showMobileMenu={sidebarOpen} />
+      <Header
+        onMenuToggle={handleMobileMenuToggle}
+        showMobileMenu={mobileMenuOpen}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        navItems={navItems}
+      />
 
-      <div className="flex h-[calc(100vh-4rem)]">
-        {" "}
-        {/* Subtract header height */}
-        {/* Sidebar */}
-        <Sidebar
-          isOpen={isMobile ? sidebarOpen : !sidebarCollapsed}
-          onClose={handleSidebarClose}
+      {/* Mobile Menu Overlay */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 bg-black bg-opacity-50 z-20 lg:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+          aria-hidden="true"
         />
-        {/* Main Content Area */}
-        <main
-          className={clsx(
-            "flex-1 flex flex-col overflow-hidden transition-all duration-300",
-            !isMobile && !sidebarCollapsed && "lg:ml-0", // Sidebar is static on desktop
-            className
-          )}
-        >
-          {/* Breadcrumbs (optional) */}
-          {showBreadcrumbs && (
-            <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 sm:px-6 lg:px-8 py-3">
-              <nav className="flex" aria-label="Breadcrumb">
-                <ol className="flex items-center space-x-2">
-                  <li>
-                    <div className="flex items-center">
-                      <a
-                        href="/dashboard"
-                        className="text-sm font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-                      >
-                        Dashboard
-                      </a>
-                    </div>
-                  </li>
-                  <li>
-                    <div className="flex items-center">
-                      <svg
-                        className="flex-shrink-0 h-4 w-4 text-gray-400"
-                        viewBox="0 0 20 20"
-                        fill="currentColor"
-                      >
-                        <path
-                          fillRule="evenodd"
-                          d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
-                          clipRule="evenodd"
-                        />
-                      </svg>
-                      <span className="ml-2 text-sm font-medium text-gray-900 dark:text-gray-100">
-                        Current Page
-                      </span>
-                    </div>
-                  </li>
-                </ol>
-              </nav>
-            </div>
-          )}
-
-          {/* Page Content */}
-          <div className="flex-1 overflow-y-auto">
-            <div className="h-full">{children}</div>
-          </div>
-
-          {/* Footer (optional) */}
-          <footer className="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 px-4 sm:px-6 lg:px-8 py-4">
-            <div className="flex flex-col sm:flex-row justify-between items-center">
-              <div className="flex items-center space-x-4 text-sm text-gray-500 dark:text-gray-400">
-                <span>© 2025 Knovista. All rights reserved.</span>
-              </div>
-              <div className="flex items-center space-x-4 mt-2 sm:mt-0">
-                <a
-                  href="/privacy"
-                  className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-                >
-                  Privacy Policy
-                </a>
-                <a
-                  href="/terms"
-                  className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-                >
-                  Terms of Service
-                </a>
-                <a
-                  href="/support"
-                  className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-                >
-                  Support
-                </a>
-              </div>
-            </div>
-          </footer>
-        </main>
-      </div>
-
-      {/* Loading Overlay (optional) */}
-      {/* You can add this for page transitions */}
-      {/* 
-      {isLoading && (
-        <div className="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-gray-800 rounded-lg p-6 flex items-center space-x-3">
-            <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary-600"></div>
-            <span className="text-gray-900 dark:text-white">Loading...</span>
-          </div>
-        </div>
       )}
-      */}
+
+      {/* Main Content Area */}
+      <main className={clsx("flex-1 flex flex-col min-h-screen", className)}>
+        {/* Breadcrumbs (optional) */}
+        {showBreadcrumbs && (
+          <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 sm:px-6 lg:px-8 py-3">
+            <nav className="flex max-w-7xl mx-auto" aria-label="Breadcrumb">
+              <ol className="flex items-center space-x-2">
+                <li>
+                  <div className="flex items-center">
+                    <a
+                      href="/dashboard"
+                      className="text-sm font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                    >
+                      Dashboard
+                    </a>
+                  </div>
+                </li>
+                <li>
+                  <div className="flex items-center">
+                    <svg
+                      className="flex-shrink-0 h-4 w-4 text-gray-400"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                    <span className="ml-2 text-sm font-medium text-gray-900 dark:text-gray-100">
+                      {activeTab}
+                    </span>
+                  </div>
+                </li>
+              </ol>
+            </nav>
+          </div>
+        )}
+
+        {/* Page Content */}
+        <div className="flex-1">{children}</div>
+
+        {/* Footer */}
+        <footer className="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 px-4 sm:px-6 lg:px-8 py-6 mt-auto">
+          <div className="max-w-7xl mx-auto">
+            <div className="flex flex-col md:flex-row justify-between items-center">
+              <div className="flex flex-wrap justify-center md:justify-start space-x-6 mb-4 md:mb-0">
+                {navItems.map((item) => (
+                  <button
+                    key={item}
+                    onClick={() => setActiveTab(item)}
+                    className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 transition-colors"
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+              <div className="flex items-center space-x-4 mt-2 md:mt-0">
+                <span className="text-sm text-gray-500 dark:text-gray-400">
+                  © 2025 Knovista. All rights reserved.
+                </span>
+                <div className="flex items-center space-x-4">
+                  <a
+                    href="/privacy"
+                    className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                  >
+                    Privacy Policy
+                  </a>
+                  <a
+                    href="/terms"
+                    className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                  >
+                    Terms of Service
+                  </a>
+                  <a
+                    href="/support"
+                    className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                  >
+                    Support
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </footer>
+      </main>
 
       {/* Toast Notifications Container */}
       <div
@@ -231,7 +229,7 @@ const ScrollToTopButton: React.FC = () => {
   return (
     <button
       onClick={scrollToTop}
-      className="fixed bottom-8 right-8 bg-primary-600 hover:bg-primary-700 text-white rounded-full p-3 shadow-lg transition-all duration-200 z-40 hover:scale-110"
+      className="fixed bottom-8 right-8 bg-indigo-700 hover:bg-indigo-800 text-white rounded-full p-3 shadow-lg transition-all duration-200 z-40 hover:scale-110"
       aria-label="Scroll to top"
     >
       <svg
@@ -252,6 +250,3 @@ const ScrollToTopButton: React.FC = () => {
 };
 
 export default Layout;
-
-// Export individual components for flexibility
-export { Header, Sidebar };
