@@ -162,15 +162,7 @@ export interface Course extends BaseCourse {
 }
 
 export interface CourseDetail extends Course {
-  instructor: {
-    id: string;
-    name: string;
-    avatar?: string;
-    bio?: string;
-    rating: number;
-    studentsCount: number;
-    coursesCount: number;
-  };
+  instructor: any;
   sections: CourseSection[];
   reviews: CourseReview[];
   faqs: FAQ[];
@@ -439,17 +431,6 @@ export interface LoginForm {
   email: string;
   password: string;
   rememberMe: boolean;
-}
-
-export interface RegisterForm {
-  firstName: string;
-  lastName: string;
-  email: string;
-  password: string;
-  confirmPassword: string;
-  role: UserRole;
-  agreeToTerms: boolean;
-  newsletter: boolean;
 }
 
 export interface ForgotPasswordForm {

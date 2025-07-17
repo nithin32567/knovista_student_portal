@@ -6,7 +6,6 @@ import { setTheme } from "./store/slices/themeSlice";
 
 // Pages
 import Login from "./pages/auth/Login";
-import Register from "./pages/auth/Register";
 import StudentDashboard from "./pages/dashboard/StudentDashboard";
 import AdminDashboard from "./pages/dashboard/AdminDashboard";
 import CoursePage from "./pages/courses/CoursePage";
@@ -92,14 +91,6 @@ function App() {
           element={
             <PublicRoute>
               <Login />
-            </PublicRoute>
-          }
-        />
-        <Route
-          path="/register"
-          element={
-            <PublicRoute>
-              <Register />
             </PublicRoute>
           }
         />

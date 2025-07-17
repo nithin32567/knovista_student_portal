@@ -133,7 +133,7 @@ class AuthService {
   // Logout user
   async logout(): Promise<{ success: boolean }> {
     try {
-      const response = await fetch(`${API_BASE_URL}/auth/logout`, {
+      await fetch(`${API_BASE_URL}/auth/logout`, {
         method: "POST",
         headers: this.getAuthHeaders(),
       });

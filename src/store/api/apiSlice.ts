@@ -176,7 +176,7 @@ export const apiSlice = createApi({
 
     getCourseById: builder.query<Course, string>({
       query: (id) => `/courses/${id}`,
-      providesTags: (result, error, id) => [{ type: "Course", id }],
+      providesTags: (_result, _error, id) => [{ type: "Course", id }],
     }),
 
     getEnrolledCourses: builder.query<EnrolledCourse[], void>({
@@ -211,7 +211,7 @@ export const apiSlice = createApi({
       { courseId: string }
     >({
       query: ({ courseId }) => `/courses/${courseId}/progress`,
-      providesTags: (result, error, { courseId }) => [
+      providesTags: (_result, _error, { courseId }) => [
         { type: "Progress", id: courseId },
       ],
     }),
@@ -230,7 +230,7 @@ export const apiSlice = createApi({
         method: "PUT",
         body: { completed: data.completed, timeSpent: data.timeSpent },
       }),
-      invalidatesTags: (result, error, { courseId }) => [
+      invalidatesTags: (_result, _error, { courseId }) => [
         { type: "Progress", id: courseId },
         "Enrollment",
       ],
@@ -254,7 +254,7 @@ export const apiSlice = createApi({
       { courseId: string }
     >({
       query: ({ courseId }) => `/courses/${courseId}/sections`,
-      providesTags: (result, error, { courseId }) => [
+      providesTags: (_result, _error, { courseId }) => [
         { type: "Course", id: courseId },
       ],
     }),
@@ -305,7 +305,7 @@ export const apiSlice = createApi({
         method: "PUT",
         body: data,
       }),
-      invalidatesTags: (result, error, { id }) => [
+      invalidatesTags: (_result, _error, { id }) => [
         { type: "Course", id },
         "Course",
       ],

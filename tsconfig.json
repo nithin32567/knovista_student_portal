@@ -79,11 +79,10 @@
 
     /* Error Reporting */
     "noErrorTruncation": true,
-    "preserveValueImports": true,
 
     /* Type Acquisition */
     "typeRoots": ["./node_modules/@types", "./src/types"],
-    "types": ["vite/client", "node", "react", "react-dom", "@types/jest"]
+    "types": ["vite/client", "node", "react", "react-dom"]
   },
 
   "include": [
