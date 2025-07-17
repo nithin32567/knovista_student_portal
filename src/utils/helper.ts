@@ -315,15 +315,15 @@ export const isValidFileType = (
 };
 
 export const isImageFile = (file: File): boolean => {
-  return isValidFileType(file, FILE_UPLOAD.ALLOWED_IMAGE_TYPES);
+  return isValidFileType(file, FILE_UPLOAD.ALLOWED_IMAGE_TYPES as any);
 };
 
 export const isVideoFile = (file: File): boolean => {
-  return isValidFileType(file, FILE_UPLOAD.ALLOWED_VIDEO_TYPES);
+  return isValidFileType(file, FILE_UPLOAD.ALLOWED_VIDEO_TYPES as any);
 };
 
 export const isDocumentFile = (file: File): boolean => {
-  return isValidFileType(file, FILE_UPLOAD.ALLOWED_DOCUMENT_TYPES);
+  return isValidFileType(file, FILE_UPLOAD.ALLOWED_DOCUMENT_TYPES as any);
 };
 
 // Color Utilities
