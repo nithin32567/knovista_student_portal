@@ -1,9 +1,17 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../store/store";
 
 const StudentDashboard: React.FC = () => {
   const { user } = useSelector((state: RootState) => state.auth);
+  const [isVisible, setIsVisible] = useState(false);
+  const [hoveredCourse, setHoveredCourse] = useState<number | null>(null);
+
+  // Animation trigger
+  useEffect(() => {
+    const timer = setTimeout(() => setIsVisible(true), 100);
+    return () => clearTimeout(timer);
+  }, []);
 
   const courses = [
     {
@@ -26,24 +34,54 @@ const StudentDashboard: React.FC = () => {
   return (
     <div className="bg-gray-50 min-h-screen">
       {/* Header Section */}
-      <div className="bg-indigo-700 py-4 px-4 md:px-8">
+      <div
+        className={`
+        bg-gradient-to-r from-indigo-700 to-indigo-800 py-4 px-4 md:px-8
+        transform transition-all duration-700 ease-out
+        ${isVisible ? "translate-y-0 opacity-100" : "-translate-y-4 opacity-0"}
+      `}
+      >
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between">
-          <div className="flex items-center space-x-3 mb-2 md:mb-0">
-            <span className="text-2xl">🌞</span>
+          <div
+            className={`
+            flex items-center space-x-3 mb-2 md:mb-0
+            transform transition-all duration-500 ease-out
+            ${
+              isVisible
+                ? "translate-x-0 opacity-100"
+                : "-translate-x-4 opacity-0"
+            }
+          `}
+            style={{ transitionDelay: "200ms" }}
+          >
+            <span className="text-2xl animate-bounce-soft">🌞</span>
             <span className="text-lg text-white font-medium">
               Good Morning,{" "}
-              <span className="text-yellow-300 font-semibold">
+              <span className="text-yellow-300 font-semibold hover:text-yellow-200 transition-colors duration-200">
                 {user?.name || "Midhun"}
               </span>
             </span>
-            <span className="ml-2 text-white text-sm">Dashboard</span>
+            <span className="ml-2 text-white text-sm opacity-80">
+              Dashboard
+            </span>
           </div>
-          <div className="flex items-center space-x-6 text-white text-sm">
-            <span>
+          <div
+            className={`
+            flex items-center space-x-6 text-white text-sm
+            transform transition-all duration-500 ease-out
+            ${
+              isVisible
+                ? "translate-x-0 opacity-100"
+                : "translate-x-4 opacity-0"
+            }
+          `}
+            style={{ transitionDelay: "400ms" }}
+          >
+            <span className="hover:text-yellow-300 transition-colors duration-200">
               Videos:{" "}
               <span className="font-semibold text-yellow-300">20/45</span>
             </span>
-            <span>
+            <span className="hover:text-yellow-300 transition-colors duration-200">
               Expires on:{" "}
               <span className="font-semibold text-yellow-300">28-06-2026</span>
             </span>
@@ -54,10 +92,18 @@ const StudentDashboard: React.FC = () => {
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 md:px-8 py-6">
         {/* Streak & Progress Bar */}
-        <div className="bg-white rounded-xl shadow p-4 flex flex-col md:flex-row md:items-center md:justify-between mb-6">
+        <div
+          className={`
+          bg-white rounded-xl shadow-sm hover:shadow-md p-4 
+          flex flex-col md:flex-row md:items-center md:justify-between mb-6
+          transform transition-all duration-500 ease-out hover:scale-[1.01]
+          ${isVisible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}
+        `}
+          style={{ transitionDelay: "300ms" }}
+        >
           <div className="flex items-center space-x-4 mb-4 md:mb-0">
             <svg
-              className="w-8 h-8 text-indigo-700"
+              className="w-8 h-8 text-indigo-700 animate-pulse-slow"
               fill="none"
               viewBox="0 0 24 24"
             >
@@ -81,134 +127,144 @@ const StudentDashboard: React.FC = () => {
               </span>
               <span className="text-gray-500 text-xs">60% completed</span>
             </div>
-            <div className="w-full bg-gray-200 rounded-full h-3">
+            <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
               <div
-                className="bg-indigo-700 h-3 rounded-full"
-                style={{ width: "60%" }}
+                className="bg-gradient-to-r from-indigo-600 to-indigo-700 h-3 rounded-full transition-all duration-1000 ease-out animate-gradient"
+                style={{
+                  width: isVisible ? "60%" : "0%",
+                  transitionDelay: "800ms",
+                }}
               ></div>
             </div>
           </div>
-          <button className="mt-4 md:mt-0 bg-indigo-700 text-white px-4 py-2 rounded font-semibold hover:bg-indigo-800 transition">
+          <button className="mt-4 md:mt-0 bg-gradient-to-r from-indigo-700 to-indigo-800 text-white px-4 py-2 rounded-lg font-semibold hover:from-indigo-800 hover:to-indigo-900 transition-all duration-200 transform hover:scale-105 active:scale-95 shadow-sm hover:shadow-md">
             Go to Next Chapter
           </button>
         </div>
 
         {/* Quick Actions */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-          <div className="bg-white rounded-xl shadow p-4 flex flex-col items-center">
-            <svg
-              className="w-6 h-6 text-indigo-700 mb-2"
-              fill="none"
-              viewBox="0 0 24 24"
+          {[
+            {
+              icon: (
+                <path
+                  d="M8 17l4 4 4-4m-4-5v9"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              ),
+              title: "Total Leaves Taken",
+              value: "05",
+              action: "View All",
+            },
+            {
+              icon: (
+                <path
+                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              ),
+              title: "Request for a Leave",
+              action: "Request",
+            },
+            {
+              icon: (
+                <path
+                  d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              ),
+              title: "Course Extension",
+              action: "Create Request",
+            },
+            {
+              icon: (
+                <>
+                  <path
+                    d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1-1 1.5-1 2.5V15h-7v-2.5c0-1-1-1.5-1-2.5 0-1.657 1.79-3 4-3 1.742 0 3.223.835 3.772 2z"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M10.29 21.359a1 1 0 001.42 0l4.95-4.95a1 1 0 000-1.42L12 10.34l-4.66 4.65a1 1 0 000 1.42l4.95 4.95z"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </>
+              ),
+              title: "Support Center",
+              action: "Click Here",
+            },
+          ].map((item, index) => (
+            <div
+              key={index}
+              className={`
+                bg-white rounded-xl shadow-sm hover:shadow-lg p-4 
+                flex flex-col items-center group cursor-pointer
+                transform transition-all duration-300 ease-out
+                hover:scale-105 hover:-translate-y-1
+                ${
+                  isVisible
+                    ? "translate-y-0 opacity-100"
+                    : "translate-y-4 opacity-0"
+                }
+              `}
+              style={{ transitionDelay: `${400 + index * 100}ms` }}
             >
-              <path
-                d="M8 17l4 4 4-4m-4-5v9"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span className="text-gray-700 text-sm font-medium text-center">
-              Total Leaves Taken
-            </span>
-            <span className="text-indigo-700 text-2xl font-bold mt-1">05</span>
-            <a
-              href="#"
-              className="text-indigo-700 text-xs mt-2 hover:underline"
-            >
-              View All
-            </a>
-          </div>
-
-          <div className="bg-white rounded-xl shadow p-4 flex flex-col items-center">
-            <svg
-              className="w-6 h-6 text-indigo-700 mb-2"
-              fill="none"
-              viewBox="0 0 24 24"
-            >
-              <path
-                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span className="text-gray-700 text-sm font-medium text-center">
-              Request for a Leave
-            </span>
-            <a
-              href="#"
-              className="text-indigo-700 text-xs mt-4 hover:underline"
-            >
-              Request
-            </a>
-          </div>
-
-          <div className="bg-white rounded-xl shadow p-4 flex flex-col items-center">
-            <svg
-              className="w-6 h-6 text-indigo-700 mb-2"
-              fill="none"
-              viewBox="0 0 24 24"
-            >
-              <path
-                d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span className="text-gray-700 text-sm font-medium text-center">
-              Course Extension
-            </span>
-            <a
-              href="#"
-              className="text-indigo-700 text-xs mt-4 hover:underline"
-            >
-              Create Request
-            </a>
-          </div>
-
-          <div className="bg-white rounded-xl shadow p-4 flex flex-col items-center">
-            <svg
-              className="w-6 h-6 text-indigo-700 mb-2"
-              fill="none"
-              viewBox="0 0 24 24"
-            >
-              <path
-                d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1-1 1.5-1 2.5V15h-7v-2.5c0-1-1-1.5-1-2.5 0-1.657 1.79-3 4-3 1.742 0 3.223.835 3.772 2z"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M10.29 21.359a1 1 0 001.42 0l4.95-4.95a1 1 0 000-1.42L12 10.34l-4.66 4.65a1 1 0 000 1.42l4.95 4.95z"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span className="text-gray-700 text-sm font-medium text-center">
-              Support Center
-            </span>
-            <a
-              href="#"
-              className="text-indigo-700 text-xs mt-4 hover:underline"
-            >
-              Click Here
-            </a>
-          </div>
+              <svg
+                className="w-6 h-6 text-indigo-700 mb-2 transition-transform duration-200 group-hover:scale-110"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                {item.icon}
+              </svg>
+              <span className="text-gray-700 text-sm font-medium text-center transition-colors duration-200 group-hover:text-indigo-700">
+                {item.title}
+              </span>
+              {item.value && (
+                <span className="text-indigo-700 text-2xl font-bold mt-1 transition-transform duration-200 group-hover:scale-110">
+                  {item.value}
+                </span>
+              )}
+              <a
+                href="#"
+                className="text-indigo-700 text-xs mt-2 hover:underline transition-all duration-200 hover:text-indigo-800"
+              >
+                {item.action}
+              </a>
+            </div>
+          ))}
         </div>
 
         {/* Progress & Quote Section */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           {/* Program Progress */}
-          <div className="bg-white rounded-xl shadow p-6 flex flex-col items-center">
-            <span className="text-gray-700 font-semibold mb-2">
+          <div
+            className={`
+            bg-white rounded-xl shadow-sm hover:shadow-md p-6 
+            flex flex-col items-center group
+            transform transition-all duration-500 ease-out hover:scale-105
+            ${
+              isVisible
+                ? "translate-y-0 opacity-100"
+                : "translate-y-4 opacity-0"
+            }
+          `}
+            style={{ transitionDelay: "600ms" }}
+          >
+            <span className="text-gray-700 font-semibold mb-2 group-hover:text-indigo-700 transition-colors duration-200">
               Program Progress
             </span>
             <div className="relative w-32 h-32 flex items-center justify-center">
@@ -232,17 +288,35 @@ const StudentDashboard: React.FC = () => {
                   strokeWidth="10"
                   fill="none"
                   strokeDasharray="282.74"
-                  strokeDashoffset="113.1"
+                  strokeDashoffset={isVisible ? "113.1" : "282.74"}
                   strokeLinecap="round"
+                  className="transition-all duration-2000 ease-out"
+                  style={{ transitionDelay: "1000ms" }}
                 />
               </svg>
-              <span className="text-3xl font-bold text-indigo-700">60%</span>
+              <span className="text-3xl font-bold text-indigo-700 transition-transform duration-200 group-hover:scale-110">
+                60%
+              </span>
             </div>
           </div>
 
           {/* Placements */}
-          <div className="bg-white rounded-xl shadow p-6 flex flex-col items-center">
-            <span className="text-gray-700 font-semibold mb-2">Placements</span>
+          <div
+            className={`
+            bg-white rounded-xl shadow-sm hover:shadow-md p-6 
+            flex flex-col items-center group
+            transform transition-all duration-500 ease-out hover:scale-105
+            ${
+              isVisible
+                ? "translate-y-0 opacity-100"
+                : "translate-y-4 opacity-0"
+            }
+          `}
+            style={{ transitionDelay: "700ms" }}
+          >
+            <span className="text-gray-700 font-semibold mb-2 group-hover:text-indigo-700 transition-colors duration-200">
+              Placements
+            </span>
             <div className="relative w-32 h-32 flex items-center justify-center">
               <svg
                 className="absolute top-0 left-0 w-full h-full transform -rotate-90"
@@ -264,23 +338,39 @@ const StudentDashboard: React.FC = () => {
                   strokeWidth="10"
                   fill="none"
                   strokeDasharray="282.74"
-                  strokeDashoffset="169.64"
+                  strokeDashoffset={isVisible ? "169.64" : "282.74"}
                   strokeLinecap="round"
+                  className="transition-all duration-2000 ease-out"
+                  style={{ transitionDelay: "1200ms" }}
                 />
               </svg>
-              <span className="text-3xl font-bold text-indigo-700">40%</span>
+              <span className="text-3xl font-bold text-indigo-700 transition-transform duration-200 group-hover:scale-110">
+                40%
+              </span>
             </div>
           </div>
 
           {/* Today's Quote */}
-          <div className="bg-white rounded-xl shadow p-6 flex flex-col justify-between h-full">
+          <div
+            className={`
+            bg-white rounded-xl shadow-sm hover:shadow-md p-6 
+            flex flex-col justify-between h-full group
+            transform transition-all duration-500 ease-out hover:scale-105
+            ${
+              isVisible
+                ? "translate-y-0 opacity-100"
+                : "translate-y-4 opacity-0"
+            }
+          `}
+            style={{ transitionDelay: "800ms" }}
+          >
             <div className="mb-4">
-              <span className="text-gray-700 font-semibold mb-2 block">
+              <span className="text-gray-700 font-semibold mb-2 block group-hover:text-indigo-700 transition-colors duration-200">
                 Today's Quote
               </span>
               <div className="flex items-start space-x-2">
                 <svg
-                  className="w-6 h-6 text-indigo-700 mt-1 flex-shrink-0"
+                  className="w-6 h-6 text-indigo-700 mt-1 flex-shrink-0 transition-transform duration-200 group-hover:scale-110"
                   fill="none"
                   viewBox="0 0 24 24"
                 >
@@ -303,9 +393,9 @@ const StudentDashboard: React.FC = () => {
                 </div>
               </div>
             </div>
-            <div className="flex items-start space-x-2 mt-4 p-3 bg-yellow-50 rounded-lg border border-yellow-200">
+            <div className="flex items-start space-x-2 mt-4 p-3 bg-yellow-50 rounded-lg border border-yellow-200 hover:bg-yellow-100 transition-colors duration-200">
               <svg
-                className="w-5 h-5 text-yellow-600 mt-0.5 flex-shrink-0"
+                className="w-5 h-5 text-yellow-600 mt-0.5 flex-shrink-0 animate-pulse"
                 fill="none"
                 viewBox="0 0 24 24"
               >
@@ -326,7 +416,13 @@ const StudentDashboard: React.FC = () => {
         </div>
 
         {/* Courses to get you started */}
-        <div className="mb-4">
+        <div
+          className={`
+          mb-4 transform transition-all duration-500 ease-out
+          ${isVisible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}
+        `}
+          style={{ transitionDelay: "900ms" }}
+        >
           <h2 className="text-lg font-semibold text-gray-700 mb-2">
             Courses to get you started
           </h2>
@@ -334,18 +430,43 @@ const StudentDashboard: React.FC = () => {
             Explore courses from experienced, real-world experts.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {courses.map((course) => (
+            {courses.map((course, index) => (
               <div
                 key={course.id}
-                className="bg-white rounded-xl shadow overflow-hidden hover:shadow-lg transition-shadow cursor-pointer"
+                className={`
+                  bg-white rounded-xl shadow-sm overflow-hidden 
+                  hover:shadow-lg transition-all duration-300 cursor-pointer
+                  transform hover:scale-105 hover:-translate-y-2
+                  ${
+                    isVisible
+                      ? "translate-y-0 opacity-100"
+                      : "translate-y-4 opacity-0"
+                  }
+                `}
+                style={{ transitionDelay: `${1000 + index * 100}ms` }}
+                onMouseEnter={() => setHoveredCourse(course.id)}
+                onMouseLeave={() => setHoveredCourse(null)}
               >
-                <img
-                  src={course.image}
-                  alt={course.title}
-                  className="w-full h-40 object-cover bg-gradient-to-br from-indigo-100 to-purple-100"
-                />
+                <div className="relative overflow-hidden">
+                  <img
+                    src={course.image}
+                    alt={course.title}
+                    className={`
+                      w-full h-40 object-cover bg-gradient-to-br from-indigo-100 to-purple-100
+                      transition-transform duration-300
+                      ${hoveredCourse === course.id ? "scale-110" : "scale-100"}
+                    `}
+                  />
+                  <div
+                    className={`
+                    absolute inset-0 bg-gradient-to-t from-black/20 to-transparent
+                    opacity-0 transition-opacity duration-300
+                    ${hoveredCourse === course.id ? "opacity-100" : "opacity-0"}
+                  `}
+                  />
+                </div>
                 <div className="p-4">
-                  <h3 className="text-gray-800 font-semibold text-base mb-2 leading-tight">
+                  <h3 className="text-gray-800 font-semibold text-base mb-2 leading-tight hover:text-indigo-700 transition-colors duration-200">
                     {course.title}
                   </h3>
                 </div>
@@ -355,7 +476,7 @@ const StudentDashboard: React.FC = () => {
           <div className="flex justify-end mt-4">
             <a
               href="#"
-              className="text-indigo-700 font-semibold hover:underline"
+              className="text-indigo-700 font-semibold hover:underline transition-all duration-200 hover:text-indigo-800 hover:scale-105 inline-block"
             >
               View All
             </a>
