@@ -6,6 +6,20 @@ const StudentDashboard: React.FC = () => {
   const { user } = useSelector((state: RootState) => state.auth);
   const [isVisible, setIsVisible] = useState(false);
   const [hoveredCourse, setHoveredCourse] = useState<number | null>(null);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  // Check for reduced motion preference
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setPrefersReducedMotion(mediaQuery.matches);
+
+    const handleChange = (e: MediaQueryListEvent) => {
+      setPrefersReducedMotion(e.matches);
+    };
+
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
+  }, []);
 
   // Animation trigger
   useEffect(() => {
@@ -17,19 +31,37 @@ const StudentDashboard: React.FC = () => {
     {
       id: 1,
       title: "Introduction to NodeJS Programming Tutorial in Malayalam",
-      image: "/api/placeholder/400/160",
+      lessons: 12,
+      level: "Beginner",
+      bgColor: "from-green-100 to-green-200",
+      iconColor: "text-green-600",
     },
     {
       id: 2,
       title: "Advanced Course in Python Programming Tutorial in Malayalam",
-      image: "/api/placeholder/400/160",
+      lessons: 18,
+      level: "Advanced",
+      bgColor: "from-blue-100 to-blue-200",
+      iconColor: "text-blue-600",
     },
     {
       id: 3,
       title: "Advanced Course in Angular Programming Tutorial in Malayalam",
-      image: "/api/placeholder/400/160",
+      lessons: 15,
+      level: "Advanced",
+      bgColor: "from-red-100 to-red-200",
+      iconColor: "text-red-600",
     },
   ];
+
+  // Animation helper
+  const getAnimationClasses = (
+    baseClasses: string,
+    animatedClasses: string
+  ) => {
+    if (prefersReducedMotion) return baseClasses;
+    return `${baseClasses} ${animatedClasses}`;
+  };
 
   return (
     <div className="bg-gray-50 min-h-screen">
@@ -54,7 +86,13 @@ const StudentDashboard: React.FC = () => {
           `}
             style={{ transitionDelay: "200ms" }}
           >
-            <span className="text-2xl animate-bounce-soft">🌞</span>
+            <span
+              className={`text-2xl ${
+                !prefersReducedMotion ? "animate-bounce-soft" : ""
+              }`}
+            >
+              🌞
+            </span>
             <span className="text-lg text-white font-medium">
               Good Morning,{" "}
               <span className="text-yellow-300 font-semibold hover:text-yellow-200 transition-colors duration-200">
@@ -96,14 +134,19 @@ const StudentDashboard: React.FC = () => {
           className={`
           bg-white rounded-xl shadow-sm hover:shadow-md p-4 
           flex flex-col md:flex-row md:items-center md:justify-between mb-6
-          transform transition-all duration-500 ease-out hover:scale-[1.01]
+          ${getAnimationClasses(
+            "transition-all duration-500 ease-out",
+            "hover:scale-[1.01]"
+          )}
           ${isVisible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}
         `}
           style={{ transitionDelay: "300ms" }}
         >
           <div className="flex items-center space-x-4 mb-4 md:mb-0">
             <svg
-              className="w-8 h-8 text-indigo-700 animate-pulse-slow"
+              className={`w-8 h-8 text-indigo-700 ${
+                !prefersReducedMotion ? "animate-pulse-slow" : ""
+              }`}
               fill="none"
               viewBox="0 0 24 24"
             >
@@ -129,7 +172,9 @@ const StudentDashboard: React.FC = () => {
             </div>
             <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
               <div
-                className="bg-gradient-to-r from-indigo-600 to-indigo-700 h-3 rounded-full transition-all duration-1000 ease-out animate-gradient"
+                className={`bg-gradient-to-r from-indigo-600 to-indigo-700 h-3 rounded-full transition-all duration-1000 ease-out ${
+                  !prefersReducedMotion ? "animate-gradient" : ""
+                }`}
                 style={{
                   width: isVisible ? "60%" : "0%",
                   transitionDelay: "800ms",
@@ -137,7 +182,16 @@ const StudentDashboard: React.FC = () => {
               ></div>
             </div>
           </div>
-          <button className="mt-4 md:mt-0 bg-gradient-to-r from-indigo-700 to-indigo-800 text-white px-4 py-2 rounded-lg font-semibold hover:from-indigo-800 hover:to-indigo-900 transition-all duration-200 transform hover:scale-105 active:scale-95 shadow-sm hover:shadow-md">
+          <button
+            className={`
+            mt-4 md:mt-0 bg-gradient-to-r from-indigo-700 to-indigo-800 text-white px-4 py-2 rounded-lg font-semibold 
+            hover:from-indigo-800 hover:to-indigo-900 shadow-sm hover:shadow-md
+            ${getAnimationClasses(
+              "transition-all duration-200",
+              "hover:scale-105 active:scale-95"
+            )}
+          `}
+          >
             Go to Next Chapter
           </button>
         </div>
@@ -158,6 +212,7 @@ const StudentDashboard: React.FC = () => {
               title: "Total Leaves Taken",
               value: "05",
               action: "View All",
+              hasValue: true,
             },
             {
               icon: (
@@ -171,6 +226,7 @@ const StudentDashboard: React.FC = () => {
               ),
               title: "Request for a Leave",
               action: "Request",
+              hasValue: false,
             },
             {
               icon: (
@@ -184,6 +240,7 @@ const StudentDashboard: React.FC = () => {
               ),
               title: "Course Extension",
               action: "Create Request",
+              hasValue: false,
             },
             {
               icon: (
@@ -206,15 +263,18 @@ const StudentDashboard: React.FC = () => {
               ),
               title: "Support Center",
               action: "Click Here",
+              hasValue: false,
             },
           ].map((item, index) => (
             <div
               key={index}
               className={`
-                bg-white rounded-xl shadow-sm hover:shadow-lg p-4 
-                flex flex-col items-center group cursor-pointer
-                transform transition-all duration-300 ease-out
-                hover:scale-105 hover:-translate-y-1
+                bg-white rounded-xl shadow-sm hover:shadow-lg p-6 
+                flex flex-col items-center justify-between group cursor-pointer min-h-[160px]
+                ${getAnimationClasses(
+                  "transition-all duration-300 ease-out",
+                  "hover:scale-105 hover:-translate-y-1"
+                )}
                 ${
                   isVisible
                     ? "translate-y-0 opacity-100"
@@ -223,27 +283,45 @@ const StudentDashboard: React.FC = () => {
               `}
               style={{ transitionDelay: `${400 + index * 100}ms` }}
             >
-              <svg
-                className="w-6 h-6 text-indigo-700 mb-2 transition-transform duration-200 group-hover:scale-110"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
-                {item.icon}
-              </svg>
-              <span className="text-gray-700 text-sm font-medium text-center transition-colors duration-200 group-hover:text-indigo-700">
-                {item.title}
-              </span>
-              {item.value && (
-                <span className="text-indigo-700 text-2xl font-bold mt-1 transition-transform duration-200 group-hover:scale-110">
-                  {item.value}
+              {/* Icon */}
+              <div className="flex-shrink-0 mb-3">
+                <svg
+                  className={`w-8 h-8 text-indigo-700 ${getAnimationClasses(
+                    "transition-transform duration-200",
+                    "group-hover:scale-110"
+                  )}`}
+                  fill="none"
+                  viewBox="0 0 24 24"
+                >
+                  {item.icon}
+                </svg>
+              </div>
+
+              {/* Content */}
+              <div className="flex-grow flex flex-col items-center justify-center text-center">
+                <span className="text-gray-700 text-sm font-medium mb-3 leading-tight transition-colors duration-200 group-hover:text-indigo-700">
+                  {item.title}
                 </span>
-              )}
-              <a
-                href="#"
-                className="text-indigo-700 text-xs mt-2 hover:underline transition-all duration-200 hover:text-indigo-800"
-              >
-                {item.action}
-              </a>
+
+                {/* Value (only for items that have values) */}
+                {item.hasValue && item.value && (
+                  <span
+                    className={`text-indigo-700 text-3xl font-bold mb-3 ${getAnimationClasses(
+                      "transition-transform duration-200",
+                      "group-hover:scale-110"
+                    )}`}
+                  >
+                    {item.value}
+                  </span>
+                )}
+              </div>
+
+              {/* Action Button */}
+              <div className="flex-shrink-0">
+                <button className="text-indigo-700 text-xs font-medium hover:underline transition-all duration-200 hover:text-indigo-800 px-3 py-1 rounded-full hover:bg-indigo-50">
+                  {item.action}
+                </button>
+              </div>
             </div>
           ))}
         </div>
@@ -255,7 +333,10 @@ const StudentDashboard: React.FC = () => {
             className={`
             bg-white rounded-xl shadow-sm hover:shadow-md p-6 
             flex flex-col items-center group
-            transform transition-all duration-500 ease-out hover:scale-105
+            ${getAnimationClasses(
+              "transition-all duration-500 ease-out",
+              "hover:scale-105"
+            )}
             ${
               isVisible
                 ? "translate-y-0 opacity-100"
@@ -294,7 +375,12 @@ const StudentDashboard: React.FC = () => {
                   style={{ transitionDelay: "1000ms" }}
                 />
               </svg>
-              <span className="text-3xl font-bold text-indigo-700 transition-transform duration-200 group-hover:scale-110">
+              <span
+                className={`text-3xl font-bold text-indigo-700 ${getAnimationClasses(
+                  "transition-transform duration-200",
+                  "group-hover:scale-110"
+                )}`}
+              >
                 60%
               </span>
             </div>
@@ -305,7 +391,10 @@ const StudentDashboard: React.FC = () => {
             className={`
             bg-white rounded-xl shadow-sm hover:shadow-md p-6 
             flex flex-col items-center group
-            transform transition-all duration-500 ease-out hover:scale-105
+            ${getAnimationClasses(
+              "transition-all duration-500 ease-out",
+              "hover:scale-105"
+            )}
             ${
               isVisible
                 ? "translate-y-0 opacity-100"
@@ -344,7 +433,12 @@ const StudentDashboard: React.FC = () => {
                   style={{ transitionDelay: "1200ms" }}
                 />
               </svg>
-              <span className="text-3xl font-bold text-indigo-700 transition-transform duration-200 group-hover:scale-110">
+              <span
+                className={`text-3xl font-bold text-indigo-700 ${getAnimationClasses(
+                  "transition-transform duration-200",
+                  "group-hover:scale-110"
+                )}`}
+              >
                 40%
               </span>
             </div>
@@ -355,7 +449,10 @@ const StudentDashboard: React.FC = () => {
             className={`
             bg-white rounded-xl shadow-sm hover:shadow-md p-6 
             flex flex-col justify-between h-full group
-            transform transition-all duration-500 ease-out hover:scale-105
+            ${getAnimationClasses(
+              "transition-all duration-500 ease-out",
+              "hover:scale-105"
+            )}
             ${
               isVisible
                 ? "translate-y-0 opacity-100"
@@ -370,7 +467,10 @@ const StudentDashboard: React.FC = () => {
               </span>
               <div className="flex items-start space-x-2">
                 <svg
-                  className="w-6 h-6 text-indigo-700 mt-1 flex-shrink-0 transition-transform duration-200 group-hover:scale-110"
+                  className={`w-6 h-6 text-indigo-700 mt-1 flex-shrink-0 ${getAnimationClasses(
+                    "transition-transform duration-200",
+                    "group-hover:scale-110"
+                  )}`}
                   fill="none"
                   viewBox="0 0 24 24"
                 >
@@ -395,7 +495,9 @@ const StudentDashboard: React.FC = () => {
             </div>
             <div className="flex items-start space-x-2 mt-4 p-3 bg-yellow-50 rounded-lg border border-yellow-200 hover:bg-yellow-100 transition-colors duration-200">
               <svg
-                className="w-5 h-5 text-yellow-600 mt-0.5 flex-shrink-0 animate-pulse"
+                className={`w-5 h-5 text-yellow-600 mt-0.5 flex-shrink-0 ${
+                  !prefersReducedMotion ? "animate-pulse" : ""
+                }`}
                 fill="none"
                 viewBox="0 0 24 24"
               >
@@ -429,14 +531,19 @@ const StudentDashboard: React.FC = () => {
           <p className="text-gray-500 text-sm mb-4">
             Explore courses from experienced, real-world experts.
           </p>
+
+          {/* Enhanced Course Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {courses.map((course, index) => (
               <div
                 key={course.id}
                 className={`
                   bg-white rounded-xl shadow-sm overflow-hidden 
-                  hover:shadow-lg transition-all duration-300 cursor-pointer
-                  transform hover:scale-105 hover:-translate-y-2
+                  hover:shadow-lg cursor-pointer group
+                  ${getAnimationClasses(
+                    "transition-all duration-300",
+                    "hover:scale-105 hover:-translate-y-2"
+                  )}
                   ${
                     isVisible
                       ? "translate-y-0 opacity-100"
@@ -448,15 +555,99 @@ const StudentDashboard: React.FC = () => {
                 onMouseLeave={() => setHoveredCourse(null)}
               >
                 <div className="relative overflow-hidden">
-                  <img
-                    src={course.image}
-                    alt={course.title}
+                  {/* Enhanced Course Placeholder */}
+                  <div
                     className={`
-                      w-full h-40 object-cover bg-gradient-to-br from-indigo-100 to-purple-100
-                      transition-transform duration-300
-                      ${hoveredCourse === course.id ? "scale-110" : "scale-100"}
-                    `}
-                  />
+                    w-full h-40 bg-gradient-to-br ${
+                      course.bgColor
+                    } flex items-center justify-center relative
+                    transition-transform duration-300
+                    ${hoveredCourse === course.id ? "scale-110" : "scale-100"}
+                  `}
+                  >
+                    {/* Course Icon Based on Index */}
+                    <div className="text-center">
+                      {index === 0 && (
+                        <>
+                          <div
+                            className={`text-4xl font-bold ${course.iconColor} mb-2`}
+                          >
+                            node
+                          </div>
+                          <div
+                            className={`absolute top-3 right-3 bg-green-500 text-white text-xs px-2 py-1 rounded ${
+                              !prefersReducedMotion ? "animate-pulse" : ""
+                            }`}
+                          >
+                            JS
+                          </div>
+                          <div
+                            className={`absolute bottom-3 left-3 bg-green-600 text-white text-xs px-2 py-1 rounded ${
+                              !prefersReducedMotion ? "animate-bounce" : ""
+                            }`}
+                          >
+                            20
+                          </div>
+                        </>
+                      )}
+                      {index === 1 && (
+                        <div className="relative">
+                          <div
+                            className={`w-20 h-20 bg-blue-600 rounded-full flex items-center justify-center mx-auto ${getAnimationClasses(
+                              "transition-transform duration-300",
+                              "hover:rotate-12"
+                            )}`}
+                          >
+                            <div className="text-yellow-400 text-4xl">🐍</div>
+                          </div>
+                          <div
+                            className={`absolute top-2 right-2 bg-blue-500 text-white text-xs px-2 py-1 rounded ${
+                              !prefersReducedMotion ? "animate-pulse" : ""
+                            }`}
+                          >
+                            Advanced
+                          </div>
+                        </div>
+                      )}
+                      {index === 2 && (
+                        <>
+                          <div
+                            className={`text-6xl font-bold ${
+                              course.iconColor
+                            } ${getAnimationClasses(
+                              "transition-transform duration-300",
+                              "hover:rotate-6"
+                            )}`}
+                          >
+                            A
+                          </div>
+                          <div className="text-sm text-red-600 font-semibold mt-2">
+                            Angular
+                          </div>
+                          <div
+                            className={`absolute top-3 right-3 bg-red-500 text-white text-xs px-2 py-1 rounded ${
+                              !prefersReducedMotion ? "animate-pulse" : ""
+                            }`}
+                          >
+                            Framework
+                          </div>
+                        </>
+                      )}
+                    </div>
+
+                    {/* Decorative Elements */}
+                    <div
+                      className={`absolute top-2 left-2 w-3 h-3 bg-white bg-opacity-40 rounded-full ${
+                        !prefersReducedMotion ? "animate-ping" : ""
+                      }`}
+                    ></div>
+                    <div
+                      className={`absolute bottom-2 right-2 w-2 h-2 bg-white bg-opacity-60 rounded-full ${
+                        !prefersReducedMotion ? "animate-pulse" : ""
+                      }`}
+                    ></div>
+                  </div>
+
                   <div
                     className={`
                     absolute inset-0 bg-gradient-to-t from-black/20 to-transparent
@@ -469,14 +660,31 @@ const StudentDashboard: React.FC = () => {
                   <h3 className="text-gray-800 font-semibold text-base mb-2 leading-tight hover:text-indigo-700 transition-colors duration-200">
                     {course.title}
                   </h3>
+                  {/* Added course metadata */}
+                  <div className="flex items-center justify-between text-sm text-gray-500">
+                    <span>• {course.lessons} Lessons</span>
+                    <span
+                      className={`px-2 py-1 rounded-full text-xs font-medium ${
+                        course.level === "Beginner"
+                          ? "bg-green-100 text-green-800"
+                          : "bg-blue-100 text-blue-800"
+                      }`}
+                    >
+                      {course.level}
+                    </span>
+                  </div>
                 </div>
               </div>
             ))}
           </div>
+
           <div className="flex justify-end mt-4">
             <a
               href="#"
-              className="text-indigo-700 font-semibold hover:underline transition-all duration-200 hover:text-indigo-800 hover:scale-105 inline-block"
+              className={`text-indigo-700 font-semibold hover:underline ${getAnimationClasses(
+                "transition-all duration-200 hover:text-indigo-800",
+                "hover:scale-105"
+              )} inline-block`}
             >
               View All
             </a>

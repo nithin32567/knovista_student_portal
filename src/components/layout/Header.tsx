@@ -223,30 +223,19 @@ const Header: React.FC<HeaderProps> = ({
             >
               <div
                 className={clsx(
-                  "w-8 h-8 bg-gradient-to-br from-indigo-700 to-indigo-800 rounded-xl flex items-center justify-center mr-3 shadow-sm",
+                  "mr-3 flex items-center justify-center",
                   getAnimationClasses(
                     "transition-all duration-200",
-                    "group-hover:shadow-md group-hover:scale-110 group-hover:rotate-3"
+                    "group-hover:scale-110"
                   )
                 )}
               >
-                <svg
-                  className="w-5 h-5 text-white"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    d="M12 4v16m0 0l-6-6m6 6l6-6"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                <img
+                  src="https://knovista.in/wp-content/uploads/2025/05/logo.svg"
+                  alt="Knovista"
+                  className="h-8 w-auto"
+                />
               </div>
-              <span className="text-xl font-semibold text-gray-900 dark:text-white group-hover:text-indigo-700 dark:group-hover:text-indigo-400 transition-colors duration-200">
-                Knovista
-              </span>
             </Link>
           </div>
 

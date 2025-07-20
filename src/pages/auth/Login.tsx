@@ -36,12 +36,17 @@ const Login: React.FC = () => {
           style={{ transitionDelay: "200ms" }}
         >
           <div className="flex items-center group">
-            <div className="w-12 h-12 bg-gradient-to-br from-primary-600 to-primary-700 rounded-xl flex items-center justify-center mr-3 shadow-lg transition-all duration-300 group-hover:scale-110 group-hover:shadow-xl group-hover:rotate-3">
-              <span className="text-white font-bold text-xl">K</span>
+            <div
+              className={`
+              mr-3 flex items-center justify-center
+            `}
+            >
+              <img
+                src="https://knovista.in/wp-content/uploads/2025/05/logo.svg"
+                alt="Knovista"
+                className="h-10 w-auto"
+              />
             </div>
-            <span className="text-3xl font-bold text-gray-900 dark:text-white group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors duration-300">
-              Knovista
-            </span>
           </div>
         </div>
 
