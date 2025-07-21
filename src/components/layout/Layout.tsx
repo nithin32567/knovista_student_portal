@@ -19,6 +19,8 @@ const Layout: React.FC<LayoutProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [activeTab, setActiveTab] = useState("Dashboard");
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
   const navItems = [
     "Dashboard",
@@ -28,6 +30,25 @@ const Layout: React.FC<LayoutProps> = ({
     "Queries",
     "Leave",
   ];
+
+  // Check for reduced motion preference
+  useEffect(() => {
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setPrefersReducedMotion(mediaQuery.matches);
+
+    const handleChange = (e: MediaQueryListEvent) => {
+      setPrefersReducedMotion(e.matches);
+    };
+
+    mediaQuery.addEventListener("change", handleChange);
+    return () => mediaQuery.removeEventListener("change", handleChange);
+  }, []);
+
+  // Animation trigger
+  useEffect(() => {
+    const timer = setTimeout(() => setIsLoaded(true), 50);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Handle responsive behavior
   useEffect(() => {
@@ -71,10 +92,19 @@ const Layout: React.FC<LayoutProps> = ({
     };
   }, [isMobile, mobileMenuOpen]);
 
+  // Animation classes - respect reduced motion
+  const getAnimationClasses = (
+    baseClasses: string,
+    animatedClasses: string
+  ) => {
+    if (prefersReducedMotion) return baseClasses;
+    return `${baseClasses} ${animatedClasses}`;
+  };
+
   return (
     <div
       className={clsx(
-        "min-h-screen bg-gray-50 dark:bg-gray-900",
+        "min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300",
         isDarkMode && "dark"
       )}
     >
@@ -85,29 +115,68 @@ const Layout: React.FC<LayoutProps> = ({
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         navItems={navItems}
+        isLoaded={isLoaded}
+        prefersReducedMotion={prefersReducedMotion}
       />
 
       {/* Mobile Menu Overlay */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 bg-black bg-opacity-50 z-20 lg:hidden"
+          className={clsx(
+            "fixed inset-0 bg-black z-20 lg:hidden",
+            prefersReducedMotion
+              ? "bg-opacity-50"
+              : "bg-opacity-0 animate-fadeIn"
+          )}
+          style={{
+            backgroundColor: prefersReducedMotion
+              ? "rgba(0,0,0,0.5)"
+              : undefined,
+            animation: prefersReducedMotion
+              ? "none"
+              : "fadeToBlack 200ms ease-out forwards",
+          }}
           onClick={() => setMobileMenuOpen(false)}
           aria-hidden="true"
         />
       )}
 
       {/* Main Content Area */}
-      <main className={clsx("flex-1 flex flex-col min-h-screen", className)}>
+      <main
+        className={clsx(
+          "flex-1 flex flex-col min-h-screen",
+          getAnimationClasses(
+            "",
+            `transform transition-all duration-500 ease-out ${
+              isLoaded ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
+            }`
+          ),
+          className
+        )}
+      >
         {/* Breadcrumbs (optional) */}
         {showBreadcrumbs && (
-          <div className="bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 sm:px-6 lg:px-8 py-3">
+          <div
+            className={clsx(
+              "bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 sm:px-6 lg:px-8 py-3",
+              getAnimationClasses(
+                "transition-colors duration-300",
+                `transform transition-all duration-400 ease-out ${
+                  isLoaded
+                    ? "translate-y-0 opacity-100"
+                    : "-translate-y-2 opacity-0"
+                }`
+              )
+            )}
+            style={{ transitionDelay: prefersReducedMotion ? "0ms" : "100ms" }}
+          >
             <nav className="flex max-w-7xl mx-auto" aria-label="Breadcrumb">
               <ol className="flex items-center space-x-2">
                 <li>
                   <div className="flex items-center">
                     <a
                       href="/dashboard"
-                      className="text-sm font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                      className="text-sm font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 transition-colors duration-200 hover:underline"
                     >
                       Dashboard
                     </a>
@@ -116,7 +185,11 @@ const Layout: React.FC<LayoutProps> = ({
                 <li>
                   <div className="flex items-center">
                     <svg
-                      className="flex-shrink-0 h-4 w-4 text-gray-400"
+                      className={clsx(
+                        "flex-shrink-0 h-4 w-4 text-gray-400",
+                        !prefersReducedMotion &&
+                          "transition-transform duration-200 hover:scale-110"
+                      )}
                       viewBox="0 0 20 20"
                       fill="currentColor"
                     >
@@ -137,43 +210,94 @@ const Layout: React.FC<LayoutProps> = ({
         )}
 
         {/* Page Content */}
-        <div className="flex-1">{children}</div>
+        <div
+          className={clsx(
+            "flex-1",
+            getAnimationClasses(
+              "",
+              `transform transition-all duration-600 ease-out ${
+                isLoaded
+                  ? "translate-y-0 opacity-100"
+                  : "translate-y-4 opacity-0"
+              }`
+            )
+          )}
+          style={{ transitionDelay: prefersReducedMotion ? "0ms" : "200ms" }}
+        >
+          {children}
+        </div>
 
         {/* Footer */}
-        <footer className="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 px-4 sm:px-6 lg:px-8 py-6 mt-auto">
+        <footer
+          className={clsx(
+            "bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 px-4 sm:px-6 lg:px-8 py-6 mt-auto",
+            getAnimationClasses(
+              "transition-colors duration-300",
+              `transform transition-all duration-500 ease-out ${
+                isLoaded
+                  ? "translate-y-0 opacity-100"
+                  : "translate-y-4 opacity-0"
+              }`
+            )
+          )}
+          style={{ transitionDelay: prefersReducedMotion ? "0ms" : "400ms" }}
+        >
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-col md:flex-row justify-between items-center">
               <div className="flex flex-wrap justify-center md:justify-start space-x-6 mb-4 md:mb-0">
-                {navItems.map((item) => (
+                {navItems.map((item, index) => (
                   <button
                     key={item}
                     onClick={() => setActiveTab(item)}
-                    className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 transition-colors"
+                    className={clsx(
+                      "text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 transition-all duration-200",
+                      !prefersReducedMotion && "hover:scale-105 hover:underline"
+                    )}
+                    style={{
+                      transitionDelay: prefersReducedMotion
+                        ? "0ms"
+                        : `${600 + index * 50}ms`,
+                    }}
                   >
                     {item}
                   </button>
                 ))}
               </div>
-              <div className="flex items-center space-x-4 mt-2 md:mt-0">
+              <div
+                className={clsx(
+                  "flex items-center space-x-4 mt-2 md:mt-0",
+                  getAnimationClasses(
+                    "",
+                    `transform transition-all duration-400 ease-out ${
+                      isLoaded
+                        ? "translate-x-0 opacity-100"
+                        : "translate-x-4 opacity-0"
+                    }`
+                  )
+                )}
+                style={{
+                  transitionDelay: prefersReducedMotion ? "0ms" : "800ms",
+                }}
+              >
                 <span className="text-sm text-gray-500 dark:text-gray-400">
                   © 2025 Knovista. All rights reserved.
                 </span>
                 <div className="flex items-center space-x-4">
                   <a
                     href="/privacy"
-                    className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                    className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 transition-all duration-200 hover:underline"
                   >
                     Privacy Policy
                   </a>
                   <a
                     href="/terms"
-                    className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                    className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 transition-all duration-200 hover:underline"
                   >
                     Terms of Service
                   </a>
                   <a
                     href="/support"
-                    className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
+                    className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 transition-all duration-200 hover:underline"
                   >
                     Support
                   </a>
@@ -194,13 +318,15 @@ const Layout: React.FC<LayoutProps> = ({
       </div>
 
       {/* Scroll to Top Button */}
-      <ScrollToTopButton />
+      <ScrollToTopButton prefersReducedMotion={prefersReducedMotion} />
     </div>
   );
 };
 
-// Scroll to Top Button Component
-const ScrollToTopButton: React.FC = () => {
+// Enhanced Scroll to Top Button Component
+const ScrollToTopButton: React.FC<{ prefersReducedMotion: boolean }> = ({
+  prefersReducedMotion,
+}) => {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -229,11 +355,20 @@ const ScrollToTopButton: React.FC = () => {
   return (
     <button
       onClick={scrollToTop}
-      className="fixed bottom-8 right-8 bg-indigo-700 hover:bg-indigo-800 text-white rounded-full p-3 shadow-lg transition-all duration-200 z-40 hover:scale-110"
+      className={clsx(
+        "fixed bottom-8 right-8 bg-gradient-to-r from-indigo-700 to-indigo-800 hover:from-indigo-800 hover:to-indigo-900 text-white rounded-full p-3 shadow-lg z-40",
+        prefersReducedMotion
+          ? "transition-colors duration-200"
+          : "transition-all duration-200 hover:scale-110 hover:shadow-xl animate-bounce-in"
+      )}
       aria-label="Scroll to top"
     >
       <svg
-        className="h-5 w-5"
+        className={clsx(
+          "h-5 w-5",
+          !prefersReducedMotion &&
+            "transition-transform duration-200 group-hover:scale-110"
+        )}
         fill="none"
         stroke="currentColor"
         viewBox="0 0 24 24"
