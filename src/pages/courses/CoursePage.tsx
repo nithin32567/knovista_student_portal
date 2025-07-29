@@ -39,9 +39,7 @@ const CoursePage = () => {
   const a11ySettings = config.a11y; // Get accessibility settings from config
 
   // Redux state
-  const videoState = useSelector((state: RootState) => state.video);
   const courseState = useSelector((state: RootState) => state.course);
-  const { user } = useSelector((state: RootState) => state.auth);
 
   // Local state for UI
   const [isLoaded, setIsLoaded] = useState(false);
@@ -74,7 +72,6 @@ const CoursePage = () => {
     isMuted,
     playbackRate,
     quality,
-    isFullscreen,
     sessionId,
     formatTime,
     getProgress,

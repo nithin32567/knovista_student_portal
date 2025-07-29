@@ -92,7 +92,7 @@ export const dyntubeApi = createApi({
     getVideo: builder.query<DynTubeVideo, string>({
       query: (videoId) => `/videos/${videoId}`,
       providesTags: ["Video"],
-      transformErrorResponse: (response, meta, arg) => {
+      transformErrorResponse: (response, _meta, arg) => {
         const error = getVideoErrorMessage(response);
         logVideoEvent("API_ERROR", {
           endpoint: "getVideo",
@@ -121,7 +121,7 @@ export const dyntubeApi = createApi({
         return `/videos/${videoId}/stream?quality=${selectedQuality}`;
       },
       keepUnusedDataFor: 300, // 5 minutes cache
-      transformErrorResponse: (response, meta, arg) => {
+      transformErrorResponse: (response, _meta, arg) => {
         const error = getVideoErrorMessage(response);
         logVideoEvent("STREAM_ERROR", {
           videoId: arg.videoId,
@@ -256,8 +256,6 @@ export const dyntubeApi = createApi({
     >({
       query: (uploadId) => `/uploads/${uploadId}/progress`,
       providesTags: ["Upload"],
-      // Poll every 2 seconds during upload
-      pollingInterval: 2000,
     }),
 
     updateVideo: builder.mutation<

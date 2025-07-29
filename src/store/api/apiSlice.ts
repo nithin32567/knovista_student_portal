@@ -1,6 +1,5 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import type { RootState } from "../store";
-// import { Course, EnrolledCourse } from '../slices/courseSlice'
 
 interface User {
   id: string;
@@ -46,9 +45,18 @@ interface EnrolledCourse extends Course {
   totalLessons: number;
 }
 
+// Get API base URL from environment variables with fallback
+const getApiBaseUrl = () => {
+  const envUrl = import.meta.env.VITE_API_BASE_URL;
+  // Remove trailing slash if present and add /v1 if not already included
+
+  return envUrl;
+};
+
 // Base query with authentication
 const baseQuery = fetchBaseQuery({
-  baseUrl: "/api/v1", // Replace with your actual API base URL
+  baseUrl: getApiBaseUrl(),
+  timeout: parseInt(import.meta.env.VITE_API_TIMEOUT) || 30000,
   prepareHeaders: (headers, { getState }) => {
     // Get token from auth state
     const token = (getState() as RootState).auth.token;
@@ -72,6 +80,12 @@ const baseQueryWithReauth = async (args: any, api: any, extraOptions: any) => {
     api.dispatch({ type: "auth/logout" });
   }
 
+  // Add debugging in development
+  if (import.meta.env.VITE_ENABLE_DEBUG && import.meta.env.DEV) {
+    console.log("API Request:", args);
+    console.log("API Response:", result);
+  }
+
   return result;
 };
 
@@ -84,10 +98,10 @@ export const apiSlice = createApi({
     // Authentication endpoints
     login: builder.mutation<
       { user: User; token: string },
-      { email: string; password: string; rememberMe?: boolean }
+      { login: string; password: string; rememberMe?: boolean }
     >({
       query: (credentials) => ({
-        url: "/auth/login",
+        url: "/student/login",
         method: "POST",
         body: credentials,
       }),

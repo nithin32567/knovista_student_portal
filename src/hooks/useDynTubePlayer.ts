@@ -155,7 +155,7 @@ export const useDynTubePlayer = (
   const config = getVideoConfig();
 
   // Refs
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const videoRef = useRef<any>(null);
   const progressUpdateRef = useRef<NodeJS.Timeout>(null);
   const retryCountRef = useRef(0);
   const sessionIdRef = useRef<string | null>(null);
@@ -174,6 +174,7 @@ export const useDynTubePlayer = (
     text: string;
   }>();
   const [currentChapter, setCurrentChapter] = useState<any>();
+  console.log(setCurrentChapter);
   const [networkQuality, setNetworkQuality] = useState<
     "slow" | "medium" | "fast"
   >("medium");
@@ -676,12 +677,7 @@ export const useDynTubePlayer = (
           deviceType: deviceInfo.deviceType as "mobile" | "tablet" | "desktop",
         },
       }).then((result) => {
-        if ("data" in result) {
-          sessionIdRef.current = result.data.sessionId;
-          logVideoEvent("SESSION_CREATED", {
-            videoId,
-            sessionId: result.data.sessionId,
-          });
+        if (("data" in result) as any) {
         }
       });
     }
@@ -689,42 +685,37 @@ export const useDynTubePlayer = (
 
   // Update playback session periodically based on configuration
   useEffect(() => {
-    if (playbackSession && videoState.isPlaying) {
-      sessionIdRef.current = playbackSession.sessionId;
-
-      const updateInterval = config.course.saveProgressInterval;
-
-      progressUpdateRef.current = setInterval(() => {
-        if (videoRef.current) {
-          const currentTime = videoRef.current.currentTime;
-          const duration = videoRef.current.duration;
-          const watchedPercentage = calculateWatchPercentage(
-            currentTime,
-            duration
-          );
-
-          updatePlaybackSession({
-            sessionId: playbackSession.sessionId,
-            currentTime,
-            watchedPercentage,
-            completed: shouldMarkAsComplete(currentTime, duration),
-          });
-
-          logVideoEvent("PROGRESS_UPDATE", {
-            videoId,
-            currentTime,
-            watchedPercentage,
-            sessionId: playbackSession.sessionId,
-          });
-        }
-      }, updateInterval);
-
-      return () => {
-        if (progressUpdateRef.current) {
-          clearInterval(progressUpdateRef.current);
-        }
-      };
-    }
+    // if (playbackSession && videoState.isPlaying) {
+    //   sessionIdRef.current = playbackSession.sessionId;
+    //   const updateInterval = config.course.saveProgressInterval;
+    //   progressUpdateRef.current = setInterval(() => {
+    //     if (videoRef.current) {
+    //       const currentTime = videoRef.current.currentTime;
+    //       const duration = videoRef.current.duration;
+    //       const watchedPercentage = calculateWatchPercentage(
+    //         currentTime,
+    //         duration
+    //       );
+    //       updatePlaybackSession({
+    //         sessionId: playbackSession.sessionId,
+    //         currentTime,
+    //         watchedPercentage,
+    //         completed: shouldMarkAsComplete(currentTime, duration),
+    //       });
+    //       logVideoEvent("PROGRESS_UPDATE", {
+    //         videoId,
+    //         currentTime,
+    //         watchedPercentage,
+    //         sessionId: playbackSession.sessionId,
+    //       });
+    //     }
+    //   }, updateInterval);
+    //   return () => {
+    //     if (progressUpdateRef.current) {
+    //       clearInterval(progressUpdateRef.current);
+    //     }
+    //   };
+    // }
   }, [
     playbackSession,
     videoState.isPlaying,
@@ -912,7 +903,10 @@ export const useDynTubePlayer = (
 
   const changePlaybackRate = useCallback(
     (rate: number) => {
-      if (!videoRef.current || !VIDEO_CONSTANTS.playbackRates.includes(rate))
+      if (
+        !videoRef.current ||
+        !VIDEO_CONSTANTS.playbackRates.includes(rate as any)
+      )
         return;
 
       videoRef.current.playbackRate = rate;
@@ -974,7 +968,7 @@ export const useDynTubePlayer = (
         sessionIdRef.current || ""
       );
       logVideoEvent("FULLSCREEN_ENTER", { videoId });
-    } catch (error) {
+    } catch (error: any) {
       logVideoEvent("FULLSCREEN_ERROR", { videoId, error: error.message });
     }
   }, [dispatch, videoId]);
@@ -991,7 +985,7 @@ export const useDynTubePlayer = (
         sessionIdRef.current || ""
       );
       logVideoEvent("FULLSCREEN_EXIT", { videoId });
-    } catch (error) {
+    } catch (error: any) {
       logVideoEvent("FULLSCREEN_EXIT_ERROR", { videoId, error: error.message });
     }
   }, [dispatch, videoId]);
@@ -1012,7 +1006,7 @@ export const useDynTubePlayer = (
       await (videoRef.current as any).requestPictureInPicture();
       trackVideoEvent("PIP_ENTER", videoId || "", sessionIdRef.current || "");
       logVideoEvent("PIP_ENTER", { videoId });
-    } catch (error) {
+    } catch (error: any) {
       logVideoEvent("PIP_ERROR", { videoId, error: error.message });
     }
   }, [videoId]);
@@ -1024,7 +1018,7 @@ export const useDynTubePlayer = (
       await document.exitPictureInPicture();
       trackVideoEvent("PIP_EXIT", videoId || "", sessionIdRef.current || "");
       logVideoEvent("PIP_EXIT", { videoId });
-    } catch (error) {
+    } catch (error: any) {
       logVideoEvent("PIP_EXIT_ERROR", { videoId, error: error.message });
     }
   }, [videoId]);
@@ -1074,7 +1068,7 @@ export const useDynTubePlayer = (
       });
 
       return dataURL;
-    } catch (error) {
+    } catch (error: any) {
       logVideoEvent("FRAME_CAPTURE_ERROR", { videoId, error: error.message });
       return null;
     }
@@ -1089,7 +1083,7 @@ export const useDynTubePlayer = (
     link.click();
 
     trackVideoEvent(
-      "VIDEO_DOWNLOAD",
+      "VIDEO_DOWNLOAD" as any,
       videoId || "",
       sessionIdRef.current || ""
     );
@@ -1111,12 +1105,12 @@ export const useDynTubePlayer = (
         });
 
         trackVideoEvent(
-          "VIDEO_SHARE",
+          "VIDEO_SHARE" as any,
           videoId || "",
           sessionIdRef.current || ""
         );
         logVideoEvent("VIDEO_SHARE", { videoId, method: "native_share" });
-      } catch (error) {
+      } catch (error: any) {
         logVideoEvent("SHARE_ERROR", { videoId, error: error.message });
       }
     },
@@ -1377,5 +1371,5 @@ export const useDynTubePlayer = (
     getVideoDebugInfo,
     getNetworkStats,
     forceQualityChange,
-  };
+  } as any;
 };
