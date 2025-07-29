@@ -209,7 +209,7 @@ export const useDynTubePlayer = (
   );
 
   const { data: playbackSession } = useGetPlaybackSessionQuery(
-    { videoId: videoId || "", userId: user?.id || "" },
+    { videoId: videoId || "", userId: user?.id || ("" as any) },
     { skip: !videoId || !user?.id }
   );
 

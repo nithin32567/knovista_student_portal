@@ -148,11 +148,31 @@ const LoginForm: React.FC<LoginFormProps> = ({
         rememberMe: data.rememberMe,
       } as any).unwrap();
 
+      // Transform the response to match your auth slice structure
+      const transformedUser = {
+        id: result.data.student.id,
+        email: result.data.student.email,
+        name: `${result.data.student.first_name} ${result.data.student.last_name}`,
+        role: "student" as const,
+        firstName: result.data.student.first_name,
+        lastName: result.data.student.last_name,
+        avatar: result.data.student.profile_pic,
+        createdAt: result.data.student.created_at,
+        lastLogin: result.data.student.last_login_on,
+        username: result.data.student.username,
+        status: result.data.student.status,
+        gender: result.data.student.gender,
+        mobile_no: result.data.student.mobile_no,
+        date_of_birth: result.data.student.date_of_birth,
+      };
+
+      // Use your existing loginSuccess action
       dispatch(
         loginSuccess({
-          user: result.user,
-          token: result.token,
-        })
+          user: transformedUser,
+          token: result.data.token,
+          rememberMe: data.rememberMe, // Pass rememberMe for storage handling
+        } as any)
       );
 
       if (onSuccess) {

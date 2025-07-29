@@ -1,16 +1,44 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import type { RootState } from "../store";
 
-interface User {
-  id: string;
+// Updated User interface to match your API response
+interface Student {
+  id: number;
+  first_name: string;
+  last_name: string;
+  gender: string;
+  date_of_birth: string;
+  mobile_no: string;
+  alternate_mobile_no: string | null;
+  parent_mobile_no: string | null;
+  parent_name: string | null;
+  address: string | null;
+  location: string | null;
+  pincode: string | null;
+  state: string | null;
   email: string;
-  name: string;
-  role: "student" | "admin" | "instructor";
-  firstName?: string;
-  lastName?: string;
-  avatar?: string;
-  createdAt?: string;
-  lastLogin?: string;
+  username: string;
+  profile_pic: string | null;
+  qualification: string | null;
+  last_login_on: string;
+  status: string;
+  forgot_pass_expiry: string | null;
+  created_at: string;
+  created_by: number;
+  updated_at: string;
+  updated_by: number;
+}
+
+// Login success response type
+interface LoginSuccessResponse {
+  success: true;
+  message: string;
+  data: {
+    student: Student;
+    token: string;
+    token_type: string;
+    expires_in: number;
+  };
 }
 
 // Temporary interfaces to avoid import issues
@@ -96,32 +124,24 @@ export const apiSlice = createApi({
   tagTypes: ["User", "Course", "Enrollment", "Progress"],
   endpoints: (builder) => ({
     // Authentication endpoints
+    // Updated login endpoint in your apiSlice.ts
     login: builder.mutation<
-      { user: User; token: string },
+      LoginSuccessResponse,
       { login: string; password: string; rememberMe?: boolean }
     >({
       query: (credentials) => ({
-        url: "/student/login",
+        url: "/student/login", // Updated based on your API structure
         method: "POST",
         body: credentials,
       }),
-    }),
-
-    register: builder.mutation<
-      { user: User; token: string },
-      {
-        firstName: string;
-        lastName: string;
-        email: string;
-        password: string;
-        role: "student" | "instructor";
-      }
-    >({
-      query: (userData) => ({
-        url: "/auth/register",
-        method: "POST",
-        body: userData,
-      }),
+      transformErrorResponse: (response: any) => {
+        // Transform error response to extract message
+        return {
+          status: response.status,
+          data: response.data as unknown,
+          message: response.data?.message || "Login failed",
+        };
+      },
     }),
 
     forgotPassword: builder.mutation<{ message: string }, { email: string }>({
@@ -141,21 +161,6 @@ export const apiSlice = createApi({
         method: "POST",
         body: data,
       }),
-    }),
-
-    // User endpoints
-    getProfile: builder.query<User, void>({
-      query: () => "/user/profile",
-      providesTags: ["User"],
-    }),
-
-    updateProfile: builder.mutation<User, Partial<User>>({
-      query: (userData) => ({
-        url: "/user/profile",
-        method: "PUT",
-        body: userData,
-      }),
-      invalidatesTags: ["User"],
     }),
 
     changePassword: builder.mutation<
@@ -333,26 +338,6 @@ export const apiSlice = createApi({
       invalidatesTags: ["Course"],
     }),
 
-    getUsers: builder.query<
-      {
-        users: User[];
-        totalPages: number;
-        totalCount: number;
-      },
-      {
-        page?: number;
-        limit?: number;
-        search?: string;
-        role?: string;
-      }
-    >({
-      query: (params) => ({
-        url: "/admin/users",
-        params,
-      }),
-      providesTags: ["User"],
-    }),
-
     // Statistics endpoints
     getDashboardStats: builder.query<
       {
@@ -398,13 +383,10 @@ export const apiSlice = createApi({
 export const {
   // Auth hooks
   useLoginMutation,
-  useRegisterMutation,
   useForgotPasswordMutation,
   useResetPasswordMutation,
 
   // User hooks
-  useGetProfileQuery,
-  useUpdateProfileMutation,
   useChangePasswordMutation,
 
   // Course hooks
@@ -426,7 +408,6 @@ export const {
   useCreateCourseMutation,
   useUpdateCourseMutation,
   useDeleteCourseMutation,
-  useGetUsersQuery,
 
   // Stats hooks
   useGetDashboardStatsQuery,
