@@ -2,7 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 
 export interface User {
-  id: string;
+  id: number; // Changed from string to number to match your API
   email: string;
   name: string;
   role: "student" | "admin" | "instructor";
@@ -11,6 +11,11 @@ export interface User {
   avatar?: string;
   createdAt?: string;
   lastLogin?: string;
+  username?: string; // Added to match your API
+  status?: string; // Added to match your API
+  gender?: string; // Added to match your API
+  mobile_no?: string; // Added to match your API
+  date_of_birth?: string; // Added to match your API
 }
 
 interface AuthState {

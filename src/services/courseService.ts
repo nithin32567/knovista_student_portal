@@ -1,8 +1,4 @@
-import {
-  Course,
-  EnrolledCourse,
-  CourseSection,
-} from "../store/slices/courseSlice";
+import { Course, CourseSection } from "../store/slices/courseSlice";
 
 // API base URL - replace with your actual API endpoint
 const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || "/api/v1";
@@ -30,7 +26,7 @@ interface CourseResponse {
 
 interface EnrollmentResponse {
   success: boolean;
-  enrollment?: EnrolledCourse;
+  enrollment?: any;
   message?: string;
   error?: string;
 }
@@ -152,7 +148,7 @@ class CourseService {
   // Get enrolled courses for current user
   async getEnrolledCourses(): Promise<{
     success: boolean;
-    courses?: EnrolledCourse[];
+    courses?: any;
     error?: string;
   }> {
     try {

@@ -2,26 +2,36 @@ import React, { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { User, Lock, AlertCircle } from "lucide-react";
-import type { RootState } from "../../store/store";
 import type { AppDispatch } from "../../store/store";
-import {
-  loginStart,
-  loginSuccess,
-  loginFailure,
-} from "../../store/slices/authSlice";
-import Button from "../ui/Button"; // Your enhanced Button component
-import Input from "../ui/Input"; // Your enhanced Input component
+import { useLoginMutation } from "../../store/api/apiSlice";
+import { loginSuccess } from "../../store/slices/authSlice";
+import Button from "../ui/Button";
+import Input from "../ui/Input";
 import Card from "../ui/Card";
 
-// Validation schema
+// Updated validation schema - accepts email OR username
 const loginSchema = yup.object({
-  email: yup
+  login: yup
     .string()
-    .email("Please enter a valid email address")
-    .required("Email is required"),
+    .required("Email or username is required")
+    .test(
+      "email-or-username",
+      "Please enter a valid email address or username",
+      function (value) {
+        if (!value) return false;
+
+        // If it contains @, validate as email
+        if (value.includes("@")) {
+          return yup.string().email().isValidSync(value);
+        }
+
+        // Otherwise, validate as username (3+ characters, alphanumeric + underscore)
+        return /^[a-zA-Z0-9_]{3,}$/.test(value);
+      }
+    ),
   password: yup
     .string()
     .min(6, "Password must be at least 6 characters")
@@ -48,15 +58,57 @@ const LoginForm: React.FC<LoginFormProps> = ({
 }) => {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
-  const { loading } = useSelector((state: RootState) => state.auth);
+
+  const [login, { isLoading, error, isError }] = useLoginMutation();
   const [serverError, setServerError] = useState<string | null>(null);
   const [isVisible, setIsVisible] = useState(false);
 
-  // Animation trigger
   useEffect(() => {
     const timer = setTimeout(() => setIsVisible(true), 100);
     return () => clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (isError && error) {
+      let errorMessage = "An unexpected error occurred. Please try again.";
+
+      if ("status" in error && "data" in error) {
+        // Handle your API's structured error response
+        if (
+          error.data &&
+          typeof error.data === "object" &&
+          "message" in error.data
+        ) {
+          errorMessage = error.data.message as string;
+        } else {
+          // Fallback for different status codes if no message provided
+          switch (error.status) {
+            case 401:
+              errorMessage = "Invalid email/username or password";
+              break;
+            case 403:
+              errorMessage = "Access denied. Please contact support.";
+              break;
+            case 422:
+              errorMessage =
+                "Please verify your email address before logging in.";
+              break;
+            case 500:
+              errorMessage = "Server error. Please try again later.";
+              break;
+            default:
+              errorMessage = `Request failed with status ${error.status}`;
+          }
+        }
+      } else if ("message" in error) {
+        errorMessage = error.message;
+      }
+
+      setServerError(errorMessage);
+    } else {
+      setServerError(null);
+    }
+  }, [isError, error]);
 
   const {
     register,
@@ -69,64 +121,76 @@ const LoginForm: React.FC<LoginFormProps> = ({
     mode: "onChange",
   });
 
-  // Watch form values for real-time validation feedback
   const watchedFields = watch();
 
-  const onSubmit = async (_data: LoginFormData) => {
+  // Helper function to determine input type based on content
+  const getInputType = (value: string) => {
+    return value && value.includes("@") ? "email" : "text";
+  };
+
+  // Helper function for placeholder text
+  const getPlaceholder = () => {
+    return "Enter your email or username";
+  };
+
+  // Helper function for label text
+  const getLabel = () => {
+    return "Email or Username";
+  };
+
+  const onSubmit = async (data: LoginFormData) => {
     try {
       setServerError(null);
-      dispatch(loginStart());
 
-      // Simulate API call - replace with actual authentication service
-      const response: any = {
-        success: 200,
-        user: {
-          id: "1",
-          email: "prabinkumar1999@outlook.com",
-          name: "Prabin Kumar Pradeep",
-          role: "student",
-        },
-        token: "2233444555",
+      const result = await login({
+        login: data.login, // This can be email or username
+        password: data.password,
+        rememberMe: data.rememberMe,
+      } as any).unwrap();
+
+      // Transform the response to match your auth slice structure
+      const transformedUser = {
+        id: result.data.student.id,
+        email: result.data.student.email,
+        name: `${result.data.student.first_name} ${result.data.student.last_name}`,
+        role: "student" as const,
+        firstName: result.data.student.first_name,
+        lastName: result.data.student.last_name,
+        avatar: result.data.student.profile_pic,
+        createdAt: result.data.student.created_at,
+        lastLogin: result.data.student.last_login_on,
+        username: result.data.student.username,
+        status: result.data.student.status,
+        gender: result.data.student.gender,
+        mobile_no: result.data.student.mobile_no,
+        date_of_birth: result.data.student.date_of_birth,
       };
 
-      // Add slight delay to show loading animation
-      await new Promise((resolve) => setTimeout(resolve, 1500));
+      // Use your existing loginSuccess action
+      dispatch(
+        loginSuccess({
+          user: transformedUser,
+          token: result.data.token,
+          rememberMe: data.rememberMe, // Pass rememberMe for storage handling
+        } as any)
+      );
 
-      if (response.success) {
-        dispatch(
-          loginSuccess({
-            user: response.user,
-            token: response.token,
-          })
-        );
-
-        // Handle success
-        if (onSuccess) {
-          onSuccess();
-        } else {
-          navigate(redirectTo);
-        }
+      if (onSuccess) {
+        onSuccess();
       } else {
-        throw new Error(response.error || "Login failed");
+        navigate(redirectTo);
       }
-    } catch (error: any) {
-      dispatch(loginFailure("test"));
+    } catch (err: any) {
+      console.error("Login error:", err);
 
-      // Handle different types of errors
-      if (error.message === "Invalid credentials") {
-        setError("email", { message: "Invalid email or password" });
-        setError("password", { message: "Invalid email or password" });
-      } else if (error.message === "Account not verified") {
-        setServerError("Please verify your email address before logging in.");
-      } else if (error.message === "Account suspended") {
-        setServerError(
-          "Your account has been suspended. Please contact support."
-        );
-      } else {
-        setServerError(
-          error.message || "An unexpected error occurred. Please try again."
-        );
+      // Handle specific cases based on your API response structure
+      if (err.status === 401) {
+        setError("login", { message: "Invalid email/username or password" });
+        setError("password", { message: "Invalid email/username or password" });
       }
+
+      // Additional error handling can be done here if needed
+      // The main error display is handled by the useEffect above
     }
   };
 
@@ -136,7 +200,6 @@ const LoginForm: React.FC<LoginFormProps> = ({
         isVisible ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
       }`}
     >
-      {/* Title */}
       {showTitle && (
         <div
           className={`text-center transform transition-all duration-500 ease-out ${
@@ -152,7 +215,6 @@ const LoginForm: React.FC<LoginFormProps> = ({
         </div>
       )}
 
-      {/* Server Error */}
       {serverError && (
         <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 animate-slideDown">
           <div className="flex items-center">
@@ -164,26 +226,24 @@ const LoginForm: React.FC<LoginFormProps> = ({
         </div>
       )}
 
-      {/* Login Form */}
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        {/* Email Field - Using Enhanced Input */}
+        {/* Email/Username Field */}
         <Input
-          label="Email Address"
-          type="email"
+          label={getLabel()}
+          type={getInputType(watchedFields.login || "")}
           leftIcon={<User className="h-4 w-4" />}
-          placeholder="Enter your email"
-          error={errors.email?.message as string}
+          placeholder={getPlaceholder()}
+          error={errors.login?.message as string}
           success={
-            (!errors.email &&
-              watchedFields.email &&
-              watchedFields.email.length > 0) as boolean
+            (!errors.login &&
+              watchedFields.login &&
+              watchedFields.login.length > 0) as boolean
           }
           animated={true}
           animationDelay={200}
-          {...register("email")}
+          {...register("login")}
         />
 
-        {/* Password Field - Using Enhanced Input */}
         <Input
           label="Password"
           type="password"
@@ -201,7 +261,6 @@ const LoginForm: React.FC<LoginFormProps> = ({
           {...register("password")}
         />
 
-        {/* Remember Me & Forgot Password */}
         <div
           className={`flex items-center justify-between transform transition-all duration-500 ease-out ${
             isVisible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
@@ -229,24 +288,22 @@ const LoginForm: React.FC<LoginFormProps> = ({
           </Link>
         </div>
 
-        {/* Submit Button - Using Enhanced Button */}
         <Button
           type="submit"
           variant="primary"
           size="md"
           fullWidth={true}
-          disabled={!isValid || loading}
-          loading={loading}
+          disabled={!isValid || isLoading}
+          loading={isLoading}
           animated={true}
           animationDelay={500}
           ripple={true}
           className="gpu-accelerated"
         >
-          {loading ? "Signing in..." : "Sign In"}
+          {isLoading ? "Signing in..." : "Sign In"}
         </Button>
       </form>
 
-      {/* Register Link */}
       <div
         className={`text-center transform transition-all duration-500 ease-out ${
           isVisible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
@@ -265,7 +322,6 @@ const LoginForm: React.FC<LoginFormProps> = ({
     </div>
   );
 
-  // Render based on variant
   if (variant === "modal" || variant === "embedded") {
     return <div className={className}>{formContent}</div>;
   }

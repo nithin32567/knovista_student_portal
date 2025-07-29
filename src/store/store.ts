@@ -1,3 +1,4 @@
+// store/store.ts
 import { configureStore } from "@reduxjs/toolkit";
 import { setupListeners } from "@reduxjs/toolkit/query";
 import authSlice, { restoreSession } from "./slices/authSlice";
@@ -5,16 +6,20 @@ import themeSlice, {
   initializeTheme,
   setSystemPreference,
 } from "./slices/themeSlice";
-import courseSlice from "./slices/courseSlice";
+import videoSlice from "./slices/videoSlice"; // New
+import courseSlice from "./slices/courseSlice"; // New
 import { apiSlice } from "./api/apiSlice";
+import { dyntubeApi } from "./api/dyntubeApi"; // New
 
 // Configure the store
 export const store = configureStore({
   reducer: {
     auth: authSlice,
     theme: themeSlice,
-    courses: courseSlice,
+    video: videoSlice, // New
+    course: courseSlice, // New
     [apiSlice.reducerPath]: apiSlice.reducer,
+    [dyntubeApi.reducerPath]: dyntubeApi.reducer, // New
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
@@ -26,8 +31,8 @@ export const store = configureStore({
           "persist/REGISTER",
         ],
       },
-    }).concat(apiSlice.middleware),
-  devTools: process.env.NODE_ENV !== "production",
+    }).concat(apiSlice.middleware, dyntubeApi.middleware), // Updated
+  devTools: import.meta.env.DEV, // Fixed for Vite
 });
 
 // Setup listeners for refetchOnFocus/refetchOnReconnect behaviors
@@ -116,7 +121,7 @@ const initializeApp = () => {
 // Initialize the app
 initializeApp();
 
-// Export types - moved to top
+// Export types
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
 
@@ -132,13 +137,24 @@ export const isAuthenticated = () => store.getState().auth.isAuthenticated;
 export const getCurrentTheme = () =>
   store.getState().theme.isDarkMode ? "dark" : "light";
 
+// Helper functions for video state
+export const getCurrentVideo = () => store.getState().video.currentVideoId;
+export const getVideoState = () => store.getState().video;
+export const getCourseState = () => store.getState().course;
+
 // Middleware for automatic logout on token expiration
 const tokenExpirationMiddleware =
   (store: any) => (next: any) => (action: any) => {
     const result = next(action);
 
     // Check if we received a 401 error from any API call
-    if (action.type.endsWith("/rejected") && action.payload?.status === 401) {
+    // Make sure action.type exists and is a string before calling endsWith
+    if (
+      action?.type &&
+      typeof action.type === "string" &&
+      action.type.endsWith("/rejected") &&
+      action.payload?.status === 401
+    ) {
       // Logout user if token is expired/invalid
       store.dispatch({ type: "auth/logout" });
     }
