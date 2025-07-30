@@ -21,6 +21,7 @@ import Login from "./pages/auth/Login";
 import StudentDashboard from "./pages/dashboard/StudentDashboard";
 import AdminDashboard from "./pages/dashboard/AdminDashboard";
 import InternshipProgram from "./pages/internship/InternshipProgram";
+import InternshipDetailsPage from "./pages/internship/InternshipDetailsPage";
 import SupportPage from "./pages/support/SupportPage";
 
 // Layout
@@ -372,6 +373,17 @@ function App() {
             <ProtectedRoute>
               <Layout>
                 <InternshipProgram />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/internship-detail/:sectionId"
+          element={
+            <ProtectedRoute>
+              <Layout>
+                <InternshipDetailsPage />
               </Layout>
             </ProtectedRoute>
           }

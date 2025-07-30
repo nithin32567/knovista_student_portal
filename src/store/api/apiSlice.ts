@@ -60,6 +60,130 @@ interface StudentSectionsResponse {
   data: StudentSection[];
 }
 
+interface Topic {
+  name: string;
+  type: string;
+  file_url: string;
+  day_count: number;
+  cover_image: string;
+  priority: number;
+  status: string;
+  student_topic_status: string;
+  topic_started_at: string | null;
+  topic_last_accessed_at: string | null;
+  topic_completed_at: string | null;
+}
+
+interface Module {
+  name: string;
+  priority: number;
+  status: string;
+  student_module_status: string;
+  unlock_requested_at: string | null;
+  unlocked_at: string | null;
+  topics: Topic[];
+}
+
+interface CourseSection {
+  code: string;
+  name: string;
+  duration: number;
+  amount: string;
+  status: string;
+  expected_start_date: string;
+  expected_end_date: string;
+  actual_start_date: string | null;
+  actual_end_date: string | null;
+  student_section_status: string;
+}
+
+interface StudentSectionDetailsResponse {
+  success: boolean;
+  data: {
+    section: CourseSection;
+    modules: Module[];
+  };
+}
+
+interface DyntubeVideoImage {
+  xsUrl: string;
+  smUrl: string;
+  mdUrl: string;
+  lgUrl: string;
+}
+
+interface DyntubeVideoOptions {
+  autoplay: boolean;
+  playerColor: string;
+  playerSkin: string;
+  controlsColor: string;
+  seekButtons: boolean;
+  volumeControl: boolean;
+  preload: string;
+  fullscreenControl: boolean;
+  controls: boolean;
+  stickyControls: boolean;
+  defaultQuality: string;
+  qualityControl: boolean;
+  speedControl: boolean;
+  fastForward: boolean;
+  bigPlayControl: boolean;
+  playControl: boolean;
+  volume: number;
+  loop: boolean;
+  muted: boolean;
+  linkSharing: boolean;
+  modal: boolean;
+  resumePlayback: boolean;
+}
+
+interface DyntubeVideoData {
+  id: string;
+  duration: string;
+  projectId: string;
+  accountKey: string;
+  region: string;
+  image: DyntubeVideoImage;
+  captions: any[];
+  smartCaptions: any[];
+  aiCahpters: any[];
+  key: string;
+  channelKey: string;
+  privateLink: string;
+  iframeLink: string;
+  hlsLink: string;
+  planType: number;
+  mp4Url: string;
+  mp4Urls: string[];
+  formats: {
+    hls: boolean;
+    mp4: boolean;
+    options: {
+      secureMp4: boolean;
+    };
+  };
+  hlsUrl: string;
+  hlsUrlWeb: string;
+  title: string;
+  description: string;
+  options: DyntubeVideoOptions;
+  tags: any[];
+  version: number;
+  sizeBytes: number;
+  original: {
+    height: number;
+    width: number;
+  };
+  status: number;
+  created: string;
+}
+
+interface DyntubeVideoResponse {
+  success: boolean;
+  data: DyntubeVideoData;
+  timestamp: string;
+}
+
 // Get API base URL from environment variables with fallback
 const getApiBaseUrl = () => {
   const envUrl = import.meta.env.VITE_API_BASE_URL;
@@ -108,7 +232,7 @@ const baseQueryWithReauth = async (args: any, api: any, extraOptions: any) => {
 export const apiSlice = createApi({
   reducerPath: "api",
   baseQuery: baseQueryWithReauth,
-  tagTypes: ["User", "Enrollment", "Progress"],
+  tagTypes: ["User", "Enrollment", "Progress", "Course", "Video"],
   endpoints: (builder) => ({
     // Authentication endpoints
     // Updated login endpoint in your apiSlice.ts
@@ -175,6 +299,35 @@ export const apiSlice = createApi({
       providesTags: ["Enrollment"],
     }),
 
+    // Course Details
+    getStudentSectionDetails: builder.query<
+      StudentSectionDetailsResponse,
+      { student_id: number; section_id: number }
+    >({
+      query: (data) => ({
+        url: "/student/getStudentSectionDetails",
+        method: "POST",
+        body: data,
+      }),
+      providesTags: (_result, _error, { section_id }) => [
+        { type: "Course", id: section_id },
+        "Progress",
+      ],
+    }),
+
+    // Dyn Tube
+
+    getDyntubeVideo: builder.query<DyntubeVideoResponse, { video_id: string }>({
+      query: ({ video_id }) => ({
+        url: "https://demo.webarcsoftware.com/dyntube.php", // Your Dyntube API endpoint
+        method: "POST",
+        body: { video_id },
+      }),
+      providesTags: (_result, _error, { video_id }) => [
+        { type: "Video", id: video_id },
+      ],
+    }),
+
     // Statistics endpoints
     getDashboardStats: builder.query<
       {
@@ -228,6 +381,12 @@ export const {
 
   // Get students section query
   useGetStudentSectionsQuery,
+
+  // Get Section6 Details
+  useGetStudentSectionDetailsQuery,
+
+  // Get video
+  useGetDyntubeVideoQuery,
 
   // Stats hooks
   useGetDashboardStatsQuery,

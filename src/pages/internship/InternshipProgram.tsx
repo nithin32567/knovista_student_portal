@@ -3,9 +3,11 @@ import { Calendar, Clock } from "lucide-react";
 import { useGetStudentSectionsQuery } from "../../store/api/apiSlice";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
+import { useNavigate } from "react-router-dom";
 
 const InternshipProgram = () => {
   const [isLoaded, setIsLoaded] = useState(false);
+  const navigate = useNavigate();
   const [hoveredCourse, setHoveredCourse] = useState<number | null>(null);
 
   // Get current user from auth state
@@ -214,8 +216,15 @@ const InternshipProgram = () => {
                 </div>
 
                 <div>
-                  <button className="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-6 py-3 rounded-lg font-medium transition-all duration-200 hover:scale-105 hover:shadow-lg">
-                    Go to Internship Program
+                  <button
+                    onClick={() =>
+                      navigate(
+                        `/internship-detail/${featuredCourse.section_id}`
+                      )
+                    }
+                    className="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-6 py-3 rounded-lg font-medium transition-all duration-200 hover:scale-105 hover:shadow-lg"
+                  >
+                    Go to Internship Programs
                   </button>
                 </div>
               </div>
