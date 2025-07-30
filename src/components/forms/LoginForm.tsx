@@ -304,7 +304,7 @@ const LoginForm: React.FC<LoginFormProps> = ({
         </Button>
       </form>
 
-      <div
+      {/* <div
         className={`text-center transform transition-all duration-500 ease-out ${
           isVisible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
         } stagger-6`}
@@ -318,7 +318,7 @@ const LoginForm: React.FC<LoginFormProps> = ({
             Create account
           </Link>
         </p>
-      </div>
+      </div> */}
     </div>
   );
 

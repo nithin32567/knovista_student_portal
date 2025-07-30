@@ -37,7 +37,7 @@ const Header: React.FC<HeaderProps> = ({
   navItems = [
     "Dashboard",
     "Internship Progress",
-    "Coursers",
+    "Internship Program",
     "Support",
     "Queries",
     "Leave",
@@ -103,8 +103,8 @@ const Header: React.FC<HeaderProps> = ({
       case "Internship Progress":
         navigate("/internship-progress");
         break;
-      case "Coursers":
-        navigate("/courses");
+      case "Internship Program":
+        navigate("/internship-program");
         break;
       case "Support":
         navigate("/support");

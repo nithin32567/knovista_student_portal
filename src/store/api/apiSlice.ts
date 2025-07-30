@@ -41,36 +41,147 @@ interface LoginSuccessResponse {
   };
 }
 
-// Temporary interfaces to avoid import issues
-interface Course {
-  id: string;
-  title: string;
-  description: string;
-  instructor: string;
-  instructorId: string;
-  category: string;
-  duration: string;
-  students: number;
-  rating: number;
-  reviews: number;
-  price: string;
-  level: "Beginner" | "Intermediate" | "Advanced";
-  image: string;
-  enrolled: boolean;
-  progress: number;
-  lastUpdated: string;
-  language: string;
-  prerequisites: string[];
-  whatYouWillLearn: string[];
-  createdAt: string;
-  updatedAt: string;
+interface StudentSection {
+  section_code: string;
+  section_name: string;
+  section_duration: number;
+  section_amount: string;
+  section_status: string;
+  expected_start_date: string;
+  expected_end_date: string;
+  actual_start_date: string | null;
+  actual_end_date: string | null;
+  student_section_status: string;
+  section_id: number;
 }
 
-interface EnrolledCourse extends Course {
-  enrolledAt: string;
-  lastAccessedAt: string;
-  completedLessons: number;
-  totalLessons: number;
+interface StudentSectionsResponse {
+  success: boolean;
+  data: StudentSection[];
+}
+
+interface Topic {
+  name: string;
+  type: string;
+  file_url: string;
+  day_count: number;
+  cover_image: string;
+  priority: number;
+  status: string;
+  student_topic_status: string;
+  topic_started_at: string | null;
+  topic_last_accessed_at: string | null;
+  topic_completed_at: string | null;
+}
+
+interface Module {
+  name: string;
+  priority: number;
+  status: string;
+  student_module_status: string;
+  unlock_requested_at: string | null;
+  unlocked_at: string | null;
+  topics: Topic[];
+}
+
+interface CourseSection {
+  code: string;
+  name: string;
+  duration: number;
+  amount: string;
+  status: string;
+  expected_start_date: string;
+  expected_end_date: string;
+  actual_start_date: string | null;
+  actual_end_date: string | null;
+  student_section_status: string;
+}
+
+interface StudentSectionDetailsResponse {
+  success: boolean;
+  data: {
+    section: CourseSection;
+    modules: Module[];
+  };
+}
+
+interface DyntubeVideoImage {
+  xsUrl: string;
+  smUrl: string;
+  mdUrl: string;
+  lgUrl: string;
+}
+
+interface DyntubeVideoOptions {
+  autoplay: boolean;
+  playerColor: string;
+  playerSkin: string;
+  controlsColor: string;
+  seekButtons: boolean;
+  volumeControl: boolean;
+  preload: string;
+  fullscreenControl: boolean;
+  controls: boolean;
+  stickyControls: boolean;
+  defaultQuality: string;
+  qualityControl: boolean;
+  speedControl: boolean;
+  fastForward: boolean;
+  bigPlayControl: boolean;
+  playControl: boolean;
+  volume: number;
+  loop: boolean;
+  muted: boolean;
+  linkSharing: boolean;
+  modal: boolean;
+  resumePlayback: boolean;
+}
+
+interface DyntubeVideoData {
+  id: string;
+  duration: string;
+  projectId: string;
+  accountKey: string;
+  region: string;
+  image: DyntubeVideoImage;
+  captions: any[];
+  smartCaptions: any[];
+  aiCahpters: any[];
+  key: string;
+  channelKey: string;
+  privateLink: string;
+  iframeLink: string;
+  hlsLink: string;
+  planType: number;
+  mp4Url: string;
+  mp4Urls: string[];
+  formats: {
+    hls: boolean;
+    mp4: boolean;
+    options: {
+      secureMp4: boolean;
+    };
+  };
+  hlsUrl: string;
+  hlsUrlWeb: string;
+  title: string;
+  description: string;
+  options: DyntubeVideoOptions;
+  tags: any[];
+  version: number;
+  sizeBytes: number;
+  original: {
+    height: number;
+    width: number;
+  };
+  status: number;
+  created: string;
+}
+
+interface DyntubeVideoResponse {
+  success: boolean;
+  data: DyntubeVideoData;
+  timestamp: string;
 }
 
 // Get API base URL from environment variables with fallback
@@ -121,7 +232,7 @@ const baseQueryWithReauth = async (args: any, api: any, extraOptions: any) => {
 export const apiSlice = createApi({
   reducerPath: "api",
   baseQuery: baseQueryWithReauth,
-  tagTypes: ["User", "Course", "Enrollment", "Progress"],
+  tagTypes: ["User", "Enrollment", "Progress", "Course", "Video"],
   endpoints: (builder) => ({
     // Authentication endpoints
     // Updated login endpoint in your apiSlice.ts
@@ -174,168 +285,47 @@ export const apiSlice = createApi({
       }),
     }),
 
-    // Course endpoints
-    getCourses: builder.query<
-      { courses: Course[]; totalPages: number; totalCount: number },
-      {
-        page?: number;
-        limit?: number;
-        search?: string;
-        category?: string;
-        level?: string[];
-        sortBy?: string;
-      }
+    // Course
+
+    getStudentSections: builder.query<
+      StudentSectionsResponse,
+      { student_id: number }
     >({
-      query: (params) => ({
-        url: "/courses",
-        params,
+      query: ({ student_id }) => ({
+        url: "/student/getStudentSections",
+        method: "POST",
+        body: { student_id },
       }),
-      providesTags: ["Course"],
-    }),
-
-    getCourseById: builder.query<Course, string>({
-      query: (id) => `/courses/${id}`,
-      providesTags: (_result, _error, id) => [{ type: "Course", id }],
-    }),
-
-    getEnrolledCourses: builder.query<EnrolledCourse[], void>({
-      query: () => "/courses/enrolled",
       providesTags: ["Enrollment"],
     }),
 
-    enrollInCourse: builder.mutation<EnrolledCourse, { courseId: string }>({
+    // Course Details
+    getStudentSectionDetails: builder.query<
+      StudentSectionDetailsResponse,
+      { student_id: number; section_id: number }
+    >({
       query: (data) => ({
-        url: "/courses/enroll",
+        url: "/student/getStudentSectionDetails",
         method: "POST",
         body: data,
       }),
-      invalidatesTags: ["Enrollment", "Course"],
+      providesTags: (_result, _error, { section_id }) => [
+        { type: "Course", id: section_id },
+        "Progress",
+      ],
     }),
 
-    unenrollFromCourse: builder.mutation<
-      { message: string },
-      { courseId: string }
-    >({
-      query: (data) => ({
-        url: "/courses/unenroll",
+    // Dyn Tube
+
+    getDyntubeVideo: builder.query<DyntubeVideoResponse, { video_id: string }>({
+      query: ({ video_id }) => ({
+        url: "https://demo.webarcsoftware.com/dyntube.php", // Your Dyntube API endpoint
         method: "POST",
-        body: data,
+        body: { video_id },
       }),
-      invalidatesTags: ["Enrollment", "Course"],
-    }),
-
-    // Course progress endpoints
-    getCourseProgress: builder.query<
-      { progress: number; completedLessons: string[]; lastAccessedAt: string },
-      { courseId: string }
-    >({
-      query: ({ courseId }) => `/courses/${courseId}/progress`,
-      providesTags: (_result, _error, { courseId }) => [
-        { type: "Progress", id: courseId },
+      providesTags: (_result, _error, { video_id }) => [
+        { type: "Video", id: video_id },
       ],
-    }),
-
-    updateLessonProgress: builder.mutation<
-      { message: string },
-      {
-        courseId: string;
-        lessonId: string;
-        completed: boolean;
-        timeSpent?: number;
-      }
-    >({
-      query: (data) => ({
-        url: `/courses/${data.courseId}/lessons/${data.lessonId}/progress`,
-        method: "PUT",
-        body: { completed: data.completed, timeSpent: data.timeSpent },
-      }),
-      invalidatesTags: (_result, _error, { courseId }) => [
-        { type: "Progress", id: courseId },
-        "Enrollment",
-      ],
-    }),
-
-    // Course content endpoints
-    getCourseSections: builder.query<
-      Array<{
-        id: string;
-        title: string;
-        lessons: Array<{
-          id: string;
-          title: string;
-          duration: string;
-          completed: boolean;
-          videoUrl?: string;
-          order: number;
-        }>;
-        order: number;
-      }>,
-      { courseId: string }
-    >({
-      query: ({ courseId }) => `/courses/${courseId}/sections`,
-      providesTags: (_result, _error, { courseId }) => [
-        { type: "Course", id: courseId },
-      ],
-    }),
-
-    getLessonContent: builder.query<
-      {
-        id: string;
-        title: string;
-        content: string;
-        videoUrl?: string;
-        attachments?: Array<{ name: string; url: string }>;
-      },
-      { courseId: string; lessonId: string }
-    >({
-      query: ({ courseId, lessonId }) =>
-        `/courses/${courseId}/lessons/${lessonId}`,
-    }),
-
-    // Admin endpoints (if user is admin)
-    createCourse: builder.mutation<
-      Course,
-      Omit<
-        Course,
-        | "id"
-        | "students"
-        | "rating"
-        | "reviews"
-        | "enrolled"
-        | "progress"
-        | "createdAt"
-        | "updatedAt"
-      >
-    >({
-      query: (courseData) => ({
-        url: "/admin/courses",
-        method: "POST",
-        body: courseData,
-      }),
-      invalidatesTags: ["Course"],
-    }),
-
-    updateCourse: builder.mutation<
-      Course,
-      { id: string; data: Partial<Course> }
-    >({
-      query: ({ id, data }) => ({
-        url: `/admin/courses/${id}`,
-        method: "PUT",
-        body: data,
-      }),
-      invalidatesTags: (_result, _error, { id }) => [
-        { type: "Course", id },
-        "Course",
-      ],
-    }),
-
-    deleteCourse: builder.mutation<{ message: string }, { id: string }>({
-      query: ({ id }) => ({
-        url: `/admin/courses/${id}`,
-        method: "DELETE",
-      }),
-      invalidatesTags: ["Course"],
     }),
 
     // Statistics endpoints
@@ -389,25 +379,14 @@ export const {
   // User hooks
   useChangePasswordMutation,
 
-  // Course hooks
-  useGetCoursesQuery,
-  useGetCourseByIdQuery,
-  useGetEnrolledCoursesQuery,
-  useEnrollInCourseMutation,
-  useUnenrollFromCourseMutation,
+  // Get students section query
+  useGetStudentSectionsQuery,
 
-  // Progress hooks
-  useGetCourseProgressQuery,
-  useUpdateLessonProgressMutation,
+  // Get Section6 Details
+  useGetStudentSectionDetailsQuery,
 
-  // Content hooks
-  useGetCourseSectionsQuery,
-  useGetLessonContentQuery,
-
-  // Admin hooks
-  useCreateCourseMutation,
-  useUpdateCourseMutation,
-  useDeleteCourseMutation,
+  // Get video
+  useGetDyntubeVideoQuery,
 
   // Stats hooks
   useGetDashboardStatsQuery,
