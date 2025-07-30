@@ -20,7 +20,7 @@ import {
 import Login from "./pages/auth/Login";
 import StudentDashboard from "./pages/dashboard/StudentDashboard";
 import AdminDashboard from "./pages/dashboard/AdminDashboard";
-import CoursePage from "./pages/courses/CoursePage";
+import InternshipProgram from "./pages/internship/InternshipProgram";
 import SupportPage from "./pages/support/SupportPage";
 
 // Layout
@@ -367,11 +367,11 @@ function App() {
 
         {/* Course Routes */}
         <Route
-          path="/courses"
+          path="/internship-program"
           element={
             <ProtectedRoute>
               <Layout>
-                <CoursePage />
+                <InternshipProgram />
               </Layout>
             </ProtectedRoute>
           }

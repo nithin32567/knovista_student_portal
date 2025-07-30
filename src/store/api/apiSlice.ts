@@ -41,36 +41,23 @@ interface LoginSuccessResponse {
   };
 }
 
-// Temporary interfaces to avoid import issues
-interface Course {
-  id: string;
-  title: string;
-  description: string;
-  instructor: string;
-  instructorId: string;
-  category: string;
-  duration: string;
-  students: number;
-  rating: number;
-  reviews: number;
-  price: string;
-  level: "Beginner" | "Intermediate" | "Advanced";
-  image: string;
-  enrolled: boolean;
-  progress: number;
-  lastUpdated: string;
-  language: string;
-  prerequisites: string[];
-  whatYouWillLearn: string[];
-  createdAt: string;
-  updatedAt: string;
+interface StudentSection {
+  section_code: string;
+  section_name: string;
+  section_duration: number;
+  section_amount: string;
+  section_status: string;
+  expected_start_date: string;
+  expected_end_date: string;
+  actual_start_date: string | null;
+  actual_end_date: string | null;
+  student_section_status: string;
+  section_id: number;
 }
 
-interface EnrolledCourse extends Course {
-  enrolledAt: string;
-  lastAccessedAt: string;
-  completedLessons: number;
-  totalLessons: number;
+interface StudentSectionsResponse {
+  success: boolean;
+  data: StudentSection[];
 }
 
 // Get API base URL from environment variables with fallback
@@ -121,7 +108,7 @@ const baseQueryWithReauth = async (args: any, api: any, extraOptions: any) => {
 export const apiSlice = createApi({
   reducerPath: "api",
   baseQuery: baseQueryWithReauth,
-  tagTypes: ["User", "Course", "Enrollment", "Progress"],
+  tagTypes: ["User", "Enrollment", "Progress"],
   endpoints: (builder) => ({
     // Authentication endpoints
     // Updated login endpoint in your apiSlice.ts
@@ -174,168 +161,18 @@ export const apiSlice = createApi({
       }),
     }),
 
-    // Course endpoints
-    getCourses: builder.query<
-      { courses: Course[]; totalPages: number; totalCount: number },
-      {
-        page?: number;
-        limit?: number;
-        search?: string;
-        category?: string;
-        level?: string[];
-        sortBy?: string;
-      }
+    // Course
+
+    getStudentSections: builder.query<
+      StudentSectionsResponse,
+      { student_id: number }
     >({
-      query: (params) => ({
-        url: "/courses",
-        params,
+      query: ({ student_id }) => ({
+        url: "/student/getStudentSections",
+        method: "POST",
+        body: { student_id },
       }),
-      providesTags: ["Course"],
-    }),
-
-    getCourseById: builder.query<Course, string>({
-      query: (id) => `/courses/${id}`,
-      providesTags: (_result, _error, id) => [{ type: "Course", id }],
-    }),
-
-    getEnrolledCourses: builder.query<EnrolledCourse[], void>({
-      query: () => "/courses/enrolled",
       providesTags: ["Enrollment"],
-    }),
-
-    enrollInCourse: builder.mutation<EnrolledCourse, { courseId: string }>({
-      query: (data) => ({
-        url: "/courses/enroll",
-        method: "POST",
-        body: data,
-      }),
-      invalidatesTags: ["Enrollment", "Course"],
-    }),
-
-    unenrollFromCourse: builder.mutation<
-      { message: string },
-      { courseId: string }
-    >({
-      query: (data) => ({
-        url: "/courses/unenroll",
-        method: "POST",
-        body: data,
-      }),
-      invalidatesTags: ["Enrollment", "Course"],
-    }),
-
-    // Course progress endpoints
-    getCourseProgress: builder.query<
-      { progress: number; completedLessons: string[]; lastAccessedAt: string },
-      { courseId: string }
-    >({
-      query: ({ courseId }) => `/courses/${courseId}/progress`,
-      providesTags: (_result, _error, { courseId }) => [
-        { type: "Progress", id: courseId },
-      ],
-    }),
-
-    updateLessonProgress: builder.mutation<
-      { message: string },
-      {
-        courseId: string;
-        lessonId: string;
-        completed: boolean;
-        timeSpent?: number;
-      }
-    >({
-      query: (data) => ({
-        url: `/courses/${data.courseId}/lessons/${data.lessonId}/progress`,
-        method: "PUT",
-        body: { completed: data.completed, timeSpent: data.timeSpent },
-      }),
-      invalidatesTags: (_result, _error, { courseId }) => [
-        { type: "Progress", id: courseId },
-        "Enrollment",
-      ],
-    }),
-
-    // Course content endpoints
-    getCourseSections: builder.query<
-      Array<{
-        id: string;
-        title: string;
-        lessons: Array<{
-          id: string;
-          title: string;
-          duration: string;
-          completed: boolean;
-          videoUrl?: string;
-          order: number;
-        }>;
-        order: number;
-      }>,
-      { courseId: string }
-    >({
-      query: ({ courseId }) => `/courses/${courseId}/sections`,
-      providesTags: (_result, _error, { courseId }) => [
-        { type: "Course", id: courseId },
-      ],
-    }),
-
-    getLessonContent: builder.query<
-      {
-        id: string;
-        title: string;
-        content: string;
-        videoUrl?: string;
-        attachments?: Array<{ name: string; url: string }>;
-      },
-      { courseId: string; lessonId: string }
-    >({
-      query: ({ courseId, lessonId }) =>
-        `/courses/${courseId}/lessons/${lessonId}`,
-    }),
-
-    // Admin endpoints (if user is admin)
-    createCourse: builder.mutation<
-      Course,
-      Omit<
-        Course,
-        | "id"
-        | "students"
-        | "rating"
-        | "reviews"
-        | "enrolled"
-        | "progress"
-        | "createdAt"
-        | "updatedAt"
-      >
-    >({
-      query: (courseData) => ({
-        url: "/admin/courses",
-        method: "POST",
-        body: courseData,
-      }),
-      invalidatesTags: ["Course"],
-    }),
-
-    updateCourse: builder.mutation<
-      Course,
-      { id: string; data: Partial<Course> }
-    >({
-      query: ({ id, data }) => ({
-        url: `/admin/courses/${id}`,
-        method: "PUT",
-        body: data,
-      }),
-      invalidatesTags: (_result, _error, { id }) => [
-        { type: "Course", id },
-        "Course",
-      ],
-    }),
-
-    deleteCourse: builder.mutation<{ message: string }, { id: string }>({
-      query: ({ id }) => ({
-        url: `/admin/courses/${id}`,
-        method: "DELETE",
-      }),
-      invalidatesTags: ["Course"],
     }),
 
     // Statistics endpoints
@@ -389,25 +226,8 @@ export const {
   // User hooks
   useChangePasswordMutation,
 
-  // Course hooks
-  useGetCoursesQuery,
-  useGetCourseByIdQuery,
-  useGetEnrolledCoursesQuery,
-  useEnrollInCourseMutation,
-  useUnenrollFromCourseMutation,
-
-  // Progress hooks
-  useGetCourseProgressQuery,
-  useUpdateLessonProgressMutation,
-
-  // Content hooks
-  useGetCourseSectionsQuery,
-  useGetLessonContentQuery,
-
-  // Admin hooks
-  useCreateCourseMutation,
-  useUpdateCourseMutation,
-  useDeleteCourseMutation,
+  // Get students section query
+  useGetStudentSectionsQuery,
 
   // Stats hooks
   useGetDashboardStatsQuery,

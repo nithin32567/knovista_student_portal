@@ -25,7 +25,7 @@ const Layout: React.FC<LayoutProps> = ({
   const navItems = [
     "Dashboard",
     "Internship Progress",
-    "Coursers",
+    "Internship Program",
     "Support",
     "Queries",
     "Leave",

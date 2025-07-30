@@ -6,20 +6,14 @@ import themeSlice, {
   initializeTheme,
   setSystemPreference,
 } from "./slices/themeSlice";
-import videoSlice from "./slices/videoSlice"; // New
-import courseSlice from "./slices/courseSlice"; // New
 import { apiSlice } from "./api/apiSlice";
-import { dyntubeApi } from "./api/dyntubeApi"; // New
 
 // Configure the store
 export const store = configureStore({
   reducer: {
     auth: authSlice,
     theme: themeSlice,
-    video: videoSlice, // New
-    course: courseSlice, // New
     [apiSlice.reducerPath]: apiSlice.reducer,
-    [dyntubeApi.reducerPath]: dyntubeApi.reducer, // New
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
@@ -31,7 +25,7 @@ export const store = configureStore({
           "persist/REGISTER",
         ],
       },
-    }).concat(apiSlice.middleware, dyntubeApi.middleware), // Updated
+    }).concat(apiSlice.middleware), // Updated
   devTools: import.meta.env.DEV, // Fixed for Vite
 });
 
@@ -136,11 +130,6 @@ export const isAuthenticated = () => store.getState().auth.isAuthenticated;
 // Helper function to get current theme
 export const getCurrentTheme = () =>
   store.getState().theme.isDarkMode ? "dark" : "light";
-
-// Helper functions for video state
-export const getCurrentVideo = () => store.getState().video.currentVideoId;
-export const getVideoState = () => store.getState().video;
-export const getCourseState = () => store.getState().course;
 
 // Middleware for automatic logout on token expiration
 const tokenExpirationMiddleware =
