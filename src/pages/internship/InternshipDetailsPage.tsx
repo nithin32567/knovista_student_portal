@@ -12,6 +12,8 @@ import {
   Loader,
   Unlock,
   AlertCircle,
+  Menu,
+  X,
 } from "lucide-react";
 import { useGetStudentSectionDetailsQuery } from "../../store/api/apiSlice";
 import { useSelector } from "react-redux";
@@ -24,6 +26,7 @@ const InternshipDetailsPage = () => {
   const [expandedModules, setExpandedModules] = useState<number[]>([]);
   const [selectedTopic, setSelectedTopic] = useState<any>(null);
   const [isLoaded, setIsLoaded] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // Get current user from auth state
   const { user } = useSelector((state: RootState) => state.auth);
@@ -48,6 +51,34 @@ const InternshipDetailsPage = () => {
     return () => clearTimeout(timer);
   }, []);
 
+  // Close sidebar when topic is selected on mobile
+  useEffect(() => {
+    if (selectedTopic && window.innerWidth < 1024) {
+      setIsSidebarOpen(false);
+    }
+  }, [selectedTopic]);
+
+  // Close sidebar when clicking outside on mobile
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const sidebar = document.getElementById("course-sidebar");
+      const menuButton = document.getElementById("menu-button");
+
+      if (
+        isSidebarOpen &&
+        sidebar &&
+        !sidebar.contains(event.target as Node) &&
+        menuButton &&
+        !menuButton.contains(event.target as Node)
+      ) {
+        setIsSidebarOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [isSidebarOpen]);
+
   const toggleModule = (moduleIndex: number) => {
     setExpandedModules((prev) =>
       prev.includes(moduleIndex)
@@ -56,17 +87,28 @@ const InternshipDetailsPage = () => {
     );
   };
 
+  const toggleSidebar = () => {
+    setIsSidebarOpen(!isSidebarOpen);
+  };
+
   const getModuleStatusIcon = (status: string) => {
     switch (status) {
       case "active":
-        return <Unlock size={16} className="text-green-500" />;
+        return <Unlock size={14} className="text-green-500 sm:w-4 sm:h-4" />;
       case "pending":
-        return <Loader size={16} className="text-yellow-500 animate-spin" />;
+        return (
+          <Loader
+            size={14}
+            className="text-yellow-500 animate-spin sm:w-4 sm:h-4"
+          />
+        );
       case "completed":
-        return <CheckCircle size={16} className="text-blue-500" />;
+        return (
+          <CheckCircle size={14} className="text-blue-500 sm:w-4 sm:h-4" />
+        );
       case "new":
       default:
-        return <Lock size={16} className="text-red-500" />;
+        return <Lock size={14} className="text-red-500 sm:w-4 sm:h-4" />;
     }
   };
 
@@ -86,11 +128,17 @@ const InternshipDetailsPage = () => {
 
   const getTopicStatusIcon = (status: string, type: string) => {
     const baseIcon =
-      type === "Video" ? <Video size={14} /> : <FileText size={14} />;
+      type === "Video" ? (
+        <Video size={12} className="sm:w-3.5 sm:h-3.5" />
+      ) : (
+        <FileText size={12} className="sm:w-3.5 sm:h-3.5" />
+      );
 
     switch (status) {
       case "completed":
-        return <CheckCircle size={14} className="text-green-500" />;
+        return (
+          <CheckCircle size={12} className="text-green-500 sm:w-3.5 sm:h-3.5" />
+        );
       case "active":
         return <div className="text-blue-500">{baseIcon}</div>;
       default:
@@ -163,19 +211,19 @@ const InternshipDetailsPage = () => {
   if (isLoading) {
     return (
       <div className="bg-gray-50 dark:bg-gray-900 min-h-screen">
-        <div className="animate-pulse p-8">
-          <div className="h-8 bg-gray-300 dark:bg-gray-700 rounded mb-4 w-1/3"></div>
-          <div className="flex gap-8">
+        <div className="animate-pulse p-4 sm:p-6 lg:p-8">
+          <div className="h-6 sm:h-8 bg-gray-300 dark:bg-gray-700 rounded mb-4 w-1/3"></div>
+          <div className="flex flex-col lg:flex-row gap-4 sm:gap-6 lg:gap-8">
             <div className="flex-1">
-              <div className="h-64 bg-gray-300 dark:bg-gray-700 rounded mb-4"></div>
+              <div className="h-48 sm:h-64 bg-gray-300 dark:bg-gray-700 rounded mb-4"></div>
             </div>
-            <div className="w-96">
-              <div className="h-8 bg-gray-300 dark:bg-gray-700 rounded mb-4"></div>
-              <div className="space-y-4">
+            <div className="w-full lg:w-96">
+              <div className="h-6 sm:h-8 bg-gray-300 dark:bg-gray-700 rounded mb-4"></div>
+              <div className="space-y-3 sm:space-y-4">
                 {[1, 2, 3].map((i) => (
                   <div
                     key={i}
-                    className="h-16 bg-gray-300 dark:bg-gray-700 rounded"
+                    className="h-12 sm:h-16 bg-gray-300 dark:bg-gray-700 rounded"
                   ></div>
                 ))}
               </div>
@@ -188,15 +236,15 @@ const InternshipDetailsPage = () => {
 
   if (error) {
     return (
-      <div className="bg-gray-50 dark:bg-gray-900 min-h-screen p-8">
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 text-center">
-          <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
+      <div className="bg-gray-50 dark:bg-gray-900 min-h-screen p-4 sm:p-6 lg:p-8">
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 sm:p-6 text-center">
+          <AlertCircle className="w-8 h-8 sm:w-12 sm:h-12 text-red-500 mx-auto mb-4" />
           <div className="text-red-600 dark:text-red-400 text-lg font-medium mb-2">
             Error loading course details
           </div>
           <button
             onClick={() => refetch()}
-            className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-colors"
+            className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-colors text-sm sm:text-base"
           >
             Retry
           </button>
@@ -213,29 +261,42 @@ const InternshipDetailsPage = () => {
   return (
     <div className="bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors duration-200">
       {/* Header */}
-      <div className="bg-gradient-to-r from-indigo-700 to-indigo-800 dark:from-indigo-800 dark:to-indigo-900 text-white px-6 py-4">
+      <div className="bg-gradient-to-r from-indigo-700 to-indigo-800 dark:from-indigo-800 dark:to-indigo-900 text-white px-4 py-3 sm:px-6 sm:py-4">
         <div className="flex items-center justify-between">
           <div
-            className={`transform transition-all duration-700 ease-out ${
+            className={`transform transition-all duration-700 ease-out flex-1 min-w-0 ${
               isLoaded
                 ? "translate-y-0 opacity-100"
                 : "-translate-y-4 opacity-0"
             }`}
           >
-            <h1 className="text-xl font-semibold bg-gradient-to-r from-white to-indigo-100 bg-clip-text text-transparent">
+            <h1 className="text-lg sm:text-xl font-semibold bg-gradient-to-r from-white to-indigo-100 bg-clip-text text-transparent truncate">
               {section.name}
             </h1>
-            <p className="text-indigo-200 text-sm mt-1">{section.code}</p>
+            <p className="text-indigo-200 text-xs sm:text-sm mt-1">
+              {section.code}
+            </p>
           </div>
-          <button className="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-4 py-2 rounded-lg font-medium transition-all duration-200 hover:scale-105">
+
+          {/* Mobile menu button */}
+          <button
+            id="menu-button"
+            onClick={toggleSidebar}
+            className="lg:hidden ml-4 p-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 transition-colors"
+          >
+            {isSidebarOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+
+          {/* Desktop unlock button */}
+          <button className="hidden lg:block bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-3 py-2 sm:px-4 rounded-lg font-medium transition-all duration-200 hover:scale-105 text-sm sm:text-base ml-4">
             🔓 Unlock Next Module?
           </button>
         </div>
       </div>
 
-      <div className="flex gap-6 p-6">
+      <div className="flex relative">
         {/* Main Content Area */}
-        <div className="flex-1">
+        <div className="flex-1 p-4 sm:p-6 lg:pr-0">
           {selectedTopic ? (
             <div
               className={`bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden transform transition-all duration-700 ease-out ${
@@ -261,18 +322,18 @@ const InternshipDetailsPage = () => {
                 />
               )}
 
-              <div className="p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+              <div className="p-4 sm:p-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
+                  <h2 className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white pr-2">
                     {selectedTopic.name}
                   </h2>
-                  <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400">
+                  <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400 flex-shrink-0">
                     <Clock size={14} />
                     <span>Day {selectedTopic.day_count}</span>
                   </div>
                 </div>
 
-                <div className="flex items-center space-x-4 text-sm text-gray-600 dark:text-gray-400 mb-4">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-sm text-gray-600 dark:text-gray-400 mb-4">
                   <span className="flex items-center space-x-1">
                     {getTopicStatusIcon(
                       selectedTopic.student_topic_status,
@@ -301,9 +362,9 @@ const InternshipDetailsPage = () => {
                 </div>
 
                 {/* Topic Navigation */}
-                <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
+                {/* <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
                   <button
-                    className="flex items-center space-x-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors"
+                    className="flex items-center space-x-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
                     onClick={() => {
                       // Navigate to previous topic
                       console.log("Previous topic");
@@ -313,16 +374,8 @@ const InternshipDetailsPage = () => {
                     <span>Previous</span>
                   </button>
 
-                  <div className="text-center">
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      {selectedTopic.type === "Video"
-                        ? "Watch the video to continue"
-                        : "Download or preview the file to continue"}
-                    </p>
-                  </div>
-
                   <button
-                    className="flex items-center space-x-2 text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors"
+                    className="flex items-center space-x-2 text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors px-3 py-2 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/20"
                     onClick={() => {
                       // Navigate to next topic
                       console.log("Next topic");
@@ -331,18 +384,18 @@ const InternshipDetailsPage = () => {
                     <span>Next</span>
                     <ChevronRight size={16} />
                   </button>
-                </div>
+                </div> */}
               </div>
             </div>
           ) : (
             <div
-              className={`bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-12 text-center transform transition-all duration-700 ease-out ${
+              className={`bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-8 sm:p-12 text-center transform transition-all duration-700 ease-out ${
                 isLoaded
                   ? "translate-y-0 opacity-100"
                   : "translate-y-4 opacity-0"
               }`}
             >
-              <div className="text-6xl mb-4">🎯</div>
+              <div className="text-4xl sm:text-6xl mb-4">🎯</div>
               <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
                 Select a topic to start learning
               </h3>
@@ -350,27 +403,65 @@ const InternshipDetailsPage = () => {
                 Choose any unlocked topic from the course content to begin your
                 journey
               </p>
+              {/* Mobile unlock button */}
+              <button className="lg:hidden mt-6 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-4 py-2 rounded-lg font-medium transition-all duration-200 hover:scale-105 text-sm">
+                🔓 Unlock Next Module?
+              </button>
             </div>
           )}
         </div>
 
-        {/* Course Content Sidebar */}
-        <div className="w-96">
+        {/* Mobile backdrop - only show on mobile when sidebar is open */}
+        {isSidebarOpen && (
           <div
-            className={`bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden transform transition-all duration-700 ease-out ${
-              isLoaded ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
-            }`}
+            className="lg:hidden fixed inset-0 bg-black bg-opacity-50 z-40"
+            onClick={() => setIsSidebarOpen(false)}
+          />
+        )}
+
+        {/* Course Content Sidebar */}
+        <div
+          className={`
+          fixed lg:relative top-[24px] right-0 h-full lg:h-auto w-full sm:w-96 lg:w-96 z-50 lg:z-auto
+          transform transition-transform duration-300 ease-in-out lg:transform-none
+          ${
+            isSidebarOpen
+              ? "translate-x-0"
+              : "translate-x-full lg:translate-x-0"
+          }
+        `}
+        >
+          <div
+            id="course-sidebar"
+            className={`
+              h-full lg:h-auto bg-white dark:bg-gray-800 rounded-none lg:rounded-xl shadow-lg lg:shadow-sm 
+              border-l lg:border border-gray-200 dark:border-gray-700 overflow-hidden z-50 lg:z-auto
+              transform transition-all duration-700 ease-out lg:m-6 lg:mt-0
+              ${
+                isLoaded
+                  ? "translate-y-0 opacity-100"
+                  : "translate-y-8 opacity-0"
+              }
+            `}
             style={{ transitionDelay: "200ms" }}
           >
             {/* Course Content Header */}
-            <div className="p-4 border-b border-gray-200 dark:border-gray-700">
+            <div className="p-4 border-b border-gray-200 dark:border-gray-700 lg:sticky lg:top-0 bg-white dark:bg-gray-800 z-10">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-semibold text-gray-900 dark:text-white">
                   Course content
                 </h3>
-                <button className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300">
-                  <ChevronDown size={16} />
-                </button>
+                <div className="flex items-center space-x-2">
+                  <button className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hidden lg:block">
+                    <ChevronDown size={16} />
+                  </button>
+                  <button
+                    onClick={toggleSidebar}
+                    className="lg:hidden p-1 text-gray-500 hover:text-gray-700"
+                  >
+                    <X size={20} />
+                  </button>
+                </div>
               </div>
 
               {/* Progress Bar */}
@@ -394,7 +485,7 @@ const InternshipDetailsPage = () => {
             </div>
 
             {/* Modules List */}
-            <div className="max-h-96 overflow-y-auto">
+            <div className="h-full lg:max-h-96 overflow-y-auto">
               {modules.map((module, moduleIndex) => (
                 <div
                   key={moduleIndex}
@@ -408,21 +499,21 @@ const InternshipDetailsPage = () => {
                     onClick={() => toggleModule(moduleIndex)}
                   >
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-3 flex-1">
+                      <div className="flex items-center space-x-3 flex-1 min-w-0">
                         {getModuleStatusIcon(module.student_module_status)}
-                        <div className="flex-1">
-                          <h4 className="font-medium text-gray-900 dark:text-white text-sm leading-tight">
+                        <div className="flex-1 min-w-0">
+                          <h4 className="font-medium text-gray-900 dark:text-white text-sm leading-tight truncate">
                             {module.name}
                           </h4>
-                          <div className="flex items-center space-x-4 mt-1 text-xs text-gray-500 dark:text-gray-400">
+                          <div className="flex items-center space-x-2 sm:space-x-4 mt-1 text-xs text-gray-500 dark:text-gray-400">
                             <span>{module.topics.length} topics</span>
                             <span>Priority {module.priority}</span>
                           </div>
                         </div>
                       </div>
-                      <div className="flex items-center space-x-2">
+                      <div className="flex items-center space-x-2 flex-shrink-0">
                         {module.student_module_status === "pending" && (
-                          <span className="bg-yellow-100 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-300 px-2 py-1 rounded text-xs">
+                          <span className="bg-yellow-100 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-300 px-2 py-1 rounded text-xs hidden sm:inline">
                             Pending
                           </span>
                         )}
@@ -441,7 +532,7 @@ const InternshipDetailsPage = () => {
                       {module.topics.map((topic, topicIndex) => (
                         <div
                           key={topicIndex}
-                          className={`px-6 py-3 border-l-2 hover:bg-gray-100 dark:hover:bg-gray-600/30 transition-colors cursor-pointer ${
+                          className={`px-4 sm:px-6 py-3 border-l-2 hover:bg-gray-100 dark:hover:bg-gray-600/30 transition-colors cursor-pointer ${
                             canAccessTopic(
                               module.student_module_status,
                               topic.student_topic_status
@@ -461,16 +552,19 @@ const InternshipDetailsPage = () => {
                           }
                         >
                           <div className="flex items-center space-x-3">
-                            <div className="w-12 h-8 bg-gray-300 dark:bg-gray-600 rounded flex items-center justify-center overflow-hidden">
+                            <div className="w-8 h-6 sm:w-12 sm:h-8 bg-gray-300 dark:bg-gray-600 rounded flex items-center justify-center overflow-hidden flex-shrink-0">
                               {topic.type === "Video" ? (
-                                <div className="w-3 h-3 bg-white rounded-full flex items-center justify-center">
+                                <div className="w-2 h-2 sm:w-3 sm:h-3 bg-white rounded-full flex items-center justify-center">
                                   <Play
-                                    size={8}
-                                    className="text-gray-600 ml-0.5"
+                                    size={6}
+                                    className="text-gray-600 ml-0.5 sm:w-2 sm:h-2"
                                   />
                                 </div>
                               ) : (
-                                <FileText size={12} className="text-gray-500" />
+                                <FileText
+                                  size={10}
+                                  className="text-gray-500 sm:w-3 sm:h-3"
+                                />
                               )}
                             </div>
 
@@ -481,14 +575,14 @@ const InternshipDetailsPage = () => {
                               <div className="flex items-center space-x-2 mt-1 text-xs text-gray-500 dark:text-gray-400">
                                 <span>Day {topic.day_count}</span>
                                 {topic.student_topic_status === "completed" && (
-                                  <span className="bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-300 px-1 py-0.5 rounded">
+                                  <span className="bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-300 px-1 py-0.5 rounded hidden sm:inline">
                                     Completed
                                   </span>
                                 )}
                               </div>
                             </div>
 
-                            <div className="flex items-center space-x-2">
+                            <div className="flex items-center space-x-2 flex-shrink-0">
                               {getTopicStatusIcon(
                                 topic.student_topic_status,
                                 topic.type
@@ -496,7 +590,12 @@ const InternshipDetailsPage = () => {
                               {!canAccessTopic(
                                 module.student_module_status,
                                 topic.student_topic_status
-                              ) && <Lock size={12} className="text-red-400" />}
+                              ) && (
+                                <Lock
+                                  size={10}
+                                  className="text-red-400 sm:w-3 sm:h-3"
+                                />
+                              )}
                             </div>
                           </div>
                         </div>
