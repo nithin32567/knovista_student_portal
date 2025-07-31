@@ -240,7 +240,7 @@ const InternshipDetailsPage = () => {
         <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 sm:p-6 text-center">
           <AlertCircle className="w-8 h-8 sm:w-12 sm:h-12 text-red-500 mx-auto mb-4" />
           <div className="text-red-600 dark:text-red-400 text-lg font-medium mb-2">
-            Error loading course details
+            Error loading internship details
           </div>
           <button
             onClick={() => refetch()}
@@ -400,8 +400,8 @@ const InternshipDetailsPage = () => {
                 Select a topic to start learning
               </h3>
               <p className="text-gray-600 dark:text-gray-400">
-                Choose any unlocked topic from the course content to begin your
-                journey
+                Choose any unlocked topic from the internship content to begin
+                your journey
               </p>
               {/* Mobile unlock button */}
               <button className="lg:hidden mt-6 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-4 py-2 rounded-lg font-medium transition-all duration-200 hover:scale-105 text-sm">
@@ -445,11 +445,11 @@ const InternshipDetailsPage = () => {
             `}
             style={{ transitionDelay: "200ms" }}
           >
-            {/* Course Content Header */}
+            {/* Internship Content Header */}
             <div className="p-4 border-b border-gray-200 dark:border-gray-700 lg:sticky lg:top-0 bg-white dark:bg-gray-800 z-10">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-semibold text-gray-900 dark:text-white">
-                  Course content
+                  Internship content
                 </h3>
                 <div className="flex items-center space-x-2">
                   <button className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hidden lg:block">

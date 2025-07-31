@@ -124,7 +124,7 @@ const Header: React.FC<HeaderProps> = ({
 
   const userMenuItems = [
     { icon: User, label: "Profile", href: "/profile" },
-    { icon: BookOpen, label: "My Courses", href: "/courses" },
+    { icon: BookOpen, label: "Internships", href: "/courses" },
     { icon: BarChart3, label: "Progress", href: "/progress" },
     { icon: Settings, label: "Settings", href: "/settings" },
   ];
@@ -447,7 +447,7 @@ const Header: React.FC<HeaderProps> = ({
                         {user?.name || "Midhun"}
                       </p>
                       <p className="text-xs text-gray-500 dark:text-gray-400 capitalize">
-                        {user?.role || "Student"}
+                        {"Intern"}
                       </p>
                     </div>
                     <div className="py-2">

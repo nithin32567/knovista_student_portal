@@ -38,7 +38,7 @@ const StudentDashboard: React.FC = () => {
     },
     {
       id: 2,
-      title: "Advanced Course in Python Programming Tutorial in Malayalam",
+      title: "Advanced internship in Python Programming Tutorial in Malayalam",
       lessons: 18,
       level: "Advanced",
       bgColor: "from-blue-100 to-blue-200",
@@ -46,7 +46,7 @@ const StudentDashboard: React.FC = () => {
     },
     {
       id: 3,
-      title: "Advanced Course in Angular Programming Tutorial in Malayalam",
+      title: "Advanced internship in Angular Programming Tutorial in Malayalam",
       lessons: 15,
       level: "Advanced",
       bgColor: "from-red-100 to-red-200",
@@ -99,9 +99,6 @@ const StudentDashboard: React.FC = () => {
                 {user?.name || "Midhun"}
               </span>
             </span>
-            <span className="ml-2 text-white text-sm opacity-80">
-              Dashboard
-            </span>
           </div>
           <div
             className={`
@@ -116,7 +113,7 @@ const StudentDashboard: React.FC = () => {
             style={{ transitionDelay: "400ms" }}
           >
             <span className="hover:text-yellow-300 transition-colors duration-200">
-              Videos:{" "}
+              Sessions:{" "}
               <span className="font-semibold text-yellow-300">20/45</span>
             </span>
             <span className="hover:text-yellow-300 transition-colors duration-200">
@@ -160,7 +157,9 @@ const StudentDashboard: React.FC = () => {
             </svg>
             <div>
               <div className="text-gray-700 font-semibold">Current streak</div>
-              <div className="text-gray-500 text-sm">Current course status</div>
+              <div className="text-gray-500 text-sm">
+                Current internship status
+              </div>
             </div>
           </div>
           <div className="flex-1 mx-0 md:mx-8">
@@ -192,7 +191,7 @@ const StudentDashboard: React.FC = () => {
             )}
           `}
           >
-            Go to Next Chapter
+            Go to Next Module
           </button>
         </div>
 
@@ -238,7 +237,7 @@ const StudentDashboard: React.FC = () => {
                   strokeLinejoin="round"
                 />
               ),
-              title: "Course Extension",
+              title: "Internship Extension",
               action: "Create Request",
               hasValue: false,
             },
@@ -532,11 +531,11 @@ const StudentDashboard: React.FC = () => {
             Explore courses from experienced, real-world experts.
           </p>
 
-          {/* Enhanced Course Grid */}
+          {/* Enhanced internship Grid */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {courses.map((course, index) => (
+            {courses.map((internship, index) => (
               <div
-                key={course.id}
+                key={internship.id}
                 className={`
                   bg-white rounded-xl shadow-sm overflow-hidden 
                   hover:shadow-lg cursor-pointer group
@@ -551,26 +550,30 @@ const StudentDashboard: React.FC = () => {
                   }
                 `}
                 style={{ transitionDelay: `${1000 + index * 100}ms` }}
-                onMouseEnter={() => setHoveredCourse(course.id)}
+                onMouseEnter={() => setHoveredCourse(internship.id)}
                 onMouseLeave={() => setHoveredCourse(null)}
               >
                 <div className="relative overflow-hidden">
-                  {/* Enhanced Course Placeholder */}
+                  {/* Enhanced internship Placeholder */}
                   <div
                     className={`
                     w-full h-40 bg-gradient-to-br ${
-                      course.bgColor
+                      internship.bgColor
                     } flex items-center justify-center relative
                     transition-transform duration-300
-                    ${hoveredCourse === course.id ? "scale-110" : "scale-100"}
+                    ${
+                      hoveredCourse === internship.id
+                        ? "scale-110"
+                        : "scale-100"
+                    }
                   `}
                   >
-                    {/* Course Icon Based on Index */}
+                    {/* internship Icon Based on Index */}
                     <div className="text-center">
                       {index === 0 && (
                         <>
                           <div
-                            className={`text-4xl font-bold ${course.iconColor} mb-2`}
+                            className={`text-4xl font-bold ${internship.iconColor} mb-2`}
                           >
                             node
                           </div>
@@ -613,7 +616,7 @@ const StudentDashboard: React.FC = () => {
                         <>
                           <div
                             className={`text-6xl font-bold ${
-                              course.iconColor
+                              internship.iconColor
                             } ${getAnimationClasses(
                               "transition-transform duration-300",
                               "hover:rotate-6"
@@ -652,25 +655,29 @@ const StudentDashboard: React.FC = () => {
                     className={`
                     absolute inset-0 bg-gradient-to-t from-black/20 to-transparent
                     opacity-0 transition-opacity duration-300
-                    ${hoveredCourse === course.id ? "opacity-100" : "opacity-0"}
+                    ${
+                      hoveredCourse === internship.id
+                        ? "opacity-100"
+                        : "opacity-0"
+                    }
                   `}
                   />
                 </div>
                 <div className="p-4">
                   <h3 className="text-gray-800 font-semibold text-base mb-2 leading-tight hover:text-indigo-700 transition-colors duration-200">
-                    {course.title}
+                    {internship.title}
                   </h3>
-                  {/* Added course metadata */}
+                  {/* Added internship metadata */}
                   <div className="flex items-center justify-between text-sm text-gray-500">
-                    <span>• {course.lessons} Lessons</span>
+                    <span>• {internship.lessons} Lessons</span>
                     <span
                       className={`px-2 py-1 rounded-full text-xs font-medium ${
-                        course.level === "Beginner"
+                        internship.level === "Beginner"
                           ? "bg-green-100 text-green-800"
                           : "bg-blue-100 text-blue-800"
                       }`}
                     >
-                      {course.level}
+                      {internship.level}
                     </span>
                   </div>
                 </div>
