@@ -41,6 +41,20 @@ interface LoginSuccessResponse {
   };
 }
 
+// Forgot password response type
+interface ForgotPasswordResponse {
+  success: boolean;
+  message: string;
+  data?: any;
+}
+
+// Reset password response type
+interface ResetPasswordResponse {
+  success: boolean;
+  message: string;
+  data?: any;
+}
+
 interface StudentSection {
   section_code: string;
   section_name: string;
@@ -255,25 +269,49 @@ export const apiSlice = createApi({
       },
     }),
 
-    forgotPassword: builder.mutation<{ message: string }, { email: string }>({
-      query: (data) => ({
-        url: "/auth/forgot-password",
-        method: "POST",
-        body: data,
-      }),
-    }),
+    // Updated forgot password endpoint
+    forgotPassword: builder.mutation<ForgotPasswordResponse, { email: string }>(
+      {
+        query: (data) => ({
+          url: "/student/forgot-password", // Updated based on your API structure
+          method: "POST",
+          body: data,
+        }),
+        transformErrorResponse: (response: any) => {
+          return {
+            status: response.status,
+            data: response.data as unknown,
+            message: response.data?.message || "Failed to send OTP",
+          };
+        },
+      }
+    ),
 
+    // New reset password endpoint
     resetPassword: builder.mutation<
-      { message: string },
-      { token: string; password: string }
+      ResetPasswordResponse,
+      {
+        otp: string;
+        email: string;
+        password: string;
+        password_confirmation: string;
+      }
     >({
       query: (data) => ({
-        url: "/auth/reset-password",
+        url: "/student/reset-password", // Based on your API structure from the images
         method: "POST",
         body: data,
       }),
+      transformErrorResponse: (response: any) => {
+        return {
+          status: response.status,
+          data: response.data as unknown,
+          message: response.data?.message || "Failed to reset password",
+        };
+      },
     }),
 
+    // Keep existing change password endpoint for authenticated users
     changePassword: builder.mutation<
       { message: string },
       { currentPassword: string; newPassword: string }
@@ -374,7 +412,7 @@ export const {
   // Auth hooks
   useLoginMutation,
   useForgotPasswordMutation,
-  useResetPasswordMutation,
+  useResetPasswordMutation, // New hook for reset password
 
   // User hooks
   useChangePasswordMutation,
@@ -382,7 +420,7 @@ export const {
   // Get students section query
   useGetStudentSectionsQuery,
 
-  // Get Section6 Details
+  // Get Section Details
   useGetStudentSectionDetailsQuery,
 
   // Get video

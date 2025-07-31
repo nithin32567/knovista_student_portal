@@ -3,6 +3,7 @@ import { useSelector } from "react-redux";
 import { clsx } from "clsx";
 import type { RootState } from "../../store/store";
 import LoginForm from "../../components/forms/LoginForm";
+import LoginImage from "../../assets/login_background.jpg";
 
 const Login: React.FC = () => {
   const { isDarkMode } = useSelector((state: RootState) => state.theme);
@@ -102,11 +103,10 @@ const Login: React.FC = () => {
         </div>
       </div>
 
-      {/* Right Side - Illustration */}
+      {/* Right Side - Background Image */}
       <div
         className={`
-        hidden lg:flex lg:w-1/2 bg-gradient-to-br from-primary-600 via-primary-700 to-primary-800 
-        items-center justify-center p-8 m-4 rounded-2xl relative overflow-hidden
+        hidden lg:flex lg:w-1/2 m-4 rounded-2xl relative overflow-hidden
         transition-all duration-700 ease-out transform
         ${
           isLoaded
@@ -114,7 +114,13 @@ const Login: React.FC = () => {
             : "translate-x-8 opacity-0 scale-95"
         }
       `}
-        style={{ transitionDelay: "300ms" }}
+        style={{
+          transitionDelay: "300ms",
+          backgroundImage: `url(${LoginImage})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+        }}
       ></div>
     </div>
   );

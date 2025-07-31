@@ -123,27 +123,31 @@ const FileViewer: React.FC<FileViewerProps> = ({
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
       {/* File Header */}
-      <div className="bg-gradient-to-r from-blue-500 to-purple-600 p-8 text-white text-center">
-        <div className="text-6xl mb-4">{fileIcon}</div>
-        <h3 className="text-xl font-semibold mb-2">{fileName}</h3>
-        <p className="text-blue-100">{fileType}</p>
+      <div className="bg-gradient-to-r from-blue-500 to-purple-600 p-4 sm:p-6 md:p-8 text-white text-center">
+        <div className="text-4xl sm:text-5xl md:text-6xl mb-2 sm:mb-4">
+          {fileIcon}
+        </div>
+        <h3 className="text-lg sm:text-xl font-semibold mb-1 sm:mb-2 px-2 line-clamp-2">
+          {fileName}
+        </h3>
+        <p className="text-blue-100 text-sm sm:text-base">{fileType}</p>
       </div>
 
       {/* File Actions */}
-      <div className="p-6">
-        <div className="space-y-4">
+      <div className="p-4 sm:p-6">
+        <div className="space-y-3 sm:space-y-4">
           {/* File Info */}
-          <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4">
-            <div className="flex items-center space-x-3">
+          <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-3 sm:p-4">
+            <div className="flex items-start space-x-3">
               <FileText
-                size={20}
-                className="text-gray-500 dark:text-gray-400"
+                size={18}
+                className="text-gray-500 dark:text-gray-400 mt-0.5 flex-shrink-0 sm:w-5 sm:h-5"
               />
-              <div>
-                <p className="font-medium text-gray-900 dark:text-white">
+              <div className="flex-1 min-w-0">
+                <p className="font-medium text-gray-900 dark:text-white text-sm sm:text-base break-all">
                   {fileName}
                 </p>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
+                <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-1">
                   Click the buttons below to access this file
                 </p>
               </div>
@@ -152,10 +156,13 @@ const FileViewer: React.FC<FileViewerProps> = ({
 
           {/* Error Message */}
           {downloadError && (
-            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4">
-              <div className="flex items-center space-x-2">
-                <AlertCircle size={16} className="text-red-500" />
-                <p className="text-red-700 dark:text-red-300 text-sm">
+            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3 sm:p-4">
+              <div className="flex items-start space-x-2">
+                <AlertCircle
+                  size={16}
+                  className="text-red-500 mt-0.5 flex-shrink-0"
+                />
+                <p className="text-red-700 dark:text-red-300 text-xs sm:text-sm">
                   {downloadError}
                 </p>
               </div>
@@ -163,16 +170,16 @@ const FileViewer: React.FC<FileViewerProps> = ({
           )}
 
           {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row gap-3">
+          <div className="flex flex-col gap-3">
             {/* Preview Button (if supported) */}
             {canPreview && (
               <button
                 onClick={handlePreview}
-                className="flex-1 flex items-center justify-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg font-medium transition-all duration-200 hover:scale-105"
+                className="flex items-center justify-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg font-medium transition-all duration-200 hover:scale-105 text-sm sm:text-base"
               >
-                <Eye size={16} />
+                <Eye size={16} className="flex-shrink-0" />
                 <span>Preview</span>
-                <ExternalLink size={14} />
+                <ExternalLink size={14} className="flex-shrink-0" />
               </button>
             )}
 
@@ -180,7 +187,7 @@ const FileViewer: React.FC<FileViewerProps> = ({
             <button
               onClick={handleDownload}
               disabled={isDownloading}
-              className={`flex-1 flex items-center justify-center space-x-2 px-4 py-3 rounded-lg font-medium transition-all duration-200 hover:scale-105 ${
+              className={`flex items-center justify-center space-x-2 px-4 py-3 rounded-lg font-medium transition-all duration-200 hover:scale-105 text-sm sm:text-base ${
                 isDownloading
                   ? "bg-gray-400 cursor-not-allowed"
                   : "bg-green-600 hover:bg-green-700 text-white"
@@ -188,12 +195,12 @@ const FileViewer: React.FC<FileViewerProps> = ({
             >
               {isDownloading ? (
                 <>
-                  <Loader size={16} className="animate-spin" />
+                  <Loader size={16} className="animate-spin flex-shrink-0" />
                   <span>Downloading...</span>
                 </>
               ) : (
                 <>
-                  <Download size={16} />
+                  <Download size={16} className="flex-shrink-0" />
                   <span>Download</span>
                 </>
               )}
@@ -202,7 +209,7 @@ const FileViewer: React.FC<FileViewerProps> = ({
 
           {/* Additional Info */}
           <div className="text-center">
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="text-xs text-gray-500 dark:text-gray-400 px-2">
               File will open in a new tab or download to your device
             </p>
           </div>

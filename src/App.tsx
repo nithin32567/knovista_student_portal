@@ -18,6 +18,7 @@ import {
 
 // Pages
 import Login from "./pages/auth/Login";
+import ForgotPassword from "./pages/auth/ForgotPassword"; // New import
 import StudentDashboard from "./pages/dashboard/StudentDashboard";
 import AdminDashboard from "./pages/dashboard/AdminDashboard";
 import InternshipProgram from "./pages/internship/InternshipProgram";
@@ -339,6 +340,16 @@ function App() {
           element={
             <PublicRoute>
               <Login />
+            </PublicRoute>
+          }
+        />
+
+        {/* New Forgot Password Route */}
+        <Route
+          path="/forgot-password"
+          element={
+            <PublicRoute>
+              <ForgotPassword />
             </PublicRoute>
           }
         />
