@@ -87,7 +87,7 @@ const LoginForm: React.FC<LoginFormProps> = ({
               errorMessage = "Invalid email/username or password";
               break;
             case 403:
-              errorMessage = "Access denied. Please contact support.";
+              errorMessage = "Access denied. Please contact technical team.";
               break;
             case 422:
               errorMessage =

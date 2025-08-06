@@ -7,7 +7,6 @@ import {
   HelpCircle,
   Users,
   FileText,
-  Briefcase,
   CheckCircle,
   TrendingUp,
   UserCheck,
@@ -23,7 +22,7 @@ import StudentDashboard from "./pages/dashboard/StudentDashboard";
 import AdminDashboard from "./pages/dashboard/AdminDashboard";
 import InternshipProgram from "./pages/internship/InternshipProgram";
 import InternshipDetailsPage from "./pages/internship/InternshipDetailsPage";
-import SupportPage from "./pages/support/SupportPage";
+import TechnicalAssistancePage from "./pages/technical_assistance/TechnicalAssistancePage";
 
 // Layout
 import Layout from "./components/layout/Layout";
@@ -402,36 +401,11 @@ function App() {
 
         {/* Support Route */}
         <Route
-          path="/support"
+          path="/technical-assistance"
           element={
             <ProtectedRoute>
               <Layout>
-                <SupportPage />
-              </Layout>
-            </ProtectedRoute>
-          }
-        />
-
-        {/* Enhanced Placeholder Routes */}
-        <Route
-          path="/internship-progress"
-          element={
-            <ProtectedRoute>
-              <Layout>
-                <ModernPlaceholder
-                  title="Internship Progress"
-                  description="Track your internship journey, milestones, and achievements in real-time"
-                  icon={<Briefcase />}
-                  comingSoonFeatures={[
-                    "Real-time progress tracking",
-                    "Milestone achievements and badges",
-                    "Performance analytics dashboard",
-                    "Mentor feedback integration",
-                    "Certificate generation",
-                  ]}
-                  gradientFrom="from-blue-600"
-                  gradientTo="to-cyan-600"
-                />
+                <TechnicalAssistancePage />
               </Layout>
             </ProtectedRoute>
           }

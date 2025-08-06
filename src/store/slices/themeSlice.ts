@@ -3,14 +3,12 @@ import type { PayloadAction } from "@reduxjs/toolkit";
 
 interface ThemeState {
   isDarkMode: boolean;
-  systemPreference: "light" | "dark";
-  userPreference: "light" | "dark" | "system";
+  userPreference: "light" | "dark";
 }
 
 const initialState: ThemeState = {
   isDarkMode: false,
-  systemPreference: "light",
-  userPreference: "system",
+  userPreference: "light", // Default to light theme
 };
 
 const themeSlice = createSlice({
@@ -49,19 +47,10 @@ const themeSlice = createSlice({
       }
     },
 
-    // Set theme preference (light, dark, or system)
-    setThemePreference: (
-      state,
-      action: PayloadAction<"light" | "dark" | "system">
-    ) => {
+    // Set theme preference (light or dark only)
+    setThemePreference: (state, action: PayloadAction<"light" | "dark">) => {
       state.userPreference = action.payload;
-
-      // Calculate actual theme based on preference
-      if (action.payload === "system") {
-        state.isDarkMode = state.systemPreference === "dark";
-      } else {
-        state.isDarkMode = action.payload === "dark";
-      }
+      state.isDarkMode = action.payload === "dark";
 
       // Save to localStorage
       localStorage.setItem("knovista-theme-preference", state.userPreference);
@@ -74,45 +63,16 @@ const themeSlice = createSlice({
       }
     },
 
-    // Update system preference (detected from media query)
-    setSystemPreference: (state, action: PayloadAction<"light" | "dark">) => {
-      state.systemPreference = action.payload;
-
-      // If user preference is system, update the actual theme
-      if (state.userPreference === "system") {
-        state.isDarkMode = action.payload === "dark";
-
-        // Apply to document
-        if (state.isDarkMode) {
-          document.documentElement.classList.add("dark");
-        } else {
-          document.documentElement.classList.remove("dark");
-        }
-      }
-    },
-
-    // Initialize theme from localStorage and system preference
+    // Initialize theme from localStorage
     initializeTheme: (state) => {
       // Get saved preference
       const savedPreference = localStorage.getItem(
         "knovista-theme-preference"
-      ) as "light" | "dark" | "system" | null;
+      ) as "light" | "dark" | null;
 
-      // Detect system preference
-      const systemPrefersDark = window.matchMedia(
-        "(prefers-color-scheme: dark)"
-      ).matches;
-      state.systemPreference = systemPrefersDark ? "dark" : "light";
-
-      // Set user preference
-      state.userPreference = savedPreference || "system";
-
-      // Calculate actual theme
-      if (state.userPreference === "system") {
-        state.isDarkMode = state.systemPreference === "dark";
-      } else {
-        state.isDarkMode = state.userPreference === "dark";
-      }
+      // Set user preference (default to light if no saved preference)
+      state.userPreference = savedPreference || "light";
+      state.isDarkMode = state.userPreference === "dark";
 
       // Apply to document
       if (state.isDarkMode) {
@@ -124,13 +84,8 @@ const themeSlice = createSlice({
   },
 });
 
-export const {
-  toggleTheme,
-  setTheme,
-  setThemePreference,
-  setSystemPreference,
-  initializeTheme,
-} = themeSlice.actions;
+export const { toggleTheme, setTheme, setThemePreference, initializeTheme } =
+  themeSlice.actions;
 
 export default themeSlice.reducer;
 
@@ -140,5 +95,3 @@ export const selectIsDarkMode = (state: { theme: ThemeState }) =>
   state.theme.isDarkMode;
 export const selectThemePreference = (state: { theme: ThemeState }) =>
   state.theme.userPreference;
-export const selectSystemPreference = (state: { theme: ThemeState }) =>
-  state.theme.systemPreference;

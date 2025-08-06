@@ -5,35 +5,19 @@ import {
   toggleTheme,
   setTheme,
   setThemePreference,
-  setSystemPreference,
   initializeTheme,
 } from "../store/slices/themeSlice";
 
 export const useTheme = () => {
   const dispatch = useDispatch<AppDispatch>();
 
-  const { isDarkMode, systemPreference, userPreference } = useSelector(
+  const { isDarkMode, userPreference } = useSelector(
     (state: RootState) => state.theme
   );
 
   // Initialize theme on first load
   useEffect(() => {
     dispatch(initializeTheme());
-  }, [dispatch]);
-
-  // Listen for system theme changes
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-
-    const handleSystemThemeChange = (e: MediaQueryListEvent) => {
-      dispatch(setSystemPreference(e.matches ? "dark" : "light"));
-    };
-
-    mediaQuery.addEventListener("change", handleSystemThemeChange);
-
-    return () => {
-      mediaQuery.removeEventListener("change", handleSystemThemeChange);
-    };
   }, [dispatch]);
 
   // Toggle between light and dark mode
@@ -46,8 +30,8 @@ export const useTheme = () => {
     dispatch(setTheme(dark));
   };
 
-  // Set theme preference (light, dark, or system)
-  const setPreference = (preference: "light" | "dark" | "system") => {
+  // Set theme preference (light or dark only)
+  const setPreference = (preference: "light" | "dark") => {
     dispatch(setThemePreference(preference));
   };
 
@@ -61,11 +45,6 @@ export const useTheme = () => {
     setDarkMode(true);
   };
 
-  // Follow system preference
-  const followSystem = () => {
-    setPreference("system");
-  };
-
   // Get theme class for Tailwind
   const getThemeClass = () => {
     return isDarkMode ? "dark" : "";
@@ -74,11 +53,6 @@ export const useTheme = () => {
   // Get theme value as string
   const getTheme = () => {
     return isDarkMode ? "dark" : "light";
-  };
-
-  // Check if currently following system preference
-  const isFollowingSystem = () => {
-    return userPreference === "system";
   };
 
   // Get opposite theme
@@ -148,17 +122,11 @@ export const useTheme = () => {
 
   // Get theme icon
   const getThemeIcon = () => {
-    if (userPreference === "system") {
-      return "💻"; // Computer/monitor icon
-    }
     return isDarkMode ? "🌙" : "☀️";
   };
 
   // Get theme label
   const getThemeLabel = () => {
-    if (userPreference === "system") {
-      return `System (${systemPreference})`;
-    }
     return isDarkMode ? "Dark" : "Light";
   };
 
@@ -172,7 +140,6 @@ export const useTheme = () => {
     const saved = localStorage.getItem("knovista-theme-preference") as
       | "light"
       | "dark"
-      | "system"
       | null;
     if (saved) {
       setPreference(saved);
@@ -182,7 +149,6 @@ export const useTheme = () => {
   return {
     // State
     isDarkMode,
-    systemPreference,
     userPreference,
 
     // Actions
@@ -191,13 +157,11 @@ export const useTheme = () => {
     setLightMode,
     setDarkModeOn,
     setPreference,
-    followSystem,
 
     // Utilities
     getTheme,
     getThemeClass,
     getOppositeTheme,
-    isFollowingSystem,
     getThemeIcon,
     getThemeLabel,
     getColors,

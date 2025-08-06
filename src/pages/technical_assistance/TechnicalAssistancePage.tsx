@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { MessageSquare, Video, Star, Plus } from "lucide-react";
 
-const SupportPage = () => {
+const TechnicalAssistancePage = () => {
   const [ratings, setRatings] = useState({
     mentor: 0,
     analyst: 0,
@@ -192,7 +192,7 @@ const SupportPage = () => {
             style={{ transitionDelay: "200ms" }}
           >
             <h1 className="text-2xl font-bold mb-1 bg-gradient-to-r from-white to-indigo-100 bg-clip-text text-transparent">
-              Support
+              Technical Assistance
             </h1>
             <p className="text-indigo-100">Get in touch with us</p>
           </div>
@@ -635,4 +635,4 @@ const SupportPage = () => {
   );
 };
 
-export default SupportPage;
+export default TechnicalAssistancePage;
