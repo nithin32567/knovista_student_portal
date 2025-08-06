@@ -2,10 +2,7 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { setupListeners } from "@reduxjs/toolkit/query";
 import authSlice, { restoreSession } from "./slices/authSlice";
-import themeSlice, {
-  initializeTheme,
-  setSystemPreference,
-} from "./slices/themeSlice";
+import themeSlice, { initializeTheme } from "./slices/themeSlice";
 import { apiSlice } from "./api/apiSlice";
 
 // Configure the store
@@ -36,13 +33,6 @@ setupListeners(store.dispatch);
 const initializeApp = () => {
   // Initialize theme
   store.dispatch(initializeTheme());
-
-  // Listen for system theme changes
-  const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-  const handleSystemThemeChange = (e: MediaQueryListEvent) => {
-    store.dispatch(setSystemPreference(e.matches ? "dark" : "light"));
-  };
-  mediaQuery.addEventListener("change", handleSystemThemeChange);
 
   // Restore auth session from storage
   const restoreAuthSession = () => {
@@ -107,7 +97,6 @@ const initializeApp = () => {
 
   // Cleanup function
   return () => {
-    mediaQuery.removeEventListener("change", handleSystemThemeChange);
     window.removeEventListener("storage", handleStorageChange);
   };
 };

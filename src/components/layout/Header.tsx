@@ -34,14 +34,7 @@ const Header: React.FC<HeaderProps> = ({
   showMobileMenu = false,
   activeTab = "Dashboard",
   setActiveTab,
-  navItems = [
-    "Dashboard",
-    "Internship Progress",
-    "Internship Program",
-    "Support",
-    "Queries",
-    "Leave",
-  ],
+  navItems = ["Dashboard", "Internship Program", "Support", "Queries", "Leave"],
   isLoaded = true,
   prefersReducedMotion = false,
 }) => {
@@ -100,14 +93,11 @@ const Header: React.FC<HeaderProps> = ({
       case "Dashboard":
         navigate("/dashboard");
         break;
-      case "Internship Progress":
-        navigate("/internship-progress");
-        break;
       case "Internship Program":
         navigate("/internship-program");
         break;
-      case "Support":
-        navigate("/support");
+      case "Technical Assistance":
+        navigate("/technical-assistance");
         break;
       case "Queries":
         navigate("/queries");

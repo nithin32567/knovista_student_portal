@@ -24,9 +24,8 @@ const Layout: React.FC<LayoutProps> = ({
 
   const navItems = [
     "Dashboard",
-    "Internship Progress",
     "Internship Program",
-    "Support",
+    "Technical Assistance",
     "Queries",
     "Leave",
   ];
@@ -296,10 +295,10 @@ const Layout: React.FC<LayoutProps> = ({
                     Terms of Service
                   </a>
                   <a
-                    href="/support"
+                    href="/technical-assistance"
                     className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 transition-all duration-200 hover:underline"
                   >
-                    Support
+                    Technical Assistance
                   </a>
                 </div>
               </div>

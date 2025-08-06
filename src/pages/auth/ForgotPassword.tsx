@@ -192,10 +192,10 @@ const ForgotPassword: React.FC = () => {
               </a>
               <span className="animate-pulse">•</span>
               <a
-                href="/support"
+                href="/technical-assistance"
                 className="hover:text-gray-700 dark:hover:text-gray-300 transition-all duration-200 hover:scale-105"
               >
-                Support
+                Technical Assistance
               </a>
             </div>
           </div>
