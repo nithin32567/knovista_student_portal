@@ -516,7 +516,7 @@ const StudentDashboard: React.FC = () => {
           </div>
         </div>
 
-        {/* Courses to get you started */}
+        {/* Internships to get you started */}
         <div
           className={`
           mb-4 transform transition-all duration-500 ease-out
@@ -525,10 +525,10 @@ const StudentDashboard: React.FC = () => {
           style={{ transitionDelay: "900ms" }}
         >
           <h2 className="text-lg font-semibold text-gray-700 mb-2">
-            Courses to get you started
+            Internships to get you started
           </h2>
           <p className="text-gray-500 text-sm mb-4">
-            Explore courses from experienced, real-world experts.
+            Explore internships from experienced, real-world experts.
           </p>
 
           {/* Enhanced internship Grid */}

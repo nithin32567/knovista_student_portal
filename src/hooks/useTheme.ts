@@ -142,7 +142,8 @@ export const useTheme = () => {
       | "dark"
       | null;
     if (saved) {
-      setPreference(saved);
+      // setPreference(saved);
+      setPreference("light");
     }
   };
 

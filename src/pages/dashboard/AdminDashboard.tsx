@@ -23,7 +23,7 @@ const AdminDashboard: React.FC = () => {
       color: "bg-blue-500",
     },
     {
-      title: "Active Courses",
+      title: "Active Internships",
       value: "56",
       icon: BookOpen,
       color: "bg-green-500",
