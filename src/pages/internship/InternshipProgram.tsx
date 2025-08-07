@@ -139,7 +139,9 @@ const InternshipProgram = () => {
           <h1 className="text-xl font-semibold mb-1 text-white">
             Internship Program
           </h1>
-          <p className="text-indigo-200 text-sm">Courses to get you started</p>
+          <p className="text-indigo-200 text-sm">
+            Internships to get you started
+          </p>
         </div>
       </div>
 
@@ -232,7 +234,7 @@ const InternshipProgram = () => {
           </div>
         )}
 
-        {/* Courses Section */}
+        {/* Internships Section */}
         <div
           className={`transform transition-all duration-700 ease-out ${
             isLoaded ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
@@ -242,10 +244,10 @@ const InternshipProgram = () => {
           <div className="flex items-center justify-between mb-6">
             <div>
               <h2 className="text-xl font-semibold text-gray-800 dark:text-white">
-                Courses to get you started
+                Internships to get you started
               </h2>
               <p className="text-gray-600 dark:text-gray-400 text-sm">
-                Explore courses from experienced, real-world experts.
+                Explore internships from experienced, real-world experts.
               </p>
             </div>
             <button className="text-indigo-700 dark:text-indigo-400 font-semibold border border-indigo-700 dark:border-indigo-400 px-4 py-2 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-colors">
@@ -253,7 +255,7 @@ const InternshipProgram = () => {
             </button>
           </div>
 
-          {/* Courses Grid */}
+          {/* Internship Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {courses.map((course, index) => {
               const config = getCourseConfig(

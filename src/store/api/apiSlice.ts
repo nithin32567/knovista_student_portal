@@ -74,18 +74,54 @@ interface StudentSectionsResponse {
   data: StudentSection[];
 }
 
+// Assessment interface for MCQ questions
+interface Assessment {
+  id: number;
+  question: string;
+  options: string; // JSON string containing options like {"Option1": "AA", "Option2": "BB", ...}
+  answer: string; // JSON string containing correct answer like {"Answer1": "DD"}
+  priority: number;
+  status: number;
+}
+
+// Assessment submission interface
+interface AssessmentSubmission {
+  topic_id: number;
+  student_id: number;
+  answers: Record<number, string>; // Map of assessment_id to selected answer
+}
+
+// Updated Topic interface to include assessments
 interface Topic {
   name: string;
-  type: string;
-  file_url: string;
+  type: string; // Now includes "Video", "File", and "MCQ"
+  file_url: string | null; // Can be null for MCQ types
   day_count: number;
-  cover_image: string;
+  cover_image: string | null; // Can be null for MCQ types
   priority: number;
   status: string;
   student_topic_status: string;
   topic_started_at: string | null;
   topic_last_accessed_at: string | null;
   topic_completed_at: string | null;
+  assessments?: Assessment[]; // Optional array of assessments for MCQ type topics
+}
+
+// Assessment submission response
+interface AssessmentSubmissionResponse {
+  success: boolean;
+  message: string;
+  data?: {
+    score?: number;
+    total_questions?: number;
+    correct_answers?: number;
+    results?: Array<{
+      question_id: number;
+      is_correct: boolean;
+      user_answer: string;
+      correct_answer: string;
+    }>;
+  };
 }
 
 interface Module {
@@ -246,7 +282,7 @@ const baseQueryWithReauth = async (args: any, api: any, extraOptions: any) => {
 export const apiSlice = createApi({
   reducerPath: "api",
   baseQuery: baseQueryWithReauth,
-  tagTypes: ["User", "Enrollment", "Progress", "Course", "Video"],
+  tagTypes: ["User", "Enrollment", "Progress", "Course", "Video", "Assessment"],
   endpoints: (builder) => ({
     // Authentication endpoints
     // Updated login endpoint in your apiSlice.ts
@@ -353,6 +389,54 @@ export const apiSlice = createApi({
       ],
     }),
 
+    // Assesment submission for MCQ topics
+    // New endpoint for submitting MCQ assessments
+    submitAssessment: builder.mutation<
+      AssessmentSubmissionResponse,
+      AssessmentSubmission
+    >({
+      query: (data) => ({
+        url: "/student/submitAssessment", // Adjust URL based on your API
+        method: "POST",
+        body: data,
+      }),
+      // Invalidate related cache tags to refresh data after submission
+      invalidatesTags: (_result, _error, { topic_id }) => [
+        { type: "Course", id: topic_id },
+        "Progress",
+      ],
+    }),
+
+    getAssessmentResults: builder.query<
+      {
+        success: boolean;
+        data: {
+          topic_id: number;
+          score: number;
+          total_questions: number;
+          correct_answers: number;
+          submission_date: string;
+          results: Array<{
+            question_id: number;
+            question: string;
+            user_answer: string;
+            correct_answer: string;
+            is_correct: boolean;
+          }>;
+        };
+      },
+      { student_id: number; topic_id: number }
+    >({
+      query: (data) => ({
+        url: "/student/getAssessmentResults", // Adjust URL based on your API
+        method: "POST",
+        body: data,
+      }),
+      providesTags: (_result, _error, { topic_id }) => [
+        { type: "Assessment", id: topic_id },
+      ],
+    }),
+
     // Dyn Tube
 
     getDyntubeVideo: builder.query<DyntubeVideoResponse, { video_id: string }>({
@@ -422,6 +506,10 @@ export const {
 
   // Get Section Details
   useGetStudentSectionDetailsQuery,
+
+  // Assessment hooks
+  useSubmitAssessmentMutation,
+  useGetAssessmentResultsQuery,
 
   // Get video
   useGetDyntubeVideoQuery,

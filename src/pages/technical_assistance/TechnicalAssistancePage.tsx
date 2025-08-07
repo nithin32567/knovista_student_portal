@@ -408,7 +408,7 @@ const TechnicalAssistancePage = () => {
           ))}
         </div>
 
-        {/* Courses Section */}
+        {/* Internships Section */}
         <div
           className={`
           mb-8 transform transition-all duration-700 ease-out
@@ -425,10 +425,10 @@ const TechnicalAssistancePage = () => {
           >
             <div>
               <h2 className="text-lg font-semibold text-gray-700">
-                Courses to get you started
+                Internships to get you started
               </h2>
               <p className="text-gray-500 text-sm">
-                Explore courses from experienced, real-world experts.
+                Explore internships from experienced, real-world experts.
               </p>
             </div>
             <button

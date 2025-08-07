@@ -14,12 +14,14 @@ import {
   AlertCircle,
   Menu,
   X,
+  HelpCircle, // New icon for MCQ
 } from "lucide-react";
 import { useGetStudentSectionDetailsQuery } from "../../store/api/apiSlice";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import VideoPlayer from "@/components/VideoPlayer";
 import FileViewer from "@/components/FileViewer";
+import MCQAssessment from "@/components/MCQAssessment"; // Import the new component
 
 const InternshipDetailsPage = () => {
   const { sectionId } = useParams<{ sectionId: string }>();
@@ -127,12 +129,21 @@ const InternshipDetailsPage = () => {
   };
 
   const getTopicStatusIcon = (status: string, type: string) => {
-    const baseIcon =
-      type === "Video" ? (
-        <Video size={12} className="sm:w-3.5 sm:h-3.5" />
-      ) : (
-        <FileText size={12} className="sm:w-3.5 sm:h-3.5" />
-      );
+    let baseIcon;
+
+    // Choose icon based on type
+    switch (type) {
+      case "Video":
+        baseIcon = <Video size={12} className="sm:w-3.5 sm:h-3.5" />;
+        break;
+      case "MCQ":
+        baseIcon = <HelpCircle size={12} className="sm:w-3.5 sm:h-3.5" />;
+        break;
+      case "File":
+      default:
+        baseIcon = <FileText size={12} className="sm:w-3.5 sm:h-3.5" />;
+        break;
+    }
 
     switch (status) {
       case "completed":
@@ -206,6 +217,81 @@ const InternshipDetailsPage = () => {
     // Called when file is accessed (preview or download)
     console.log("File accessed");
     // updateTopicStatus({ topicId: selectedTopic.id, status: 'active' });
+  };
+
+  // New handlers for MCQ Assessment
+  const handleAssessmentStart = () => {
+    console.log("Assessment started");
+    // updateTopicStatus({ topicId: selectedTopic.id, status: 'active' });
+  };
+
+  const handleAssessmentSubmit = (answers: Record<number, string>) => {
+    console.log("Assessment submitted with answers:", answers);
+    // Here you would typically send the answers to your API
+    // For now, we'll just log them and mark the topic as completed
+
+    // Example API call structure:
+    // submitAssessment({
+    //   topicId: selectedTopic.id,
+    //   answers: answers
+    // }).then(() => {
+    //   updateTopicStatus({ topicId: selectedTopic.id, status: 'completed' });
+    // });
+  };
+
+  const handleAssessmentProgress = (progress: number) => {
+    console.log("Assessment progress:", progress);
+  };
+
+  // Helper function to render the appropriate content based on topic type
+  const renderTopicContent = () => {
+    if (!selectedTopic) return null;
+
+    switch (selectedTopic.type) {
+      case "Video":
+        return (
+          <VideoPlayer
+            videoId={selectedTopic.file_url}
+            title={selectedTopic.name}
+            onVideoStart={handleVideoStart}
+            onVideoEnd={handleVideoEnd}
+            onProgress={handleVideoProgress}
+          />
+        );
+
+      case "File":
+        return (
+          <FileViewer
+            fileUrl={selectedTopic.file_url}
+            fileName={selectedTopic.name}
+            onFileAccess={handleFileAccess}
+          />
+        );
+
+      case "MCQ":
+        return (
+          <MCQAssessment
+            assessments={selectedTopic.assessments || []}
+            title={selectedTopic.name}
+            onAssessmentStart={handleAssessmentStart}
+            onAssessmentSubmit={handleAssessmentSubmit}
+            onProgress={handleAssessmentProgress}
+          />
+        );
+
+      default:
+        return (
+          <div className="p-8 text-center">
+            <AlertCircle className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+              Unknown Content Type
+            </h3>
+            <p className="text-gray-600 dark:text-gray-400">
+              This content type ({selectedTopic.type}) is not yet supported.
+            </p>
+          </div>
+        );
+    }
   };
 
   if (isLoading) {
@@ -305,87 +391,51 @@ const InternshipDetailsPage = () => {
                   : "translate-y-4 opacity-0"
               }`}
             >
-              {/* Render Video Player or File Viewer based on topic type */}
-              {selectedTopic.type === "Video" ? (
-                <VideoPlayer
-                  videoId={selectedTopic.file_url}
-                  title={selectedTopic.name}
-                  onVideoStart={handleVideoStart}
-                  onVideoEnd={handleVideoEnd}
-                  onProgress={handleVideoProgress}
-                />
-              ) : (
-                <FileViewer
-                  fileUrl={selectedTopic.file_url}
-                  fileName={selectedTopic.name}
-                  onFileAccess={handleFileAccess}
-                />
-              )}
+              {/* Render appropriate content based on topic type */}
+              {renderTopicContent()}
 
-              <div className="p-4 sm:p-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
-                  <h2 className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white pr-2">
-                    {selectedTopic.name}
-                  </h2>
-                  <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400 flex-shrink-0">
-                    <Clock size={14} />
-                    <span>Day {selectedTopic.day_count}</span>
+              {/* Topic Information Footer - only show for non-MCQ types since MCQ handles its own UI */}
+              {selectedTopic.type !== "MCQ" && (
+                <div className="p-4 sm:p-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
+                    <h2 className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white pr-2">
+                      {selectedTopic.name}
+                    </h2>
+                    <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400 flex-shrink-0">
+                      <Clock size={14} />
+                      <span>Day {selectedTopic.day_count}</span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-sm text-gray-600 dark:text-gray-400 mb-4">
+                    <span className="flex items-center space-x-1">
+                      {getTopicStatusIcon(
+                        selectedTopic.student_topic_status,
+                        selectedTopic.type
+                      )}
+                      <span>{selectedTopic.type}</span>
+                    </span>
+                    <span>Priority: {selectedTopic.priority}</span>
+                    <span
+                      className={`px-2 py-1 rounded text-xs font-medium ${
+                        selectedTopic.student_topic_status === "completed"
+                          ? "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-300"
+                          : selectedTopic.student_topic_status === "active"
+                          ? "bg-blue-100 text-blue-700 dark:bg-blue-900/20 dark:text-blue-300"
+                          : "bg-gray-100 text-gray-700 dark:bg-gray-900/20 dark:text-gray-300"
+                      }`}
+                    >
+                      {selectedTopic.student_topic_status === "new"
+                        ? "Not Started"
+                        : selectedTopic.student_topic_status === "active"
+                        ? "In Progress"
+                        : selectedTopic.student_topic_status === "completed"
+                        ? "Completed"
+                        : selectedTopic.student_topic_status}
+                    </span>
                   </div>
                 </div>
-
-                <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-sm text-gray-600 dark:text-gray-400 mb-4">
-                  <span className="flex items-center space-x-1">
-                    {getTopicStatusIcon(
-                      selectedTopic.student_topic_status,
-                      selectedTopic.type
-                    )}
-                    <span>{selectedTopic.type}</span>
-                  </span>
-                  <span>Priority: {selectedTopic.priority}</span>
-                  <span
-                    className={`px-2 py-1 rounded text-xs font-medium ${
-                      selectedTopic.student_topic_status === "completed"
-                        ? "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-300"
-                        : selectedTopic.student_topic_status === "active"
-                        ? "bg-blue-100 text-blue-700 dark:bg-blue-900/20 dark:text-blue-300"
-                        : "bg-gray-100 text-gray-700 dark:bg-gray-900/20 dark:text-gray-300"
-                    }`}
-                  >
-                    {selectedTopic.student_topic_status === "new"
-                      ? "Not Started"
-                      : selectedTopic.student_topic_status === "active"
-                      ? "In Progress"
-                      : selectedTopic.student_topic_status === "completed"
-                      ? "Completed"
-                      : selectedTopic.student_topic_status}
-                  </span>
-                </div>
-
-                {/* Topic Navigation */}
-                {/* <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
-                  <button
-                    className="flex items-center space-x-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors px-3 py-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
-                    onClick={() => {
-                      // Navigate to previous topic
-                      console.log("Previous topic");
-                    }}
-                  >
-                    <ChevronRight size={16} className="rotate-180" />
-                    <span>Previous</span>
-                  </button>
-
-                  <button
-                    className="flex items-center space-x-2 text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors px-3 py-2 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/20"
-                    onClick={() => {
-                      // Navigate to next topic
-                      console.log("Next topic");
-                    }}
-                  >
-                    <span>Next</span>
-                    <ChevronRight size={16} />
-                  </button>
-                </div> */}
-              </div>
+              )}
             </div>
           ) : (
             <div
@@ -560,6 +610,11 @@ const InternshipDetailsPage = () => {
                                     className="text-gray-600 ml-0.5 sm:w-2 sm:h-2"
                                   />
                                 </div>
+                              ) : topic.type === "MCQ" ? (
+                                <HelpCircle
+                                  size={10}
+                                  className="text-gray-500 sm:w-3 sm:h-3"
+                                />
                               ) : (
                                 <FileText
                                   size={10}
@@ -574,6 +629,11 @@ const InternshipDetailsPage = () => {
                               </h5>
                               <div className="flex items-center space-x-2 mt-1 text-xs text-gray-500 dark:text-gray-400">
                                 <span>Day {topic.day_count}</span>
+                                {topic.type === "MCQ" && topic.assessments && (
+                                  <span className="bg-purple-100 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300 px-1 py-0.5 rounded hidden sm:inline">
+                                    {topic.assessments.length} questions
+                                  </span>
+                                )}
                                 {topic.student_topic_status === "completed" && (
                                   <span className="bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-300 px-1 py-0.5 rounded hidden sm:inline">
                                     Completed
