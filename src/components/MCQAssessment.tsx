@@ -54,9 +54,6 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
   const [isStarted, setIsStarted] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [timeElapsed, setTimeElapsed] = useState(0);
-  const [showResults, setShowResults] = useState(false);
-
-  console.log(showResults);
 
   // Timer effect
   useEffect(() => {
@@ -149,15 +146,6 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
     onAssessmentSubmit?.(formattedAnswers);
   };
 
-  const handleRestart = () => {
-    setIsStarted(false);
-    setIsSubmitted(false);
-    setCurrentQuestionIndex(0);
-    setUserAnswers({});
-    setTimeElapsed(0);
-    setShowResults(false);
-  };
-
   const getAnsweredCount = () => Object.keys(userAnswers).length;
   const getProgressPercentage = () =>
     (getAnsweredCount() / assessments.length) * 100;
@@ -179,7 +167,8 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
               </h2>
 
               <p className="text-gray-600 dark:text-gray-400 mb-6">
-                You have already completed this assessment. It cannot be retaken.
+                You have already completed this assessment. It cannot be
+                retaken.
               </p>
 
               <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4 mb-6">
@@ -333,7 +322,6 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
                 </div>
               </div>
             </div>
-
           </div>
         </div>
       </div>
