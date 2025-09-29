@@ -5,7 +5,6 @@ import {
   AlertCircle,
   FileText,
   ChevronRight,
-  RotateCcw,
   Send,
 } from "lucide-react";
 
@@ -18,17 +17,34 @@ interface Assessment {
   status: number;
 }
 
+interface AssessmentAnswer {
+  student_id: number;
+  student_topic_id: number;
+  topic_id: number;
+  assessment_id: number;
+  answer: string;
+  marks: boolean;
+}
+
 interface MCQAssessmentProps {
   assessments: Assessment[];
   title: string;
+  studentId: number;
+  studentTopicId: number;
+  topicId: number;
+  topicStatus: string; // "new", "active", or "completed"
   onAssessmentStart?: () => void;
-  onAssessmentSubmit?: (answers: Record<number, string>) => void;
+  onAssessmentSubmit?: (answers: AssessmentAnswer[]) => void;
   onProgress?: (progress: number) => void;
 }
 
 const MCQAssessment: React.FC<MCQAssessmentProps> = ({
   assessments,
   title,
+  studentId,
+  studentTopicId,
+  topicId,
+  topicStatus,
   onAssessmentStart,
   onAssessmentSubmit,
   onProgress,
@@ -38,9 +54,6 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
   const [isStarted, setIsStarted] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [timeElapsed, setTimeElapsed] = useState(0);
-  const [showResults, setShowResults] = useState(false);
-
-  console.log(showResults);
 
   // Timer effect
   useEffect(() => {
@@ -76,13 +89,15 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
     }
   };
 
-  //   const parseAnswer = (answerString: string) => {
-  //     try {
-  //       return JSON.parse(answerString);
-  //     } catch {
-  //       return {};
-  //     }
-  //   };
+  const parseAnswer = (answerString: string) => {
+    try {
+      const parsed = JSON.parse(answerString);
+      // Return the first answer value (e.g., "DD" from {"Answer1": "DD"})
+      return Object.values(parsed)[0] as string;
+    } catch {
+      return "";
+    }
+  };
 
   const handleStartAssessment = () => {
     setIsStarted(true);
@@ -110,19 +125,25 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
   };
 
   const handleSubmitAssessment = () => {
-    setIsSubmitted(true);
-    onAssessmentSubmit?.(userAnswers);
-    // For now, we'll just show a success message
-    // Later this will handle the actual submission and show results
-  };
+    // Convert userAnswers to the format expected by the API
+    const formattedAnswers: AssessmentAnswer[] = assessments.map(
+      (assessment) => {
+        const userAnswer = userAnswers[assessment.id] || "";
+        const correctAnswer = parseAnswer(assessment.answer);
 
-  const handleRestart = () => {
-    setIsStarted(false);
-    setIsSubmitted(false);
-    setCurrentQuestionIndex(0);
-    setUserAnswers({});
-    setTimeElapsed(0);
-    setShowResults(false);
+        return {
+          student_id: studentId,
+          student_topic_id: studentTopicId,
+          topic_id: topicId,
+          assessment_id: assessment.id,
+          answer: userAnswer,
+          marks: userAnswer === correctAnswer,
+        };
+      }
+    );
+
+    setIsSubmitted(true);
+    onAssessmentSubmit?.(formattedAnswers);
   };
 
   const getAnsweredCount = () => Object.keys(userAnswers).length;
@@ -131,6 +152,59 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
 
   // Pre-start screen
   if (!isStarted) {
+    // If already completed, show completion message
+    if (topicStatus === "completed") {
+      return (
+        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+          <div className="p-6 sm:p-8">
+            <div className="text-center">
+              <div className="w-16 h-16 bg-green-100 dark:bg-green-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
+              </div>
+
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                Assessment Completed
+              </h2>
+
+              <p className="text-gray-600 dark:text-gray-400 mb-6">
+                You have already completed this assessment. It cannot be
+                retaken.
+              </p>
+
+              <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4 mb-6">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                  <div className="text-center">
+                    <div className="font-semibold text-gray-900 dark:text-white">
+                      {assessments.length}
+                    </div>
+                    <div className="text-gray-600 dark:text-gray-400">
+                      Questions
+                    </div>
+                  </div>
+                  <div className="text-center">
+                    <div className="font-semibold text-gray-900 dark:text-white">
+                      Completed
+                    </div>
+                    <div className="text-gray-600 dark:text-gray-400">
+                      Status
+                    </div>
+                  </div>
+                  <div className="text-center">
+                    <div className="font-semibold text-gray-900 dark:text-white">
+                      Submitted
+                    </div>
+                    <div className="text-gray-600 dark:text-gray-400">
+                      Result
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
         <div className="p-6 sm:p-8">
@@ -247,23 +321,6 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
                   </div>
                 </div>
               </div>
-            </div>
-
-            <div className="space-y-3">
-              <button
-                onClick={() => setShowResults(true)}
-                className="w-full bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-medium transition-colors"
-              >
-                View My Answers
-              </button>
-
-              <button
-                onClick={handleRestart}
-                className="w-full bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg font-medium transition-colors flex items-center justify-center space-x-2"
-              >
-                <RotateCcw className="w-4 h-4" />
-                <span>Retake Assessment</span>
-              </button>
             </div>
           </div>
         </div>

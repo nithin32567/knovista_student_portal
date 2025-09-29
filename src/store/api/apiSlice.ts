@@ -85,14 +85,37 @@ interface Assessment {
 }
 
 // Assessment submission interface
-interface AssessmentSubmission {
-  topic_id: number;
+interface AssessmentAnswer {
   student_id: number;
-  answers: Record<number, string>; // Map of assessment_id to selected answer
+  student_topic_id: number;
+  topic_id: number;
+  assessment_id: number;
+  answer: string;
+  marks: boolean;
+}
+
+interface AssessmentSubmission {
+  answers: AssessmentAnswer[];
+}
+
+// Unlock module request interface
+interface UnlockModuleRequest {
+  student_id: number;
+  program_id: number;
+  section_id: number;
+  next_module_id: number;
+}
+
+interface UnlockModuleResponse {
+  success: boolean;
+  message: string;
+  data?: any;
 }
 
 // Updated Topic interface to include assessments
 interface Topic {
+  student_topic_id: number;
+  topic_id: number;
   name: string;
   type: string; // Now includes "Video", "File", and "MCQ"
   file_url: string | null; // Can be null for MCQ types
@@ -125,6 +148,7 @@ interface AssessmentSubmissionResponse {
 }
 
 interface Module {
+  module_id: number;
   name: string;
   priority: number;
   status: string;
@@ -132,6 +156,24 @@ interface Module {
   unlock_requested_at: string | null;
   unlocked_at: string | null;
   topics: Topic[];
+}
+
+interface Batch {
+  id: number;
+  section_id: number;
+  program_id: number;
+  name: string;
+  no_of_interns: number;
+  batch_type: string;
+  tutor_id: number;
+  quality_analyst_id: number;
+  batch_start_date: string;
+  batch_end_date: string;
+  status: string;
+  created_by: number;
+  updated_by: number;
+  created_at: string | null;
+  updated_at: string | null;
 }
 
 interface CourseSection {
@@ -145,6 +187,7 @@ interface CourseSection {
   actual_start_date: string | null;
   actual_end_date: string | null;
   student_section_status: string;
+  batch: Batch;
 }
 
 interface StudentSectionDetailsResponse {
@@ -396,15 +439,12 @@ export const apiSlice = createApi({
       AssessmentSubmission
     >({
       query: (data) => ({
-        url: "/student/submitAssessment", // Adjust URL based on your API
+        url: "/student-sections/assessment-answers",
         method: "POST",
         body: data,
       }),
       // Invalidate related cache tags to refresh data after submission
-      invalidatesTags: (_result, _error, { topic_id }) => [
-        { type: "Course", id: topic_id },
-        "Progress",
-      ],
+      invalidatesTags: ["Progress", "Course"],
     }),
 
     getAssessmentResults: builder.query<
@@ -435,6 +475,20 @@ export const apiSlice = createApi({
       providesTags: (_result, _error, { topic_id }) => [
         { type: "Assessment", id: topic_id },
       ],
+    }),
+
+    // Unlock next module
+    requestUnlockNextModule: builder.mutation<
+      UnlockModuleResponse,
+      UnlockModuleRequest
+    >({
+      query: (data) => ({
+        url: "/student-sections/request-unlock-next-module",
+        method: "POST",
+        body: data,
+      }),
+      // Invalidate related cache tags to refresh data after request
+      invalidatesTags: ["Progress", "Course"],
     }),
 
     // Dyn Tube
@@ -510,6 +564,9 @@ export const {
   // Assessment hooks
   useSubmitAssessmentMutation,
   useGetAssessmentResultsQuery,
+
+  // Module unlock hooks
+  useRequestUnlockNextModuleMutation,
 
   // Get video
   useGetDyntubeVideoQuery,

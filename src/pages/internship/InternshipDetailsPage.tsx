@@ -16,7 +16,11 @@ import {
   X,
   HelpCircle, // New icon for MCQ
 } from "lucide-react";
-import { useGetStudentSectionDetailsQuery } from "../../store/api/apiSlice";
+import {
+  useGetStudentSectionDetailsQuery,
+  useSubmitAssessmentMutation,
+  useRequestUnlockNextModuleMutation,
+} from "../../store/api/apiSlice";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import VideoPlayer from "@/components/VideoPlayer";
@@ -46,6 +50,14 @@ const InternshipDetailsPage = () => {
     },
     { skip: !user?.id || !sectionId }
   );
+
+  // Assessment submission mutation
+  const [submitAssessment, { isLoading: isSubmittingAssessment }] =
+    useSubmitAssessmentMutation();
+
+  // Unlock module mutation
+  const [requestUnlockNextModule, { isLoading: isUnlockingModule }] =
+    useRequestUnlockNextModuleMutation();
 
   // Animation trigger
   useEffect(() => {
@@ -225,22 +237,85 @@ const InternshipDetailsPage = () => {
     // updateTopicStatus({ topicId: selectedTopic.id, status: 'active' });
   };
 
-  const handleAssessmentSubmit = (answers: Record<number, string>) => {
-    console.log("Assessment submitted with answers:", answers);
-    // Here you would typically send the answers to your API
-    // For now, we'll just log them and mark the topic as completed
+  const handleAssessmentSubmit = async (
+    answers: Array<{
+      student_id: number;
+      student_topic_id: number;
+      topic_id: number;
+      assessment_id: number;
+      answer: string;
+      marks: boolean;
+    }>
+  ) => {
+    try {
+      console.log("Submitting assessment with answers:", answers);
 
-    // Example API call structure:
-    // submitAssessment({
-    //   topicId: selectedTopic.id,
-    //   answers: answers
-    // }).then(() => {
-    //   updateTopicStatus({ topicId: selectedTopic.id, status: 'completed' });
-    // });
+      const result = await submitAssessment({ answers }).unwrap();
+
+      console.log("Assessment submitted successfully:", result);
+
+      // Refetch course data to update the UI with the latest status
+      refetch();
+    } catch (error) {
+      console.error("Failed to submit assessment:", error);
+      // You can add error handling UI here (e.g., show a toast notification)
+    }
   };
 
   const handleAssessmentProgress = (progress: number) => {
     console.log("Assessment progress:", progress);
+  };
+
+  // Handler for unlock module request
+  const handleUnlockNextModule = async () => {
+    if (!courseData || !user?.id) return;
+
+    try {
+      // Find the first locked module (module with status "new")
+      const nextLockedModule = courseData.data.modules.find(
+        (module) => module.student_module_status === "new"
+      );
+
+      if (!nextLockedModule) {
+        console.log("No locked modules found");
+        return;
+      }
+
+      const unlockRequest = {
+        student_id: user.id,
+        program_id: courseData.data.section.batch.program_id,
+        section_id: parseInt(sectionId || "0"),
+        next_module_id: nextLockedModule.module_id,
+      };
+
+      console.log("Requesting unlock for module:", unlockRequest);
+
+      const result = await requestUnlockNextModule(unlockRequest).unwrap();
+
+      console.log("Unlock request submitted successfully:", result);
+
+      // Refetch course data to update the UI
+      refetch();
+    } catch (error) {
+      console.error("Failed to request module unlock:", error);
+      // You can add error handling UI here (e.g., show a toast notification)
+    }
+  };
+
+  // Check if any module has pending unlock request
+  const hasPendingUnlockRequest = () => {
+    return courseData?.data.modules.some(
+      (module) => module.student_module_status === "pending"
+    );
+  };
+
+  // Check if unlock button should be disabled
+  const isUnlockButtonDisabled = () => {
+    return (
+      isUnlockingModule ||
+      hasPendingUnlockRequest() ||
+      !courseData?.data.modules.some((m) => m.student_module_status === "new")
+    );
   };
 
   // Helper function to render the appropriate content based on topic type
@@ -270,13 +345,29 @@ const InternshipDetailsPage = () => {
 
       case "MCQ":
         return (
-          <MCQAssessment
-            assessments={selectedTopic.assessments || []}
-            title={selectedTopic.name}
-            onAssessmentStart={handleAssessmentStart}
-            onAssessmentSubmit={handleAssessmentSubmit}
-            onProgress={handleAssessmentProgress}
-          />
+          <>
+            {isSubmittingAssessment && (
+              <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                <div className="bg-white dark:bg-gray-800 rounded-lg p-6 flex flex-col items-center">
+                  <Loader className="w-8 h-8 text-indigo-600 animate-spin mb-3" />
+                  <p className="text-gray-900 dark:text-white font-medium">
+                    Submitting your assessment...
+                  </p>
+                </div>
+              </div>
+            )}
+            <MCQAssessment
+              assessments={selectedTopic.assessments || []}
+              title={selectedTopic.name}
+              studentId={user?.id || 0}
+              studentTopicId={selectedTopic.student_topic_id}
+              topicId={selectedTopic.topic_id}
+              topicStatus={selectedTopic.student_topic_status}
+              onAssessmentStart={handleAssessmentStart}
+              onAssessmentSubmit={handleAssessmentSubmit}
+              onProgress={handleAssessmentProgress}
+            />
+          </>
         );
 
       default:
@@ -374,8 +465,27 @@ const InternshipDetailsPage = () => {
           </button>
 
           {/* Desktop unlock button */}
-          <button className="hidden lg:block bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-3 py-2 sm:px-4 rounded-lg font-medium transition-all duration-200 hover:scale-105 text-sm sm:text-base ml-4">
-            🔓 Unlock Next Module?
+          <button
+            onClick={handleUnlockNextModule}
+            disabled={isUnlockButtonDisabled()}
+            className="hidden lg:flex items-center space-x-2 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-3 py-2 sm:px-4 rounded-lg font-medium transition-all duration-200 hover:scale-105 text-sm sm:text-base ml-4 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+          >
+            {isUnlockingModule ? (
+              <>
+                <Loader className="w-4 h-4 animate-spin" />
+                <span>Requesting...</span>
+              </>
+            ) : hasPendingUnlockRequest() ? (
+              <>
+                <Loader className="w-4 h-4 text-yellow-500 animate-spin" />
+                <span>Unlock Pending</span>
+              </>
+            ) : (
+              <>
+                <span>🔓</span>
+                <span>Unlock Next Module?</span>
+              </>
+            )}
           </button>
         </div>
       </div>
@@ -454,8 +564,27 @@ const InternshipDetailsPage = () => {
                 your journey
               </p>
               {/* Mobile unlock button */}
-              <button className="lg:hidden mt-6 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-4 py-2 rounded-lg font-medium transition-all duration-200 hover:scale-105 text-sm">
-                🔓 Unlock Next Module?
+              <button
+                onClick={handleUnlockNextModule}
+                disabled={isUnlockButtonDisabled()}
+                className="lg:hidden mt-6 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-4 py-2 rounded-lg font-medium transition-all duration-200 hover:scale-105 text-sm flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 mx-auto"
+              >
+                {isUnlockingModule ? (
+                  <>
+                    <Loader className="w-4 h-4 animate-spin" />
+                    <span>Requesting...</span>
+                  </>
+                ) : hasPendingUnlockRequest() ? (
+                  <>
+                    <Loader className="w-4 h-4 text-yellow-500 animate-spin" />
+                    <span>Unlock Pending</span>
+                  </>
+                ) : (
+                  <>
+                    <span>🔓</span>
+                    <span>Unlock Next Module?</span>
+                  </>
+                )}
               </button>
             </div>
           )}
