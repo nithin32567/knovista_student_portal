@@ -1,9 +1,18 @@
 import React, { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import type { RootState } from "../../store/store";
+import { useGetStudentDashboardQuery } from "../../store/api/apiSlice";
 
 const StudentDashboard: React.FC = () => {
+  const navigate = useNavigate();
   const { user } = useSelector((state: RootState) => state.auth);
+  const studentId = user?.id || 7; // Fallback to 7 for testing
+
+  const { data: dashboardData, isLoading: isLoadingDashboard } = useGetStudentDashboardQuery(
+    { student_id: studentId }
+  );
+
   const [isVisible, setIsVisible] = useState(false);
   const [hoveredCourse, setHoveredCourse] = useState<number | null>(null);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
@@ -62,6 +71,17 @@ const StudentDashboard: React.FC = () => {
     if (prefersReducedMotion) return baseClasses;
     return `${baseClasses} ${animatedClasses}`;
   };
+
+  if (isLoadingDashboard) {
+    return (
+      <div className="bg-gray-50 min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary-700"></div>
+          <p className="mt-4 text-gray-600">Loading dashboard...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-gray-50 min-h-screen">
@@ -165,9 +185,11 @@ const StudentDashboard: React.FC = () => {
           <div className="flex-1 mx-0 md:mx-8">
             <div className="flex items-center justify-between mb-1">
               <span className="text-gray-700 font-medium">
-                Digital Marketing
+                {dashboardData?.data?.last_section_details?.section_name || "No active section"}
               </span>
-              <span className="text-gray-500 text-xs">60% completed</span>
+              <span className="text-gray-500 text-xs">
+                {dashboardData?.data?.overall_progress?.toFixed(2) || 0}% completed
+              </span>
             </div>
             <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
               <div
@@ -175,13 +197,21 @@ const StudentDashboard: React.FC = () => {
                   !prefersReducedMotion ? "animate-gradient" : ""
                 }`}
                 style={{
-                  width: isVisible ? "60%" : "0%",
+                  width: isVisible ? `${dashboardData?.data?.overall_progress || 0}%` : "0%",
                   transitionDelay: "800ms",
                 }}
               ></div>
             </div>
           </div>
           <button
+            onClick={() => {
+              const sectionId = dashboardData?.data?.last_section_details?.section_id;
+              if (sectionId) {
+                navigate(`/internship-detail/${sectionId}`);
+              } else {
+                navigate("/internship");
+              }
+            }}
             className={`
             mt-4 md:mt-0 bg-gradient-to-r from-primary-700 to-primary-800 text-white px-4 py-2 rounded-lg font-semibold
             hover:from-primary-800 hover:to-primary-900 shadow-sm hover:shadow-md
@@ -191,7 +221,7 @@ const StudentDashboard: React.FC = () => {
             )}
           `}
           >
-            Go to Next Module
+            Go to Internship
           </button>
         </div>
 
@@ -209,7 +239,7 @@ const StudentDashboard: React.FC = () => {
                 />
               ),
               title: "Total Leaves Taken",
-              value: "05",
+              value: dashboardData?.data?.total_leave_taken?.toString() || "0",
               action: "View All",
               hasValue: true,
             },
@@ -368,7 +398,7 @@ const StudentDashboard: React.FC = () => {
                   strokeWidth="10"
                   fill="none"
                   strokeDasharray="282.74"
-                  strokeDashoffset={isVisible ? "113.1" : "282.74"}
+                  strokeDashoffset={isVisible ? `${282.74 - (282.74 * (dashboardData?.data?.overall_progress || 0) / 100)}` : "282.74"}
                   strokeLinecap="round"
                   className="transition-all duration-2000 ease-out"
                   style={{ transitionDelay: "1000ms" }}
@@ -380,7 +410,7 @@ const StudentDashboard: React.FC = () => {
                   "group-hover:scale-110"
                 )}`}
               >
-                60%
+                {dashboardData?.data?.overall_progress?.toFixed(0) || 0}%
               </span>
             </div>
           </div>
@@ -426,7 +456,7 @@ const StudentDashboard: React.FC = () => {
                   strokeWidth="10"
                   fill="none"
                   strokeDasharray="282.74"
-                  strokeDashoffset={isVisible ? "169.64" : "282.74"}
+                  strokeDashoffset={isVisible ? `${282.74 - (282.74 * (dashboardData?.data?.placement_percentage || 0) / 100)}` : "282.74"}
                   strokeLinecap="round"
                   className="transition-all duration-2000 ease-out"
                   style={{ transitionDelay: "1200ms" }}
@@ -438,7 +468,7 @@ const StudentDashboard: React.FC = () => {
                   "group-hover:scale-110"
                 )}`}
               >
-                40%
+                {dashboardData?.data?.placement_percentage || 0}%
               </span>
             </div>
           </div>
@@ -483,12 +513,8 @@ const StudentDashboard: React.FC = () => {
                 </svg>
                 <div>
                   <p className="text-primary-700 font-medium text-sm leading-relaxed">
-                    Education is the most powerful weapon which you can use to
-                    change the world.
+                    {dashboardData?.data?.todays_quote || "Stay focused and keep learning!"}
                   </p>
-                  <span className="text-gray-500 text-sm">
-                    — Nelson Mandela
-                  </span>
                 </div>
               </div>
             </div>
@@ -509,8 +535,7 @@ const StudentDashboard: React.FC = () => {
                 />
               </svg>
               <span className="text-yellow-800 text-xs leading-relaxed">
-                Server was down for 4 days (15-07-2025 to 19-07-2025) due to
-                maintenance; lost days will be added back!
+                {dashboardData?.data?.information_message || "No new information"}
               </span>
             </div>
           </div>

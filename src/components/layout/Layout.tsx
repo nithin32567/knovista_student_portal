@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
+import { useLocation } from "react-router-dom";
 import { clsx } from "clsx";
 import type { RootState } from "../../store/store";
 import Header from "./Header";
@@ -16,6 +17,7 @@ const Layout: React.FC<LayoutProps> = ({
   showBreadcrumbs = false,
 }) => {
   const { isDarkMode } = useSelector((state: RootState) => state.theme);
+  const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [activeTab, setActiveTab] = useState("Dashboard");
@@ -29,6 +31,22 @@ const Layout: React.FC<LayoutProps> = ({
     "Queries",
     "Leave",
   ];
+
+  // Update active tab based on current route
+  useEffect(() => {
+    const path = location.pathname;
+    if (path.includes("/dashboard")) {
+      setActiveTab("Dashboard");
+    } else if (path.includes("/internship")) {
+      setActiveTab("Internship Program");
+    } else if (path.includes("/technical-assistance")) {
+      setActiveTab("Technical Assistance");
+    } else if (path.includes("/queries")) {
+      setActiveTab("Queries");
+    } else if (path.includes("/leave")) {
+      setActiveTab("Leave");
+    }
+  }, [location.pathname]);
 
   // Check for reduced motion preference
   useEffect(() => {

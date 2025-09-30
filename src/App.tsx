@@ -12,7 +12,6 @@ import {
   UserCheck,
   FileQuestion,
   CalendarDays,
-  Cog,
 } from "lucide-react";
 
 // Pages
@@ -23,6 +22,7 @@ import AdminDashboard from "./pages/dashboard/AdminDashboard";
 import InternshipProgram from "./pages/internship/InternshipProgram";
 import InternshipDetailsPage from "./pages/internship/InternshipDetailsPage";
 import TechnicalAssistancePage from "./pages/technical_assistance/TechnicalAssistancePage";
+import SettingsPage from "./pages/settings/SettingsPage";
 
 // Layout
 import Layout from "./components/layout/Layout";
@@ -461,22 +461,7 @@ function App() {
           path="/settings"
           element={
             <ProtectedRoute>
-              <Layout>
-                <ModernPlaceholder
-                  title="Account Settings"
-                  description="Customize your learning experience and manage your account preferences"
-                  icon={<Cog />}
-                  comingSoonFeatures={[
-                    "Advanced notification controls",
-                    "Privacy and security settings",
-                    "Learning preferences customization",
-                    "Theme and appearance options",
-                    "Data export and backup",
-                  ]}
-                  gradientFrom="from-gray-600"
-                  gradientTo="to-slate-600"
-                />
-              </Layout>
+              <SettingsPage />
             </ProtectedRoute>
           }
         />

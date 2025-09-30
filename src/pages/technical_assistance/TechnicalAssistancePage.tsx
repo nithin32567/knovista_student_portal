@@ -1,20 +1,22 @@
 import { useState, useEffect } from "react";
-import { MessageSquare, Video, Star, Plus } from "lucide-react";
+import { Mail, Phone, Plus } from "lucide-react";
+import { useGetStudentMentorsQuery } from "../../store/api/apiSlice";
+import { useSelector } from "react-redux";
+import { RootState } from "../../store/store";
 
 const TechnicalAssistancePage = () => {
-  const [ratings, setRatings] = useState({
-    mentor: 0,
-    analyst: 0,
-    officer: 0,
-  });
+  const { user } = useSelector((state: RootState) => state.auth);
+  const studentId = user?.id || 7; // Fallback to 7 for testing
+
+  const { data: mentorsData, isLoading: isLoadingMentors } = useGetStudentMentorsQuery(
+    { student_id: studentId }
+  );
+
   const [isLoaded, setIsLoaded] = useState(false);
   const [hoveredTeamMember, setHoveredTeamMember] = useState<string | null>(
     null
   );
   const [hoveredCourse, setHoveredCourse] = useState<number | null>(null);
-  const [hoveredStars, setHoveredStars] = useState<{ [key: string]: number }>(
-    {}
-  );
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
   // Check for reduced motion preference
@@ -39,33 +41,36 @@ const TechnicalAssistancePage = () => {
   const supportTeam = [
     {
       id: "mentor",
-      name: "Mathews K Mathew",
+      name: mentorsData?.data?.personal_mentor
+        ? `${mentorsData.data.personal_mentor.first_name} ${mentorsData.data.personal_mentor.last_name}`
+        : "Loading...",
+      email: mentorsData?.data?.personal_mentor?.email || "",
+      mobile: mentorsData?.data?.personal_mentor?.mobile_no || "",
       role: "Personal Mentor",
-      avatar: "/api/placeholder/120/120",
       bgColor: "bg-gradient-to-br from-blue-500 to-blue-600",
       badgeColor: "bg-gradient-to-r from-orange-400 to-orange-500",
-      description:
-        "Should you have any inquiries regarding technical matters, you may consult your personal mentor for assistance.",
     },
     {
       id: "analyst",
-      name: "Mathews K Mathew",
+      name: mentorsData?.data?.quality_analyst
+        ? `${mentorsData.data.quality_analyst.first_name} ${mentorsData.data.quality_analyst.last_name}`
+        : "Loading...",
+      email: mentorsData?.data?.quality_analyst?.email || "",
+      mobile: mentorsData?.data?.quality_analyst?.mobile_no || "",
       role: "Quality Analyst",
-      avatar: "/api/placeholder/120/120",
       bgColor: "bg-gradient-to-br from-teal-500 to-teal-600",
       badgeColor: "bg-gradient-to-r from-orange-400 to-orange-500",
-      description:
-        "For any service-related concerns or valuable suggestions, you are welcome to reach out to our Quality Analyst.",
     },
     {
       id: "officer",
-      name: "Mathews K Mathew",
+      name: mentorsData?.data?.placement_officer
+        ? `${mentorsData.data.placement_officer.first_name} ${mentorsData.data.placement_officer.last_name}`
+        : "Loading...",
+      email: mentorsData?.data?.placement_officer?.email || "",
+      mobile: mentorsData?.data?.placement_officer?.mobile_no || "",
       role: "Placement Officer",
-      avatar: "/api/placeholder/120/120",
       bgColor: "bg-gradient-to-br from-red-500 to-red-600",
       badgeColor: "bg-gradient-to-r from-orange-400 to-orange-500",
-      description:
-        "Your designated Placement Officer is available to assist you with any queries related to placements.",
     },
   ];
 
@@ -96,13 +101,6 @@ const TechnicalAssistancePage = () => {
     },
   ];
 
-  const handleRating = (personId: string, rating: number) => {
-    setRatings((prev) => ({
-      ...prev,
-      [personId]: rating,
-    }));
-  };
-
   // Animation helper
   const getAnimationClasses = (
     baseClasses: string,
@@ -112,60 +110,16 @@ const TechnicalAssistancePage = () => {
     return `${baseClasses} ${animatedClasses}`;
   };
 
-  const StarRating = ({
-    personId,
-    currentRating,
-  }: {
-    personId: string;
-    currentRating: number;
-  }) => {
+  if (isLoadingMentors) {
     return (
-      <div className="flex items-center space-x-1 mt-3">
-        {[1, 2, 3, 4, 5].map((star) => (
-          <button
-            key={star}
-            onClick={() => handleRating(personId, star)}
-            onMouseEnter={() =>
-              setHoveredStars({ ...hoveredStars, [personId]: star })
-            }
-            onMouseLeave={() =>
-              setHoveredStars({ ...hoveredStars, [personId]: 0 })
-            }
-            className={`
-              focus:outline-none
-              ${getAnimationClasses(
-                "transition-all duration-200",
-                "hover:scale-125 active:scale-110"
-              )}
-            `}
-          >
-            <Star
-              size={16}
-              className={`
-                ${
-                  star <= currentRating || star <= (hoveredStars[personId] || 0)
-                    ? "text-yellow-400 fill-current"
-                    : "text-gray-300"
-                }
-                ${getAnimationClasses(
-                  "transition-all duration-200 hover:text-yellow-400",
-                  "hover:drop-shadow-lg"
-                )}
-              `}
-            />
-          </button>
-        ))}
-        <span
-          className={`
-          text-sm text-gray-600 ml-2
-          ${getAnimationClasses("", "animate-fadeIn")}
-        `}
-        >
-          Leave a rating
-        </span>
+      <div className="bg-gray-50 min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary-700"></div>
+          <p className="mt-4 text-gray-600">Loading mentors information...</p>
+        </div>
       </div>
     );
-  };
+  }
 
   return (
     <div className="bg-gray-50 min-h-screen">
@@ -344,7 +298,7 @@ const TechnicalAssistancePage = () => {
               {/* Name */}
               <h3
                 className={`
-                text-lg font-semibold text-gray-900 mb-3
+                text-lg font-semibold text-gray-900 mb-4
                 ${getAnimationClasses(
                   "transition-colors duration-200",
                   "group-hover:text-primary-700"
@@ -354,56 +308,30 @@ const TechnicalAssistancePage = () => {
                 {person.name}
               </h3>
 
-              {/* Description */}
-              <p className="text-sm text-gray-600 leading-relaxed mb-4">
-                {person.description}
-              </p>
-
-              {/* Contact Options */}
-              <div className="flex justify-center space-x-4 mb-4">
-                {[
-                  {
-                    icon: MessageSquare,
-                    color: "bg-green-500 hover:bg-green-600",
-                    label: "Chat",
-                  },
-                  {
-                    icon: Video,
-                    color: "bg-blue-500 hover:bg-blue-600",
-                    label: "Video Call",
-                  },
-                  {
-                    icon: MessageSquare,
-                    color: "bg-gray-500 hover:bg-gray-600",
-                    label: "Message",
-                  },
-                ].map((contact, contactIndex) => (
-                  <button
-                    key={contactIndex}
-                    className={`
-                      p-2 ${contact.color} rounded-full text-white shadow-sm
-                      ${getAnimationClasses(
-                        "transition-all duration-200",
-                        "hover:scale-110 hover:shadow-md active:scale-95"
-                      )}
-                    `}
-                    style={{
-                      transitionDelay: prefersReducedMotion
-                        ? "0ms"
-                        : `${contactIndex * 100}ms`,
-                    }}
-                    title={contact.label}
+              {/* Contact Information */}
+              <div className="space-y-3">
+                {/* Email */}
+                <div className="flex items-center justify-center text-sm text-gray-600">
+                  <Mail size={16} className="mr-2 text-primary-600" />
+                  <a
+                    href={`mailto:${person.email}`}
+                    className="hover:text-primary-600 transition-colors"
                   >
-                    <contact.icon size={16} />
-                  </button>
-                ))}
-              </div>
+                    {person.email}
+                  </a>
+                </div>
 
-              {/* Star Rating */}
-              <StarRating
-                personId={person.id}
-                currentRating={ratings[person.id as keyof typeof ratings]}
-              />
+                {/* Mobile */}
+                <div className="flex items-center justify-center text-sm text-gray-600">
+                  <Phone size={16} className="mr-2 text-primary-600" />
+                  <a
+                    href={`tel:${person.mobile}`}
+                    className="hover:text-primary-600 transition-colors"
+                  >
+                    {person.mobile}
+                  </a>
+                </div>
+              </div>
             </div>
           ))}
         </div>
