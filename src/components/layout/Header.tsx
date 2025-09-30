@@ -10,14 +10,18 @@ import {
   Settings,
   LogOut,
   BookOpen,
-  BarChart3,
   Users,
   MessageSquare,
   HelpCircle,
 } from "lucide-react";
 import type { RootState, AppDispatch } from "../../store/store";
 import { logout } from "../../store/slices/authSlice";
+import {
+  useGetStudentNotificationsQuery,
+  useMarkNotificationsViewedMutation,
+} from "../../store/api/apiSlice";
 import Button from "../ui/Button";
+import logo from "../../assets/knovista.png";
 
 interface HeaderProps {
   onMenuToggle?: () => void;
@@ -45,29 +49,22 @@ const Header: React.FC<HeaderProps> = ({
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [notifications] = useState([
+
+  // Fetch notifications from API with automatic polling
+  const { data: notificationsData } = useGetStudentNotificationsQuery(
+    { student_id: user?.id || 0 },
     {
-      id: 1,
-      title: "New course available",
-      message: "React Advanced Patterns is now live",
-      time: "5 min ago",
-      unread: true,
-    },
-    {
-      id: 2,
-      title: "Assignment due",
-      message: "JavaScript Fundamentals assignment due tomorrow",
-      time: "1 hour ago",
-      unread: true,
-    },
-    {
-      id: 3,
-      title: "Course completed",
-      message: "Congratulations! You completed Database Design",
-      time: "2 hours ago",
-      unread: false,
-    },
-  ]);
+      skip: !user?.id,
+      pollingInterval: 30000, // Poll every 30 seconds
+      refetchOnMountOrArgChange: true, // Refetch when component mounts
+      refetchOnFocus: true, // Refetch when window regains focus
+    }
+  );
+
+  const [markNotificationsViewed] = useMarkNotificationsViewedMutation();
+
+  const notifications = notificationsData?.data?.notifications || [];
+  const unreadCount = notificationsData?.data?.new_count || 0;
 
   // Handle scroll effects
   useEffect(() => {
@@ -110,12 +107,36 @@ const Header: React.FC<HeaderProps> = ({
     }
   };
 
-  const unreadCount = notifications.filter((n) => n.unread).length;
+  // Helper function to format notification time
+  const getRelativeTime = (timestamp: string) => {
+    const now = new Date();
+    const notificationTime = new Date(timestamp);
+    const diffMs = now.getTime() - notificationTime.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+
+    if (diffMins < 1) return "Just now";
+    if (diffMins < 60) return `${diffMins} min ago`;
+    if (diffHours < 24)
+      return `${diffHours} hour${diffHours > 1 ? "s" : ""} ago`;
+    return `${diffDays} day${diffDays > 1 ? "s" : ""} ago`;
+  };
+
+  // Handle marking all notifications as viewed
+  const handleMarkAllAsViewed = async () => {
+    if (user?.id) {
+      try {
+        await markNotificationsViewed({ student_id: user.id }).unwrap();
+      } catch (error) {
+        console.error("Failed to mark notifications as viewed:", error);
+      }
+    }
+  };
 
   const userMenuItems = [
-    { icon: User, label: "Profile", href: "/profile" },
-    { icon: BookOpen, label: "Internships", href: "/courses" },
-    { icon: BarChart3, label: "Progress", href: "/progress" },
+    { icon: User, label: "Profile", href: "/dashboard" },
+    { icon: BookOpen, label: "Internships", href: "/internship-program" },
     { icon: Settings, label: "Settings", href: "/settings" },
   ];
 
@@ -220,11 +241,7 @@ const Header: React.FC<HeaderProps> = ({
                   )
                 )}
               >
-                <img
-                  src="https://knovista.in/wp-content/uploads/2025/05/logo.svg"
-                  alt="Knovista"
-                  className="h-8 w-auto"
-                />
+                <img src={logo} alt="Knovista" className="h-8 w-auto" />
               </div>
             </Link>
           </div>
@@ -255,8 +272,8 @@ const Header: React.FC<HeaderProps> = ({
                     "hover:scale-105"
                   ),
                   activeTab === item
-                    ? "text-indigo-700 dark:text-indigo-400 border-indigo-700 dark:border-indigo-400"
-                    : "text-gray-700 dark:text-gray-300 hover:text-indigo-700 dark:hover:text-indigo-400 border-transparent hover:border-indigo-300"
+                    ? "text-primary-700 dark:text-primary-400 border-primary-700 dark:border-primary-400"
+                    : "text-gray-700 dark:text-gray-300 hover:text-primary-700 dark:hover:text-primary-400 border-transparent hover:border-primary-300"
                 )}
                 style={{
                   transitionDelay: prefersReducedMotion
@@ -267,7 +284,7 @@ const Header: React.FC<HeaderProps> = ({
                 {item}
                 {/* Active indicator */}
                 {activeTab === item && !prefersReducedMotion && (
-                  <span className="absolute bottom-0 left-0 w-full h-0.5 bg-indigo-700 dark:bg-indigo-400 animate-slideIn" />
+                  <span className="absolute bottom-0 left-0 w-full h-0.5 bg-primary-700 dark:bg-primary-400 animate-slideIn" />
                 )}
               </button>
             ))}
@@ -333,61 +350,75 @@ const Header: React.FC<HeaderProps> = ({
                   >
                     <div className="p-4 border-b border-gray-200 dark:border-gray-700">
                       <div className="flex items-center justify-between">
-                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                          Notifications
-                        </h3>
+                        <div>
+                          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                            Notifications
+                          </h3>
+                          {unreadCount > 0 && (
+                            <span className="text-xs text-primary-600 dark:text-primary-400">
+                              {unreadCount} new
+                            </span>
+                          )}
+                        </div>
                         {unreadCount > 0 && (
-                          <span className="text-sm text-indigo-600 dark:text-indigo-400">
-                            {unreadCount} new
-                          </span>
+                          <button
+                            onClick={handleMarkAllAsViewed}
+                            className="text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 font-medium transition-colors duration-200"
+                          >
+                            Mark all as read
+                          </button>
                         )}
                       </div>
                     </div>
                     <div className="max-h-96 overflow-y-auto">
-                      {notifications.map((notification, index) => (
-                        <div
-                          key={notification.id}
-                          className={clsx(
-                            "p-4 border-b border-gray-100 dark:border-gray-700 cursor-pointer",
-                            getAnimationClasses(
-                              "transition-colors duration-200 hover:bg-gray-50 dark:hover:bg-gray-700",
-                              "hover:scale-[1.02]"
-                            ),
-                            notification.unread &&
-                              "bg-indigo-50 dark:bg-indigo-900/20"
-                          )}
-                          style={{
-                            transitionDelay: prefersReducedMotion
-                              ? "0ms"
-                              : `${index * 50}ms`,
-                          }}
-                        >
-                          <div className="flex items-start space-x-3">
-                            <div
-                              className={clsx(
-                                "w-2 h-2 rounded-full mt-2",
-                                notification.unread
-                                  ? "bg-indigo-600"
-                                  : "bg-gray-300",
-                                notification.unread &&
-                                  !prefersReducedMotion &&
-                                  "animate-pulse"
-                              )}
-                            />
-                            <div className="flex-1">
-                              <p className="text-sm font-medium text-gray-900 dark:text-white">
-                                {notification.title}
-                              </p>
-                              <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                                {notification.message}
-                              </p>
-                              <p className="text-xs text-gray-500 dark:text-gray-500 mt-2">
-                                {notification.time}
-                              </p>
+                      {notifications.length === 0 ? (
+                        <div className="p-8 text-center text-gray-500 dark:text-gray-400">
+                          <Bell className="h-12 w-12 mx-auto mb-2 opacity-50" />
+                          <p className="text-sm">No notifications</p>
+                        </div>
+                      ) : (
+                        notifications.map((notification, index) => (
+                          <div
+                            key={notification.id}
+                            className={clsx(
+                              "p-4 border-b border-gray-100 dark:border-gray-700 cursor-pointer",
+                              getAnimationClasses(
+                                "transition-colors duration-200 hover:bg-gray-50 dark:hover:bg-gray-700",
+                                ""
+                              ),
+                              notification.status === "new" &&
+                                "bg-primary-50 dark:bg-primary-900/20"
+                            )}
+                            style={{
+                              transitionDelay: prefersReducedMotion
+                                ? "0ms"
+                                : `${index * 50}ms`,
+                            }}
+                          >
+                            <div className="flex items-start space-x-3">
+                              <div
+                                className={clsx(
+                                  "w-2 h-2 rounded-full mt-2",
+                                  notification.status === "new"
+                                    ? "bg-primary-600"
+                                    : "bg-gray-300",
+                                  notification.status === "new" &&
+                                    !prefersReducedMotion &&
+                                    "animate-pulse"
+                                )}
+                              />
+                              <div className="flex-1">
+                                <p className="text-sm text-gray-900 dark:text-white">
+                                  {notification.message}
+                                </p>
+                                <p className="text-xs text-gray-500 dark:text-gray-500 mt-2">
+                                  {getRelativeTime(notification.created_at)}
+                                </p>
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      ))}
+                        ))
+                      )}
                     </div>
                     <div className="p-4 border-t border-gray-200 dark:border-gray-700">
                       <Button
@@ -475,7 +506,7 @@ const Header: React.FC<HeaderProps> = ({
                       <hr className="my-2 border-gray-200 dark:border-gray-600" />
 
                       <Link
-                        to="/help"
+                        to="/technical-assistance"
                         onClick={() => setShowUserMenu(false)}
                         className={clsx(
                           "flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-300",
@@ -530,8 +561,8 @@ const Header: React.FC<HeaderProps> = ({
                       "hover:scale-105 hover:translate-x-1"
                     ),
                     activeTab === item
-                      ? "text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20"
-                      : "text-gray-700 dark:text-gray-300 hover:text-indigo-700 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-700"
+                      ? "text-primary-700 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20"
+                      : "text-gray-700 dark:text-gray-300 hover:text-primary-700 dark:hover:text-primary-400 hover:bg-gray-50 dark:hover:bg-gray-700"
                   )}
                   style={{
                     transitionDelay: prefersReducedMotion

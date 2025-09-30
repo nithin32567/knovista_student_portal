@@ -277,6 +277,80 @@ interface DyntubeVideoResponse {
   timestamp: string;
 }
 
+// Mentors response interface
+interface Mentor {
+  id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  mobile_no: string;
+}
+
+interface MentorsResponse {
+  success: boolean;
+  data: {
+    personal_mentor: Mentor;
+    quality_analyst: Mentor;
+    placement_officer: Mentor;
+  };
+}
+
+// Student Dashboard response interface
+interface LastSectionDetails {
+  section_id: number;
+  section_name: string;
+  section_code: string;
+  section_status: string;
+  expected_start_date: string;
+  expected_end_date: string;
+  actual_start_date: string | null;
+  actual_end_date: string | null;
+  batch_name: string;
+  program_name: string;
+}
+
+interface StudentDashboardResponse {
+  success: boolean;
+  data: {
+    overall_progress: number;
+    total_leave_taken: number;
+    placement_percentage: number;
+    todays_quote: string;
+    information_message: string;
+    last_section_details: LastSectionDetails;
+  };
+}
+
+// Notifications response interface
+interface Notification {
+  id: number;
+  student_id: number;
+  message: string;
+  status: "new" | "read";
+  created_at: string;
+  updated_at: string | null;
+}
+
+interface NotificationsResponse {
+  success: boolean;
+  data: {
+    notifications: Notification[];
+    new_count: number;
+  };
+}
+
+interface MarkNotificationsViewedResponse {
+  success: boolean;
+  message: string;
+  updated_count: number;
+}
+
+// Change password response interface
+interface ChangePasswordResponse {
+  success: boolean;
+  message: string;
+}
+
 // Get API base URL from environment variables with fallback
 const getApiBaseUrl = () => {
   const envUrl = import.meta.env.VITE_API_BASE_URL;
@@ -325,7 +399,7 @@ const baseQueryWithReauth = async (args: any, api: any, extraOptions: any) => {
 export const apiSlice = createApi({
   reducerPath: "api",
   baseQuery: baseQueryWithReauth,
-  tagTypes: ["User", "Enrollment", "Progress", "Course", "Video", "Assessment"],
+  tagTypes: ["User", "Enrollment", "Progress", "Course", "Video", "Assessment", "Mentors", "Dashboard", "Notifications"],
   endpoints: (builder) => ({
     // Authentication endpoints
     // Updated login endpoint in your apiSlice.ts
@@ -390,16 +464,28 @@ export const apiSlice = createApi({
       },
     }),
 
-    // Keep existing change password endpoint for authenticated users
-    changePassword: builder.mutation<
-      { message: string },
-      { currentPassword: string; newPassword: string }
+    // Student change password endpoint
+    studentChangePassword: builder.mutation<
+      ChangePasswordResponse,
+      {
+        student_id: number;
+        current_password: string;
+        new_password: string;
+        new_password_confirmation: string;
+      }
     >({
       query: (data) => ({
-        url: "/user/change-password",
+        url: "/student/change-password",
         method: "POST",
         body: data,
       }),
+      transformErrorResponse: (response: any) => {
+        return {
+          status: response.status,
+          data: response.data as unknown,
+          message: response.data?.message || "Failed to change password",
+        };
+      },
     }),
 
     // Course
@@ -542,6 +628,44 @@ export const apiSlice = createApi({
     >({
       query: () => "/student/dashboard/stats",
     }),
+
+    // Get student mentors
+    getStudentMentors: builder.query<MentorsResponse, { student_id: number }>({
+      query: (data) => ({
+        url: "/student-sections/mentors",
+        method: "POST",
+        body: data,
+      }),
+      providesTags: ["Mentors"],
+    }),
+
+    // Get student dashboard
+    getStudentDashboard: builder.query<StudentDashboardResponse, { student_id: number }>({
+      query: ({ student_id }) => ({
+        url: `/student/dashboard?student_id=${student_id}`,
+        method: "GET",
+      }),
+      providesTags: ["Dashboard"],
+    }),
+
+    // Get student notifications
+    getStudentNotifications: builder.query<NotificationsResponse, { student_id: number }>({
+      query: ({ student_id }) => ({
+        url: `/student/notifications?student_id=${student_id}`,
+        method: "GET",
+      }),
+      providesTags: ["Notifications"],
+    }),
+
+    // Mark all notifications as viewed
+    markNotificationsViewed: builder.mutation<MarkNotificationsViewedResponse, { student_id: number }>({
+      query: ({ student_id }) => ({
+        url: `/student/notifications/mark-viewed`,
+        method: "POST",
+        body: { student_id },
+      }),
+      invalidatesTags: ["Notifications"],
+    }),
   }),
 });
 
@@ -553,7 +677,7 @@ export const {
   useResetPasswordMutation, // New hook for reset password
 
   // User hooks
-  useChangePasswordMutation,
+  useStudentChangePasswordMutation,
 
   // Get students section query
   useGetStudentSectionsQuery,
@@ -574,4 +698,14 @@ export const {
   // Stats hooks
   useGetDashboardStatsQuery,
   useGetStudentStatsQuery,
+
+  // Mentors hooks
+  useGetStudentMentorsQuery,
+
+  // Dashboard hooks
+  useGetStudentDashboardQuery,
+
+  // Notifications hooks
+  useGetStudentNotificationsQuery,
+  useMarkNotificationsViewedMutation,
 } = apiSlice;

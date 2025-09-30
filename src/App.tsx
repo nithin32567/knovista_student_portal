@@ -7,12 +7,11 @@ import {
   HelpCircle,
   Users,
   FileText,
-  CheckCircle,
+  // CheckCircle,
   TrendingUp,
   UserCheck,
   FileQuestion,
   CalendarDays,
-  Cog,
 } from "lucide-react";
 
 // Pages
@@ -23,6 +22,7 @@ import AdminDashboard from "./pages/dashboard/AdminDashboard";
 import InternshipProgram from "./pages/internship/InternshipProgram";
 import InternshipDetailsPage from "./pages/internship/InternshipDetailsPage";
 import TechnicalAssistancePage from "./pages/technical_assistance/TechnicalAssistancePage";
+import SettingsPage from "./pages/settings/SettingsPage";
 
 // Layout
 import Layout from "./components/layout/Layout";
@@ -40,9 +40,9 @@ const ModernPlaceholder: React.FC<{
   title,
   description,
   icon,
-  comingSoonFeatures = [],
-  gradientFrom = "from-indigo-600",
-  gradientTo = "to-purple-600",
+  // comingSoonFeatures = [],
+  gradientFrom = "from-primary-600",
+  gradientTo = "to-secondary-600",
 }) => {
   const [isLoaded, setIsLoaded] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
@@ -155,8 +155,7 @@ const ModernPlaceholder: React.FC<{
               This feature is currently under development. We're working hard to
               bring you the best experience possible.
             </p>
-
-            {/* Features List */}
+            {/* 
             {comingSoonFeatures.length > 0 && (
               <div className="space-y-3 mb-8">
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
@@ -191,7 +190,6 @@ const ModernPlaceholder: React.FC<{
               </div>
             )}
 
-            {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <button
                 className={`
@@ -216,12 +214,12 @@ const ModernPlaceholder: React.FC<{
               >
                 🏠 Back to Dashboard
               </button>
-            </div>
+            </div> */}
           </div>
         </div>
 
         {/* Progress Indicator */}
-        <div
+        {/* <div
           className={`
           bg-white dark:bg-gray-800 rounded-xl p-6 text-center
           ${getAnimationClasses(
@@ -256,7 +254,7 @@ const ModernPlaceholder: React.FC<{
           <p className="text-sm text-gray-600 dark:text-gray-400">
             75% Complete • Expected Launch: Coming Soon
           </p>
-        </div>
+        </div> */}
       </div>
     </div>
   );
@@ -463,22 +461,7 @@ function App() {
           path="/settings"
           element={
             <ProtectedRoute>
-              <Layout>
-                <ModernPlaceholder
-                  title="Account Settings"
-                  description="Customize your learning experience and manage your account preferences"
-                  icon={<Cog />}
-                  comingSoonFeatures={[
-                    "Advanced notification controls",
-                    "Privacy and security settings",
-                    "Learning preferences customization",
-                    "Theme and appearance options",
-                    "Data export and backup",
-                  ]}
-                  gradientFrom="from-gray-600"
-                  gradientTo="to-slate-600"
-                />
-              </Layout>
+              <SettingsPage />
             </ProtectedRoute>
           }
         />
@@ -523,8 +506,8 @@ function App() {
                     "Goal setting and tracking",
                     "Personalized recommendations",
                   ]}
-                  gradientFrom="from-indigo-600"
-                  gradientTo="to-blue-600"
+                  gradientFrom="from-primary-600"
+                  gradientTo="to-secondary-600"
                 />
               </Layout>
             </ProtectedRoute>

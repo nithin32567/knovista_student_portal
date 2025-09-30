@@ -130,7 +130,7 @@ const InternshipProgram = () => {
   return (
     <div className="bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors duration-200">
       {/* Purple Header Section */}
-      <div className="bg-gradient-to-r from-indigo-700 to-indigo-800 text-white px-8 py-6">
+      <div className="bg-gradient-to-r from-primary-700 to-primary-800 text-white px-8 py-6">
         <div
           className={`transform transition-all duration-700 ease-out ${
             isLoaded ? "translate-y-0 opacity-100" : "-translate-y-4 opacity-0"
@@ -139,7 +139,7 @@ const InternshipProgram = () => {
           <h1 className="text-xl font-semibold mb-1 text-white">
             Internship Program
           </h1>
-          <p className="text-indigo-200 text-sm">
+          <p className="text-primary-200 text-sm">
             Internships to get you started
           </p>
         </div>
@@ -155,7 +155,7 @@ const InternshipProgram = () => {
           >
             <div className="flex flex-col lg:flex-row">
               {/* Left side - Illustration */}
-              <div className="lg:w-1/3 p-8 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 relative">
+              <div className="lg:w-1/3 p-8 bg-gradient-to-br from-blue-50 to-primary-50 dark:from-blue-900/20 dark:to-primary-900/20 relative">
                 <div className="relative">
                   {/* Node.js inspired illustration */}
                   <div className="relative w-full h-48 flex items-center justify-center">
@@ -178,7 +178,7 @@ const InternshipProgram = () => {
 
                       {/* Person illustration */}
                       <div className="absolute bottom-0 right-4">
-                        <div className="w-16 h-20 bg-gradient-to-t from-indigo-600 to-indigo-400 rounded-t-full relative">
+                        <div className="w-16 h-20 bg-gradient-to-t from-primary-600 to-primary-400 rounded-t-full relative">
                           <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-6 h-6 bg-orange-300 rounded-full"></div>
                         </div>
                       </div>
@@ -250,7 +250,7 @@ const InternshipProgram = () => {
                 Explore internships from experienced, real-world experts.
               </p>
             </div>
-            <button className="text-indigo-700 dark:text-indigo-400 font-semibold border border-indigo-700 dark:border-indigo-400 px-4 py-2 rounded-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-colors">
+            <button className="text-primary-700 dark:text-primary-400 font-semibold border border-primary-700 dark:border-primary-400 px-4 py-2 rounded-lg hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors">
               View All
             </button>
           </div>
@@ -363,7 +363,7 @@ const InternshipProgram = () => {
                   </div>
 
                   {/* Course Title */}
-                  <h3 className="font-medium text-gray-900 dark:text-white text-sm leading-tight transition-colors duration-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 group-hover:scale-105">
+                  <h3 className="font-medium text-gray-900 dark:text-white text-sm leading-tight transition-colors duration-200 group-hover:text-primary-600 dark:group-hover:text-primary-400 group-hover:scale-105">
                     {course.section_name}
                   </h3>
                 </div>

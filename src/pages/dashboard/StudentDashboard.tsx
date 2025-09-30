@@ -1,9 +1,18 @@
 import React, { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import type { RootState } from "../../store/store";
+import { useGetStudentDashboardQuery } from "../../store/api/apiSlice";
 
 const StudentDashboard: React.FC = () => {
+  const navigate = useNavigate();
   const { user } = useSelector((state: RootState) => state.auth);
+  const studentId = user?.id || 7; // Fallback to 7 for testing
+
+  const { data: dashboardData, isLoading: isLoadingDashboard } = useGetStudentDashboardQuery(
+    { student_id: studentId }
+  );
+
   const [isVisible, setIsVisible] = useState(false);
   const [hoveredCourse, setHoveredCourse] = useState<number | null>(null);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
@@ -63,12 +72,23 @@ const StudentDashboard: React.FC = () => {
     return `${baseClasses} ${animatedClasses}`;
   };
 
+  if (isLoadingDashboard) {
+    return (
+      <div className="bg-gray-50 min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary-700"></div>
+          <p className="mt-4 text-gray-600">Loading dashboard...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="bg-gray-50 min-h-screen">
       {/* Header Section */}
       <div
         className={`
-        bg-gradient-to-r from-indigo-700 to-indigo-800 py-4 px-4 md:px-8
+        bg-gradient-to-r from-primary-700 to-primary-800 py-4 px-4 md:px-8
         transform transition-all duration-700 ease-out
         ${isVisible ? "translate-y-0 opacity-100" : "-translate-y-4 opacity-0"}
       `}
@@ -141,7 +161,7 @@ const StudentDashboard: React.FC = () => {
         >
           <div className="flex items-center space-x-4 mb-4 md:mb-0">
             <svg
-              className={`w-8 h-8 text-indigo-700 ${
+              className={`w-8 h-8 text-primary-700 ${
                 !prefersReducedMotion ? "animate-pulse-slow" : ""
               }`}
               fill="none"
@@ -165,33 +185,43 @@ const StudentDashboard: React.FC = () => {
           <div className="flex-1 mx-0 md:mx-8">
             <div className="flex items-center justify-between mb-1">
               <span className="text-gray-700 font-medium">
-                Digital Marketing
+                {dashboardData?.data?.last_section_details?.section_name || "No active section"}
               </span>
-              <span className="text-gray-500 text-xs">60% completed</span>
+              <span className="text-gray-500 text-xs">
+                {dashboardData?.data?.overall_progress?.toFixed(2) || 0}% completed
+              </span>
             </div>
             <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
               <div
-                className={`bg-gradient-to-r from-indigo-600 to-indigo-700 h-3 rounded-full transition-all duration-1000 ease-out ${
+                className={`bg-gradient-to-r from-primary-600 to-primary-700 h-3 rounded-full transition-all duration-1000 ease-out ${
                   !prefersReducedMotion ? "animate-gradient" : ""
                 }`}
                 style={{
-                  width: isVisible ? "60%" : "0%",
+                  width: isVisible ? `${dashboardData?.data?.overall_progress || 0}%` : "0%",
                   transitionDelay: "800ms",
                 }}
               ></div>
             </div>
           </div>
           <button
+            onClick={() => {
+              const sectionId = dashboardData?.data?.last_section_details?.section_id;
+              if (sectionId) {
+                navigate(`/internship-detail/${sectionId}`);
+              } else {
+                navigate("/internship");
+              }
+            }}
             className={`
-            mt-4 md:mt-0 bg-gradient-to-r from-indigo-700 to-indigo-800 text-white px-4 py-2 rounded-lg font-semibold 
-            hover:from-indigo-800 hover:to-indigo-900 shadow-sm hover:shadow-md
+            mt-4 md:mt-0 bg-gradient-to-r from-primary-700 to-primary-800 text-white px-4 py-2 rounded-lg font-semibold
+            hover:from-primary-800 hover:to-primary-900 shadow-sm hover:shadow-md
             ${getAnimationClasses(
               "transition-all duration-200",
               "hover:scale-105 active:scale-95"
             )}
           `}
           >
-            Go to Next Module
+            Go to Internship
           </button>
         </div>
 
@@ -209,7 +239,7 @@ const StudentDashboard: React.FC = () => {
                 />
               ),
               title: "Total Leaves Taken",
-              value: "05",
+              value: dashboardData?.data?.total_leave_taken?.toString() || "0",
               action: "View All",
               hasValue: true,
             },
@@ -285,7 +315,7 @@ const StudentDashboard: React.FC = () => {
               {/* Icon */}
               <div className="flex-shrink-0 mb-3">
                 <svg
-                  className={`w-8 h-8 text-indigo-700 ${getAnimationClasses(
+                  className={`w-8 h-8 text-primary-700 ${getAnimationClasses(
                     "transition-transform duration-200",
                     "group-hover:scale-110"
                   )}`}
@@ -298,14 +328,14 @@ const StudentDashboard: React.FC = () => {
 
               {/* Content */}
               <div className="flex-grow flex flex-col items-center justify-center text-center">
-                <span className="text-gray-700 text-sm font-medium mb-3 leading-tight transition-colors duration-200 group-hover:text-indigo-700">
+                <span className="text-gray-700 text-sm font-medium mb-3 leading-tight transition-colors duration-200 group-hover:text-primary-700">
                   {item.title}
                 </span>
 
                 {/* Value (only for items that have values) */}
                 {item.hasValue && item.value && (
                   <span
-                    className={`text-indigo-700 text-3xl font-bold mb-3 ${getAnimationClasses(
+                    className={`text-primary-700 text-3xl font-bold mb-3 ${getAnimationClasses(
                       "transition-transform duration-200",
                       "group-hover:scale-110"
                     )}`}
@@ -317,7 +347,7 @@ const StudentDashboard: React.FC = () => {
 
               {/* Action Button */}
               <div className="flex-shrink-0">
-                <button className="text-indigo-700 text-xs font-medium hover:underline transition-all duration-200 hover:text-indigo-800 px-3 py-1 rounded-full hover:bg-indigo-50">
+                <button className="text-primary-700 text-xs font-medium hover:underline transition-all duration-200 hover:text-primary-800 px-3 py-1 rounded-full hover:bg-primary-50">
                   {item.action}
                 </button>
               </div>
@@ -344,7 +374,7 @@ const StudentDashboard: React.FC = () => {
           `}
             style={{ transitionDelay: "600ms" }}
           >
-            <span className="text-gray-700 font-semibold mb-2 group-hover:text-indigo-700 transition-colors duration-200">
+            <span className="text-gray-700 font-semibold mb-2 group-hover:text-primary-700 transition-colors duration-200">
               Program Progress
             </span>
             <div className="relative w-32 h-32 flex items-center justify-center">
@@ -368,19 +398,19 @@ const StudentDashboard: React.FC = () => {
                   strokeWidth="10"
                   fill="none"
                   strokeDasharray="282.74"
-                  strokeDashoffset={isVisible ? "113.1" : "282.74"}
+                  strokeDashoffset={isVisible ? `${282.74 - (282.74 * (dashboardData?.data?.overall_progress || 0) / 100)}` : "282.74"}
                   strokeLinecap="round"
                   className="transition-all duration-2000 ease-out"
                   style={{ transitionDelay: "1000ms" }}
                 />
               </svg>
               <span
-                className={`text-3xl font-bold text-indigo-700 ${getAnimationClasses(
+                className={`text-3xl font-bold text-primary-700 ${getAnimationClasses(
                   "transition-transform duration-200",
                   "group-hover:scale-110"
                 )}`}
               >
-                60%
+                {dashboardData?.data?.overall_progress?.toFixed(0) || 0}%
               </span>
             </div>
           </div>
@@ -402,7 +432,7 @@ const StudentDashboard: React.FC = () => {
           `}
             style={{ transitionDelay: "700ms" }}
           >
-            <span className="text-gray-700 font-semibold mb-2 group-hover:text-indigo-700 transition-colors duration-200">
+            <span className="text-gray-700 font-semibold mb-2 group-hover:text-primary-700 transition-colors duration-200">
               Placements
             </span>
             <div className="relative w-32 h-32 flex items-center justify-center">
@@ -426,19 +456,19 @@ const StudentDashboard: React.FC = () => {
                   strokeWidth="10"
                   fill="none"
                   strokeDasharray="282.74"
-                  strokeDashoffset={isVisible ? "169.64" : "282.74"}
+                  strokeDashoffset={isVisible ? `${282.74 - (282.74 * (dashboardData?.data?.placement_percentage || 0) / 100)}` : "282.74"}
                   strokeLinecap="round"
                   className="transition-all duration-2000 ease-out"
                   style={{ transitionDelay: "1200ms" }}
                 />
               </svg>
               <span
-                className={`text-3xl font-bold text-indigo-700 ${getAnimationClasses(
+                className={`text-3xl font-bold text-primary-700 ${getAnimationClasses(
                   "transition-transform duration-200",
                   "group-hover:scale-110"
                 )}`}
               >
-                40%
+                {dashboardData?.data?.placement_percentage || 0}%
               </span>
             </div>
           </div>
@@ -461,12 +491,12 @@ const StudentDashboard: React.FC = () => {
             style={{ transitionDelay: "800ms" }}
           >
             <div className="mb-4">
-              <span className="text-gray-700 font-semibold mb-2 block group-hover:text-indigo-700 transition-colors duration-200">
+              <span className="text-gray-700 font-semibold mb-2 block group-hover:text-primary-700 transition-colors duration-200">
                 Today's Quote
               </span>
               <div className="flex items-start space-x-2">
                 <svg
-                  className={`w-6 h-6 text-indigo-700 mt-1 flex-shrink-0 ${getAnimationClasses(
+                  className={`w-6 h-6 text-primary-700 mt-1 flex-shrink-0 ${getAnimationClasses(
                     "transition-transform duration-200",
                     "group-hover:scale-110"
                   )}`}
@@ -482,13 +512,9 @@ const StudentDashboard: React.FC = () => {
                   />
                 </svg>
                 <div>
-                  <p className="text-indigo-700 font-medium text-sm leading-relaxed">
-                    Education is the most powerful weapon which you can use to
-                    change the world.
+                  <p className="text-primary-700 font-medium text-sm leading-relaxed">
+                    {dashboardData?.data?.todays_quote || "Stay focused and keep learning!"}
                   </p>
-                  <span className="text-gray-500 text-sm">
-                    — Nelson Mandela
-                  </span>
                 </div>
               </div>
             </div>
@@ -509,8 +535,7 @@ const StudentDashboard: React.FC = () => {
                 />
               </svg>
               <span className="text-yellow-800 text-xs leading-relaxed">
-                Server was down for 4 days (15-07-2025 to 19-07-2025) due to
-                maintenance; lost days will be added back!
+                {dashboardData?.data?.information_message || "No new information"}
               </span>
             </div>
           </div>
@@ -664,7 +689,7 @@ const StudentDashboard: React.FC = () => {
                   />
                 </div>
                 <div className="p-4">
-                  <h3 className="text-gray-800 font-semibold text-base mb-2 leading-tight hover:text-indigo-700 transition-colors duration-200">
+                  <h3 className="text-gray-800 font-semibold text-base mb-2 leading-tight hover:text-primary-700 transition-colors duration-200">
                     {internship.title}
                   </h3>
                   {/* Added internship metadata */}
@@ -688,8 +713,8 @@ const StudentDashboard: React.FC = () => {
           <div className="flex justify-end mt-4">
             <a
               href="#"
-              className={`text-indigo-700 font-semibold hover:underline ${getAnimationClasses(
-                "transition-all duration-200 hover:text-indigo-800",
+              className={`text-primary-700 font-semibold hover:underline ${getAnimationClasses(
+                "transition-all duration-200 hover:text-primary-800",
                 "hover:scale-105"
               )} inline-block`}
             >

@@ -349,7 +349,7 @@ const InternshipDetailsPage = () => {
             {isSubmittingAssessment && (
               <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
                 <div className="bg-white dark:bg-gray-800 rounded-lg p-6 flex flex-col items-center">
-                  <Loader className="w-8 h-8 text-indigo-600 animate-spin mb-3" />
+                  <Loader className="w-8 h-8 text-primary-600 animate-spin mb-3" />
                   <p className="text-gray-900 dark:text-white font-medium">
                     Submitting your assessment...
                   </p>
@@ -438,7 +438,7 @@ const InternshipDetailsPage = () => {
   return (
     <div className="bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors duration-200">
       {/* Header */}
-      <div className="bg-gradient-to-r from-indigo-700 to-indigo-800 dark:from-indigo-800 dark:to-indigo-900 text-white px-4 py-3 sm:px-6 sm:py-4">
+      <div className="bg-gradient-to-r from-primary-700 to-primary-800 dark:from-primary-800 dark:to-primary-900 text-white px-4 py-3 sm:px-6 sm:py-4">
         <div className="flex items-center justify-between">
           <div
             className={`transform transition-all duration-700 ease-out flex-1 min-w-0 ${
@@ -447,10 +447,10 @@ const InternshipDetailsPage = () => {
                 : "-translate-y-4 opacity-0"
             }`}
           >
-            <h1 className="text-lg sm:text-xl font-semibold bg-gradient-to-r from-white to-indigo-100 bg-clip-text text-transparent truncate">
+            <h1 className="text-lg sm:text-xl font-semibold bg-gradient-to-r from-white to-primary-100 bg-clip-text text-transparent truncate">
               {section.name}
             </h1>
-            <p className="text-indigo-200 text-xs sm:text-sm mt-1">
+            <p className="text-primary-200 text-xs sm:text-sm mt-1">
               {section.code}
             </p>
           </div>
@@ -459,7 +459,7 @@ const InternshipDetailsPage = () => {
           <button
             id="menu-button"
             onClick={toggleSidebar}
-            className="lg:hidden ml-4 p-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 transition-colors"
+            className="lg:hidden ml-4 p-2 rounded-lg bg-primary-600 hover:bg-primary-700 transition-colors"
           >
             {isSidebarOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -631,7 +631,7 @@ const InternshipDetailsPage = () => {
                   Internship content
                 </h3>
                 <div className="flex items-center space-x-2">
-                  <button className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 hidden lg:block">
+                  <button className="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 hidden lg:block">
                     <ChevronDown size={16} />
                   </button>
                   <button
@@ -656,7 +656,7 @@ const InternshipDetailsPage = () => {
                 </div>
                 <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
                   <div
-                    className="bg-gradient-to-r from-indigo-500 to-purple-600 h-2 rounded-full transition-all duration-500"
+                    className="bg-gradient-to-r from-primary-500 to-secondary-600 h-2 rounded-full transition-all duration-500"
                     style={{ width: `${progress.percentage}%` }}
                   ></div>
                 </div>
@@ -716,11 +716,11 @@ const InternshipDetailsPage = () => {
                               module.student_module_status,
                               topic.student_topic_status
                             )
-                              ? "border-indigo-300 hover:border-indigo-400"
+                              ? "border-primary-300 hover:border-primary-400"
                               : "border-gray-300 cursor-not-allowed opacity-60"
                           } ${
                             selectedTopic?.name === topic.name
-                              ? "bg-indigo-50 dark:bg-indigo-900/20 border-indigo-500"
+                              ? "bg-primary-50 dark:bg-primary-900/20 border-primary-500"
                               : ""
                           }`}
                           onClick={() =>
