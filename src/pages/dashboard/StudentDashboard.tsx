@@ -17,6 +17,17 @@ const StudentDashboard: React.FC = () => {
   const [hoveredCourse, setHoveredCourse] = useState<number | null>(null);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
+  // Get time-based greeting
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return { text: "Good Morning", icon: "🌞" };
+    if (hour < 17) return { text: "Good Afternoon", icon: "☀️" };
+    if (hour < 21) return { text: "Good Evening", icon: "🌆" };
+    return { text: "Good Night", icon: "🌙" };
+  };
+
+  const greeting = getGreeting();
+
   // Check for reduced motion preference
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -93,10 +104,10 @@ const StudentDashboard: React.FC = () => {
         ${isVisible ? "translate-y-0 opacity-100" : "-translate-y-4 opacity-0"}
       `}
       >
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between">
+        <div className="max-w-7xl mx-auto">
           <div
             className={`
-            flex items-center space-x-3 mb-2 md:mb-0
+            flex items-center space-x-3
             transform transition-all duration-500 ease-out
             ${
               isVisible
@@ -111,34 +122,13 @@ const StudentDashboard: React.FC = () => {
                 !prefersReducedMotion ? "animate-bounce-soft" : ""
               }`}
             >
-              🌞
+              {greeting.icon}
             </span>
             <span className="text-lg text-white font-medium">
-              Good Morning,{" "}
+              {greeting.text},{" "}
               <span className="text-yellow-300 font-semibold hover:text-yellow-200 transition-colors duration-200">
                 {user?.name || "Midhun"}
               </span>
-            </span>
-          </div>
-          <div
-            className={`
-            flex items-center space-x-6 text-white text-sm
-            transform transition-all duration-500 ease-out
-            ${
-              isVisible
-                ? "translate-x-0 opacity-100"
-                : "translate-x-4 opacity-0"
-            }
-          `}
-            style={{ transitionDelay: "400ms" }}
-          >
-            <span className="hover:text-yellow-300 transition-colors duration-200">
-              Sessions:{" "}
-              <span className="font-semibold text-yellow-300">20/45</span>
-            </span>
-            <span className="hover:text-yellow-300 transition-colors duration-200">
-              Expires on:{" "}
-              <span className="font-semibold text-yellow-300">28-06-2026</span>
             </span>
           </div>
         </div>
