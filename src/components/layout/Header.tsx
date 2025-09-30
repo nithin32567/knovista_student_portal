@@ -18,6 +18,7 @@ import {
 import type { RootState, AppDispatch } from "../../store/store";
 import { logout } from "../../store/slices/authSlice";
 import Button from "../ui/Button";
+import logo from "../../assets/knovista.png";
 
 interface HeaderProps {
   onMenuToggle?: () => void;
@@ -220,11 +221,7 @@ const Header: React.FC<HeaderProps> = ({
                   )
                 )}
               >
-                <img
-                  src="https://knovista.in/wp-content/uploads/2025/05/logo.svg"
-                  alt="Knovista"
-                  className="h-8 w-auto"
-                />
+                <img src={logo} alt="Knovista" className="h-8 w-auto" />
               </div>
             </Link>
           </div>
@@ -255,8 +252,8 @@ const Header: React.FC<HeaderProps> = ({
                     "hover:scale-105"
                   ),
                   activeTab === item
-                    ? "text-indigo-700 dark:text-indigo-400 border-indigo-700 dark:border-indigo-400"
-                    : "text-gray-700 dark:text-gray-300 hover:text-indigo-700 dark:hover:text-indigo-400 border-transparent hover:border-indigo-300"
+                    ? "text-primary-700 dark:text-primary-400 border-primary-700 dark:border-primary-400"
+                    : "text-gray-700 dark:text-gray-300 hover:text-primary-700 dark:hover:text-primary-400 border-transparent hover:border-primary-300"
                 )}
                 style={{
                   transitionDelay: prefersReducedMotion
@@ -267,7 +264,7 @@ const Header: React.FC<HeaderProps> = ({
                 {item}
                 {/* Active indicator */}
                 {activeTab === item && !prefersReducedMotion && (
-                  <span className="absolute bottom-0 left-0 w-full h-0.5 bg-indigo-700 dark:bg-indigo-400 animate-slideIn" />
+                  <span className="absolute bottom-0 left-0 w-full h-0.5 bg-primary-700 dark:bg-primary-400 animate-slideIn" />
                 )}
               </button>
             ))}
@@ -337,7 +334,7 @@ const Header: React.FC<HeaderProps> = ({
                           Notifications
                         </h3>
                         {unreadCount > 0 && (
-                          <span className="text-sm text-indigo-600 dark:text-indigo-400">
+                          <span className="text-sm text-primary-600 dark:text-primary-400">
                             {unreadCount} new
                           </span>
                         )}
@@ -354,7 +351,7 @@ const Header: React.FC<HeaderProps> = ({
                               "hover:scale-[1.02]"
                             ),
                             notification.unread &&
-                              "bg-indigo-50 dark:bg-indigo-900/20"
+                              "bg-primary-50 dark:bg-primary-900/20"
                           )}
                           style={{
                             transitionDelay: prefersReducedMotion
@@ -367,7 +364,7 @@ const Header: React.FC<HeaderProps> = ({
                               className={clsx(
                                 "w-2 h-2 rounded-full mt-2",
                                 notification.unread
-                                  ? "bg-indigo-600"
+                                  ? "bg-primary-600"
                                   : "bg-gray-300",
                                 notification.unread &&
                                   !prefersReducedMotion &&
@@ -530,8 +527,8 @@ const Header: React.FC<HeaderProps> = ({
                       "hover:scale-105 hover:translate-x-1"
                     ),
                     activeTab === item
-                      ? "text-indigo-700 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20"
-                      : "text-gray-700 dark:text-gray-300 hover:text-indigo-700 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-700"
+                      ? "text-primary-700 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20"
+                      : "text-gray-700 dark:text-gray-300 hover:text-primary-700 dark:hover:text-primary-400 hover:bg-gray-50 dark:hover:bg-gray-700"
                   )}
                   style={{
                     transitionDelay: prefersReducedMotion

@@ -355,7 +355,7 @@ const ScrollToTopButton: React.FC<{ prefersReducedMotion: boolean }> = ({
     <button
       onClick={scrollToTop}
       className={clsx(
-        "fixed bottom-8 right-8 bg-gradient-to-r from-indigo-700 to-indigo-800 hover:from-indigo-800 hover:to-indigo-900 text-white rounded-full p-3 shadow-lg z-40",
+        "fixed bottom-8 right-8 bg-gradient-to-r from-primary-700 to-primary-800 hover:from-primary-800 hover:to-primary-900 text-white rounded-full p-3 shadow-lg z-40",
         prefersReducedMotion
           ? "transition-colors duration-200"
           : "transition-all duration-200 hover:scale-110 hover:shadow-xl animate-bounce-in"

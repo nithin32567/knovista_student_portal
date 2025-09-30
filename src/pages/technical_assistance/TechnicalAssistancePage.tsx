@@ -172,7 +172,7 @@ const TechnicalAssistancePage = () => {
       {/* Support Header */}
       <div
         className={`
-        bg-gradient-to-r from-indigo-700 to-indigo-800 text-white px-4 py-6
+        bg-gradient-to-r from-primary-700 to-primary-800 text-white px-4 py-6
         transform transition-all duration-700 ease-out
         ${isLoaded ? "translate-y-0 opacity-100" : "-translate-y-4 opacity-0"}
       `}
@@ -191,10 +191,10 @@ const TechnicalAssistancePage = () => {
           `}
             style={{ transitionDelay: "200ms" }}
           >
-            <h1 className="text-2xl font-bold mb-1 bg-gradient-to-r from-white to-indigo-100 bg-clip-text text-transparent">
+            <h1 className="text-2xl font-bold mb-1 bg-gradient-to-r from-white to-primary-100 bg-clip-text text-transparent">
               Technical Assistance
             </h1>
-            <p className="text-indigo-100">Get in touch with us</p>
+            <p className="text-primary-100">Get in touch with us</p>
           </div>
           <div
             className={`
@@ -231,7 +231,7 @@ const TechnicalAssistancePage = () => {
             </button>
             <button
               className={`
-              bg-indigo-600 hover:bg-indigo-800 border border-indigo-500 text-white px-4 py-2 rounded-lg font-medium 
+              bg-primary-600 hover:bg-primary-800 border border-primary-500 text-white px-4 py-2 rounded-lg font-medium
               flex items-center justify-center
               ${getAnimationClasses(
                 "transition-all duration-200",
@@ -347,7 +347,7 @@ const TechnicalAssistancePage = () => {
                 text-lg font-semibold text-gray-900 mb-3
                 ${getAnimationClasses(
                   "transition-colors duration-200",
-                  "group-hover:text-indigo-700"
+                  "group-hover:text-primary-700"
                 )}
               `}
               >
@@ -433,9 +433,9 @@ const TechnicalAssistancePage = () => {
             </div>
             <button
               className={`
-              text-indigo-700 font-semibold border border-indigo-700 px-4 py-2 rounded-lg 
+              text-primary-700 font-semibold border border-primary-700 px-4 py-2 rounded-lg
               ${getAnimationClasses(
-                "transition-all duration-200 hover:underline hover:bg-indigo-50",
+                "transition-all duration-200 hover:underline hover:bg-primary-50",
                 "hover:scale-105 hover:shadow-md"
               )}
             `}
@@ -619,7 +619,7 @@ const TechnicalAssistancePage = () => {
                   className={`
                   font-medium text-gray-900 text-sm leading-tight
                   ${getAnimationClasses(
-                    "transition-colors duration-200 group-hover:text-indigo-600",
+                    "transition-colors duration-200 group-hover:text-primary-600",
                     "group-hover:scale-105"
                   )}
                 `}

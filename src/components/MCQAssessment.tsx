@@ -209,8 +209,8 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
       <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
         <div className="p-6 sm:p-8">
           <div className="text-center">
-            <div className="w-16 h-16 bg-indigo-100 dark:bg-indigo-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
-              <FileText className="w-8 h-8 text-indigo-600 dark:text-indigo-400" />
+            <div className="w-16 h-16 bg-primary-100 dark:bg-primary-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
+              <FileText className="w-8 h-8 text-primary-600 dark:text-primary-400" />
             </div>
 
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
@@ -265,7 +265,7 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
 
             <button
               onClick={handleStartAssessment}
-              className="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-8 py-3 rounded-lg font-medium transition-all duration-200 hover:scale-105 shadow-lg"
+              className="bg-gradient-to-r from-primary-600 to-secondary-600 hover:from-primary-700 hover:to-secondary-700 text-white px-8 py-3 rounded-lg font-medium transition-all duration-200 hover:scale-105 shadow-lg"
             >
               Start Assessment
             </button>
@@ -335,7 +335,7 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
   return (
     <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
       {/* Assessment Header */}
-      <div className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-4 sm:p-6">
+      <div className="bg-gradient-to-r from-primary-600 to-secondary-600 text-white p-4 sm:p-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg sm:text-xl font-semibold">
             Assessment in Progress
@@ -373,8 +373,8 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
       <div className="p-4 sm:p-6">
         <div className="mb-6">
           <div className="flex items-start space-x-3 mb-4">
-            <div className="w-8 h-8 bg-indigo-100 dark:bg-indigo-900/20 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-              <span className="text-indigo-600 dark:text-indigo-400 font-semibold text-sm">
+            <div className="w-8 h-8 bg-primary-100 dark:bg-primary-900/20 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+              <span className="text-primary-600 dark:text-primary-400 font-semibold text-sm">
                 {currentQuestionIndex + 1}
               </span>
             </div>
@@ -395,7 +395,7 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
                 block p-4 rounded-lg border-2 cursor-pointer transition-all duration-200
                 ${
                   selectedAnswer === value
-                    ? "border-indigo-500 bg-indigo-50 dark:bg-indigo-900/20"
+                    ? "border-primary-500 bg-primary-50 dark:bg-primary-900/20"
                     : "border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-gray-700/50"
                 }
               `}
@@ -409,7 +409,7 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
                   onChange={(e) =>
                     handleAnswerSelect(currentQuestion.id, e.target.value)
                   }
-                  className="w-4 h-4 text-indigo-600 focus:ring-indigo-500 border-gray-300"
+                  className="w-4 h-4 text-primary-600 focus:ring-primary-500 border-gray-300"
                 />
                 <span className="text-gray-900 dark:text-white font-medium">
                   {key}:
@@ -446,7 +446,7 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
             ) : (
               <button
                 onClick={handleNextQuestion}
-                className="flex items-center space-x-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
+                className="flex items-center space-x-2 bg-primary-600 hover:bg-primary-700 text-white px-4 py-2 rounded-lg font-medium transition-colors"
               >
                 <span>Next</span>
                 <ChevronRight className="w-4 h-4" />
@@ -469,7 +469,7 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
                   w-8 h-8 rounded-full text-xs font-medium transition-all duration-200
                   ${
                     index === currentQuestionIndex
-                      ? "bg-indigo-600 text-white"
+                      ? "bg-primary-600 text-white"
                       : userAnswers[assessments[index].id]
                       ? "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-300"
                       : "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600"

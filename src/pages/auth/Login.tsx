@@ -4,6 +4,7 @@ import { clsx } from "clsx";
 import type { RootState } from "../../store/store";
 import LoginForm from "../../components/forms/LoginForm";
 import LoginImage from "../../assets/login_background.jpg";
+import logo from "../../assets/knovista.png";
 
 const Login: React.FC = () => {
   const { isDarkMode } = useSelector((state: RootState) => state.theme);
@@ -42,11 +43,7 @@ const Login: React.FC = () => {
               mr-3 flex items-center justify-center
             `}
             >
-              <img
-                src="https://knovista.in/wp-content/uploads/2025/05/logo.svg"
-                alt="Knovista"
-                className="h-10 w-auto"
-              />
+              <img src={logo} alt="Knovista" className="h-10 w-auto" />
             </div>
           </div>
         </div>
