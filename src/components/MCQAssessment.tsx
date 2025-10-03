@@ -6,7 +6,10 @@ import {
   FileText,
   ChevronRight,
   Send,
+  XCircle,
+  Eye,
 } from "lucide-react";
+import { useGetAssessmentAnswersQuery } from "@/store/api/apiSlice";
 
 interface Assessment {
   id: number;
@@ -150,10 +153,181 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
   const getProgressPercentage = () =>
     (getAnsweredCount() / assessments.length) * 100;
 
+  // Fetch assessment answers if topic is completed
+  const {
+    data: assessmentAnswersData,
+    isLoading: isLoadingAnswers,
+  } = useGetAssessmentAnswersQuery(
+    { student_id: studentId, topic_id: topicId },
+    { skip: topicStatus !== "completed" }
+  );
+
+  const [showAnswers, setShowAnswers] = useState(false);
+
   // Pre-start screen
   if (!isStarted) {
-    // If already completed, show completion message
+    // If already completed, show completion message with option to view answers
     if (topicStatus === "completed") {
+      // If showing answers, display them
+      if (showAnswers && assessmentAnswersData?.data) {
+        const answers = assessmentAnswersData.data;
+        const correctCount = answers.filter((a) => a.marks === 1).length;
+        const totalQuestions = answers.length;
+        const percentage = Math.round((correctCount / totalQuestions) * 100);
+
+        return (
+          <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <div className="p-6 sm:p-8">
+              {/* Header */}
+              <div className="text-center mb-6">
+                <div className="w-16 h-16 bg-green-100 dark:bg-green-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
+                </div>
+
+                <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                  Assessment Results
+                </h2>
+
+                <p className="text-gray-600 dark:text-gray-400 mb-4">
+                  Your attempted answers
+                </p>
+
+                {/* Score Summary */}
+                <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4 mb-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                    <div className="text-center">
+                      <div className="font-semibold text-gray-900 dark:text-white">
+                        {correctCount}/{totalQuestions}
+                      </div>
+                      <div className="text-gray-600 dark:text-gray-400">
+                        Correct
+                      </div>
+                    </div>
+                    <div className="text-center">
+                      <div className="font-semibold text-gray-900 dark:text-white">
+                        {percentage}%
+                      </div>
+                      <div className="text-gray-600 dark:text-gray-400">
+                        Score
+                      </div>
+                    </div>
+                    <div className="text-center">
+                      <div className="font-semibold text-gray-900 dark:text-white">
+                        {totalQuestions}
+                      </div>
+                      <div className="text-gray-600 dark:text-gray-400">
+                        Questions
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => setShowAnswers(false)}
+                  className="mb-6 text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 font-medium"
+                >
+                  ← Back to summary
+                </button>
+              </div>
+
+              {/* Questions and Answers */}
+              <div className="space-y-6">
+                {answers.map((answer, index) => {
+                  const options = parseOptions(answer.options);
+                  const isCorrect = answer.marks === 1;
+
+                  return (
+                    <div
+                      key={answer.assessment_id}
+                      className={`border-2 rounded-lg p-4 ${
+                        isCorrect
+                          ? "border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-900/20"
+                          : "border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/20"
+                      }`}
+                    >
+                      {/* Question */}
+                      <div className="flex items-start space-x-3 mb-4">
+                        <div className="w-8 h-8 bg-primary-100 dark:bg-primary-900/20 rounded-full flex items-center justify-center flex-shrink-0">
+                          <span className="text-primary-600 dark:text-primary-400 font-semibold text-sm">
+                            {index + 1}
+                          </span>
+                        </div>
+                        <div className="flex-1">
+                          <h3 className="text-lg font-medium text-gray-900 dark:text-white leading-relaxed">
+                            {answer.question}
+                          </h3>
+                        </div>
+                        {isCorrect ? (
+                          <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400 flex-shrink-0" />
+                        ) : (
+                          <XCircle className="w-6 h-6 text-red-600 dark:text-red-400 flex-shrink-0" />
+                        )}
+                      </div>
+
+                      {/* Options */}
+                      <div className="space-y-2 ml-11">
+                        {Object.entries(options).map(([key, value]) => {
+                          const optionValue = value as string;
+                          const isStudentAnswer = optionValue === answer.answer;
+
+                          return (
+                            <div
+                              key={key}
+                              className={`p-3 rounded-lg border ${
+                                isStudentAnswer && isCorrect
+                                  ? "border-green-400 bg-green-100 dark:border-green-600 dark:bg-green-900/30"
+                                  : isStudentAnswer && !isCorrect
+                                  ? "border-red-400 bg-red-100 dark:border-red-600 dark:bg-red-900/30"
+                                  : "border-gray-200 bg-white dark:border-gray-600 dark:bg-gray-800"
+                              }`}
+                            >
+                              <div className="flex items-center justify-between">
+                                <div className="flex items-center space-x-2">
+                                  <span className="font-medium text-gray-900 dark:text-white">
+                                    {key}:
+                                  </span>
+                                  <span className="text-gray-700 dark:text-gray-300">
+                                    {optionValue}
+                                  </span>
+                                </div>
+                                {isStudentAnswer && (
+                                  <span
+                                    className={`text-xs font-medium px-2 py-1 rounded ${
+                                      isCorrect
+                                        ? "bg-green-200 text-green-800 dark:bg-green-800 dark:text-green-200"
+                                        : "bg-red-200 text-red-800 dark:bg-red-800 dark:text-red-200"
+                                    }`}
+                                  >
+                                    Your answer
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Show result message */}
+                      <div className="mt-4 ml-11">
+                        {isCorrect ? (
+                          <p className="text-sm text-green-700 dark:text-green-300 font-medium">
+                            ✓ Correct answer!
+                          </p>
+                        ) : (
+                          <p className="text-sm text-red-700 dark:text-red-300 font-medium">
+                            ✗ Incorrect. Your answer: {answer.answer}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        );
+      }
+
       return (
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
           <div className="p-6 sm:p-8">
@@ -199,6 +373,18 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
                   </div>
                 </div>
               </div>
+
+              {/* Button to view answers */}
+              <button
+                onClick={() => setShowAnswers(true)}
+                disabled={isLoadingAnswers}
+                className="bg-gradient-to-r from-primary-600 to-secondary-600 hover:from-primary-700 hover:to-secondary-700 text-white px-8 py-3 rounded-lg font-medium transition-all duration-200 hover:scale-105 shadow-lg flex items-center space-x-2 mx-auto disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <Eye className="w-5 h-5" />
+                <span>
+                  {isLoadingAnswers ? "Loading..." : "View My Answers"}
+                </span>
+              </button>
             </div>
           </div>
         </div>
