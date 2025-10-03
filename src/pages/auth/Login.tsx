@@ -1,13 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { useSelector } from "react-redux";
-import { clsx } from "clsx";
-import type { RootState } from "../../store/store";
 import LoginForm from "../../components/forms/LoginForm";
-import LoginImage from "../../assets/login_background.jpg";
+import LoginImage from "../../assets/login_background.png";
 import logo from "../../assets/knovista.png";
 
 const Login: React.FC = () => {
-  const { isDarkMode } = useSelector((state: RootState) => state.theme);
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
@@ -16,14 +12,12 @@ const Login: React.FC = () => {
   }, []);
 
   return (
-    <div
-      className={clsx("flex h-screen overflow-hidden", isDarkMode && "dark")}
-    >
+    <div className={"flex h-screen overflow-hidden"}>
       {/* Left Side - Login Form */}
       <div
         className={`
         w-full py-6 lg:w-1/2 flex flex-col px-4 sm:px-6 lg:px-8 
-        bg-white dark:bg-gray-900 transition-all duration-700 ease-out
+        bg-white transition-all duration-700 ease-out
         transform ${
           isLoaded ? "translate-x-0 opacity-100" : "-translate-x-8 opacity-0"
         }
@@ -73,25 +67,25 @@ const Login: React.FC = () => {
         `}
           style={{ transitionDelay: "800ms" }}
         >
-          <div className="text-center text-sm text-gray-500 dark:text-gray-400">
+          <div className="text-center text-sm text-gray-500">
             <div className="flex justify-center space-x-4">
               <a
                 href="/privacy"
-                className="hover:text-gray-700 dark:hover:text-gray-300 transition-all duration-200 hover:scale-105"
+                className="hover:text-gray-700 transition-all duration-200 hover:scale-105"
               >
                 Privacy Policy
               </a>
               <span className="animate-pulse">•</span>
               <a
                 href="/terms"
-                className="hover:text-gray-700 dark:hover:text-gray-300 transition-all duration-200 hover:scale-105"
+                className="hover:text-gray-700 transition-all duration-200 hover:scale-105"
               >
                 Terms of Service
               </a>
               <span className="animate-pulse">•</span>
               <a
                 href="/technical-assistance"
-                className="hover:text-gray-700 dark:hover:text-gray-300 transition-all duration-200 hover:scale-105"
+                className="hover:text-gray-700 transition-all duration-200 hover:scale-105"
               >
                 Technical Assistance
               </a>

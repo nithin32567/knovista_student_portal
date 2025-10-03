@@ -121,7 +121,7 @@ const FileViewer: React.FC<FileViewerProps> = ({
   );
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+    <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
       {/* File Header */}
       <div className="bg-gradient-to-r from-blue-500 to-purple-600 p-4 sm:p-6 md:p-8 text-white text-center">
         <div className="text-4xl sm:text-5xl md:text-6xl mb-2 sm:mb-4">
@@ -137,17 +137,17 @@ const FileViewer: React.FC<FileViewerProps> = ({
       <div className="p-4 sm:p-6">
         <div className="space-y-3 sm:space-y-4">
           {/* File Info */}
-          <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-3 sm:p-4">
+          <div className="bg-gray-50/50 rounded-lg p-3 sm:p-4">
             <div className="flex items-start space-x-3">
               <FileText
                 size={18}
-                className="text-gray-500 dark:text-gray-400 mt-0.5 flex-shrink-0 sm:w-5 sm:h-5"
+                className="text-gray-500 mt-0.5 flex-shrink-0 sm:w-5 sm:h-5"
               />
               <div className="flex-1 min-w-0">
-                <p className="font-medium text-gray-900 dark:text-white text-sm sm:text-base break-all">
+                <p className="font-medium text-gray-900 text-sm sm:text-base break-all">
                   {fileName}
                 </p>
-                <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mt-1">
+                <p className="text-xs sm:text-sm text-gray-600 mt-1">
                   Click the buttons below to access this file
                 </p>
               </div>
@@ -156,13 +156,13 @@ const FileViewer: React.FC<FileViewerProps> = ({
 
           {/* Error Message */}
           {downloadError && (
-            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3 sm:p-4">
+            <div className="bg-red-50/20 border border-red-200 rounded-lg p-3 sm:p-4">
               <div className="flex items-start space-x-2">
                 <AlertCircle
                   size={16}
                   className="text-red-500 mt-0.5 flex-shrink-0"
                 />
-                <p className="text-red-700 dark:text-red-300 text-xs sm:text-sm">
+                <p className="text-red-700 text-xs sm:text-sm">
                   {downloadError}
                 </p>
               </div>
@@ -209,7 +209,7 @@ const FileViewer: React.FC<FileViewerProps> = ({
 
           {/* Additional Info */}
           <div className="text-center">
-            <p className="text-xs text-gray-500 dark:text-gray-400 px-2">
+            <p className="text-xs text-gray-500 px-2">
               File will open in a new tab or download to your device
             </p>
           </div>

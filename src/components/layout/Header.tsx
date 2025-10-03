@@ -161,7 +161,7 @@ const Header: React.FC<HeaderProps> = ({
   return (
     <header
       className={clsx(
-        "bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 sticky top-0 z-40",
+        "bg-white border-b border-gray-200 sticky top-0 z-40",
         getAnimationClasses(
           "transition-all duration-300",
           `transform ${
@@ -195,7 +195,7 @@ const Header: React.FC<HeaderProps> = ({
             <button
               onClick={onMenuToggle}
               className={clsx(
-                "lg:hidden p-2 rounded-lg text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 mr-2",
+                "lg:hidden p-2 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-100 mr-2",
                 getAnimationClasses(
                   "transition-colors duration-200",
                   "transform hover:scale-110 active:scale-95"
@@ -272,8 +272,8 @@ const Header: React.FC<HeaderProps> = ({
                     "hover:scale-105"
                   ),
                   activeTab === item
-                    ? "text-primary-700 dark:text-primary-400 border-primary-700 dark:border-primary-400"
-                    : "text-gray-700 dark:text-gray-300 hover:text-primary-700 dark:hover:text-primary-400 border-transparent hover:border-primary-300"
+                    ? "text-primary-700 border-primary-700"
+                    : "text-gray-700 hover:text-primary-700 border-transparent hover:border-primary-300"
                 )}
                 style={{
                   transitionDelay: prefersReducedMotion
@@ -284,7 +284,7 @@ const Header: React.FC<HeaderProps> = ({
                 {item}
                 {/* Active indicator */}
                 {activeTab === item && !prefersReducedMotion && (
-                  <span className="absolute bottom-0 left-0 w-full h-0.5 bg-primary-700 dark:bg-primary-400 animate-slideIn" />
+                  <span className="absolute bottom-0 left-0 w-full h-0.5 bg-primary-700 animate-slideIn" />
                 )}
               </button>
             ))}
@@ -310,7 +310,7 @@ const Header: React.FC<HeaderProps> = ({
               <button
                 onClick={() => setShowNotifications(!showNotifications)}
                 className={clsx(
-                  "p-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg relative",
+                  "p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg relative",
                   getAnimationClasses(
                     "transition-colors duration-200",
                     "hover:scale-110 active:scale-95"
@@ -344,18 +344,18 @@ const Header: React.FC<HeaderProps> = ({
                   />
                   <div
                     className={clsx(
-                      "absolute right-0 mt-2 w-80 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-20",
+                      "absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-lg border border-gray-200 z-20",
                       getAnimationClasses("", "animate-slideDown")
                     )}
                   >
-                    <div className="p-4 border-b border-gray-200 dark:border-gray-700">
+                    <div className="p-4 border-b border-gray-200">
                       <div className="flex items-center justify-between">
                         <div>
-                          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                          <h3 className="text-lg font-semibold text-gray-900">
                             Notifications
                           </h3>
                           {unreadCount > 0 && (
-                            <span className="text-xs text-primary-600 dark:text-primary-400">
+                            <span className="text-xs text-primary-600">
                               {unreadCount} new
                             </span>
                           )}
@@ -363,7 +363,7 @@ const Header: React.FC<HeaderProps> = ({
                         {unreadCount > 0 && (
                           <button
                             onClick={handleMarkAllAsViewed}
-                            className="text-xs text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 font-medium transition-colors duration-200"
+                            className="text-xs text-primary-600 hover:text-primary-700 font-medium transition-colors duration-200"
                           >
                             Mark all as read
                           </button>
@@ -372,7 +372,7 @@ const Header: React.FC<HeaderProps> = ({
                     </div>
                     <div className="max-h-96 overflow-y-auto">
                       {notifications.length === 0 ? (
-                        <div className="p-8 text-center text-gray-500 dark:text-gray-400">
+                        <div className="p-8 text-center text-gray-500">
                           <Bell className="h-12 w-12 mx-auto mb-2 opacity-50" />
                           <p className="text-sm">No notifications</p>
                         </div>
@@ -381,13 +381,13 @@ const Header: React.FC<HeaderProps> = ({
                           <div
                             key={notification.id}
                             className={clsx(
-                              "p-4 border-b border-gray-100 dark:border-gray-700 cursor-pointer",
+                              "p-4 border-b border-gray-100 cursor-pointer",
                               getAnimationClasses(
-                                "transition-colors duration-200 hover:bg-gray-50 dark:hover:bg-gray-700",
+                                "transition-colors duration-200 hover:bg-gray-50",
                                 ""
                               ),
                               notification.status === "new" &&
-                                "bg-primary-50 dark:bg-primary-900/20"
+                                "bg-primary-50/20"
                             )}
                             style={{
                               transitionDelay: prefersReducedMotion
@@ -408,10 +408,10 @@ const Header: React.FC<HeaderProps> = ({
                                 )}
                               />
                               <div className="flex-1">
-                                <p className="text-sm text-gray-900 dark:text-white">
+                                <p className="text-sm text-gray-900">
                                   {notification.message}
                                 </p>
-                                <p className="text-xs text-gray-500 dark:text-gray-500 mt-2">
+                                <p className="text-xs text-gray-500 mt-2">
                                   {getRelativeTime(notification.created_at)}
                                 </p>
                               </div>
@@ -420,7 +420,7 @@ const Header: React.FC<HeaderProps> = ({
                         ))
                       )}
                     </div>
-                    <div className="p-4 border-t border-gray-200 dark:border-gray-700">
+                    <div className="p-4 border-t border-gray-200">
                       <Button
                         variant="ghost"
                         size="sm"
@@ -459,15 +459,15 @@ const Header: React.FC<HeaderProps> = ({
                   />
                   <div
                     className={clsx(
-                      "absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 z-20",
+                      "absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-200 z-20",
                       getAnimationClasses("", "animate-slideDown")
                     )}
                   >
-                    <div className="p-4 border-b border-gray-200 dark:border-gray-700">
-                      <p className="text-sm font-medium text-gray-900 dark:text-white">
+                    <div className="p-4 border-b border-gray-200">
+                      <p className="text-sm font-medium text-gray-900">
                         {user?.name || "Midhun"}
                       </p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 capitalize">
+                      <p className="text-xs text-gray-500 capitalize">
                         {"Intern"}
                       </p>
                     </div>
@@ -478,9 +478,9 @@ const Header: React.FC<HeaderProps> = ({
                           to={item.href}
                           onClick={() => setShowUserMenu(false)}
                           className={clsx(
-                            "flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-300",
+                            "flex items-center px-4 py-2 text-sm text-gray-700",
                             getAnimationClasses(
-                              "transition-colors duration-200 hover:bg-gray-100 dark:hover:bg-gray-700",
+                              "transition-colors duration-200 hover:bg-gray-100",
                               "hover:scale-105 hover:translate-x-1"
                             )
                           )}
@@ -503,15 +503,15 @@ const Header: React.FC<HeaderProps> = ({
                         </Link>
                       ))}
 
-                      <hr className="my-2 border-gray-200 dark:border-gray-600" />
+                      <hr className="my-2 border-gray-200" />
 
                       <Link
                         to="/technical-assistance"
                         onClick={() => setShowUserMenu(false)}
                         className={clsx(
-                          "flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-300",
+                          "flex items-center px-4 py-2 text-sm text-gray-700",
                           getAnimationClasses(
-                            "transition-colors duration-200 hover:bg-gray-100 dark:hover:bg-gray-700",
+                            "transition-colors duration-200 hover:bg-gray-100",
                             "hover:scale-105 hover:translate-x-1"
                           )
                         )}
@@ -525,7 +525,7 @@ const Header: React.FC<HeaderProps> = ({
                         className={clsx(
                           "w-full flex items-center px-4 py-2 text-sm text-red-600",
                           getAnimationClasses(
-                            "transition-colors duration-200 hover:bg-red-50 dark:hover:bg-red-900/20",
+                            "transition-colors duration-200 hover:bg-red-50/20",
                             "hover:scale-105 hover:translate-x-1"
                           )
                         )}
@@ -545,7 +545,7 @@ const Header: React.FC<HeaderProps> = ({
         {showMobileMenu && (
           <div
             className={clsx(
-              "lg:hidden border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800",
+              "lg:hidden border-t border-gray-200 bg-white",
               getAnimationClasses("", "animate-slideDown")
             )}
           >
@@ -561,8 +561,8 @@ const Header: React.FC<HeaderProps> = ({
                       "hover:scale-105 hover:translate-x-1"
                     ),
                     activeTab === item
-                      ? "text-primary-700 dark:text-primary-400 bg-primary-50 dark:bg-primary-900/20"
-                      : "text-gray-700 dark:text-gray-300 hover:text-primary-700 dark:hover:text-primary-400 hover:bg-gray-50 dark:hover:bg-gray-700"
+                      ? "text-primary-700 bg-primary-50/20"
+                      : "text-gray-700 hover:text-primary-700 hover:bg-gray-50"
                   )}
                   style={{
                     transitionDelay: prefersReducedMotion
