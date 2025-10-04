@@ -90,16 +90,16 @@ const Button: React.FC<ButtonProps> = ({
     ),
     outline: clsx(
       "border-2 border-primary-600 text-primary-600 bg-transparent",
-      "hover:bg-primary-50 dark:hover:bg-primary-900/20 hover:border-primary-700",
+      "hover:bg-primary-50/20 hover:border-primary-700",
       "focus:ring-primary-500",
-      "active:bg-primary-100 dark:active:bg-primary-900/40",
+      "active:bg-primary-100/40",
       animated && "hover:shadow-lg"
     ),
     ghost: clsx(
-      "text-gray-700 dark:text-gray-300 bg-transparent",
-      "hover:bg-gray-100 dark:hover:bg-gray-800",
+      "text-gray-700 bg-transparent",
+      "hover:bg-gray-100",
       "focus:ring-gray-500",
-      "active:bg-gray-200 dark:active:bg-gray-700",
+      "active:bg-gray-200",
       animated && "hover:shadow-md"
     ),
     danger: clsx(

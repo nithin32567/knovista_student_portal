@@ -2,14 +2,12 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { setupListeners } from "@reduxjs/toolkit/query";
 import authSlice, { restoreSession } from "./slices/authSlice";
-import themeSlice, { initializeTheme } from "./slices/themeSlice";
 import { apiSlice } from "./api/apiSlice";
 
 // Configure the store
 export const store = configureStore({
   reducer: {
     auth: authSlice,
-    theme: themeSlice,
     [apiSlice.reducerPath]: apiSlice.reducer,
   },
   middleware: (getDefaultMiddleware) =>
@@ -31,9 +29,6 @@ setupListeners(store.dispatch);
 
 // Initialize app state
 const initializeApp = () => {
-  // Initialize theme
-  store.dispatch(initializeTheme());
-
   // Restore auth session from storage
   const restoreAuthSession = () => {
     try {
@@ -86,11 +81,6 @@ const initializeApp = () => {
         restoreAuthSession();
       }
     }
-
-    if (e.key === "knovista-theme-preference") {
-      // Theme was changed in another tab, reinitialize
-      store.dispatch(initializeTheme());
-    }
   };
 
   window.addEventListener("storage", handleStorageChange);
@@ -115,10 +105,6 @@ export default store;
 export const getCurrentUser = () => store.getState().auth.user;
 export const getAuthToken = () => store.getState().auth.token;
 export const isAuthenticated = () => store.getState().auth.isAuthenticated;
-
-// Helper function to get current theme
-export const getCurrentTheme = () =>
-  store.getState().theme.isDarkMode ? "dark" : "light";
 
 // Middleware for automatic logout on token expiration
 const tokenExpirationMiddleware =

@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
-import { useSelector, useDispatch } from "react-redux";
-import type { RootState, AppDispatch } from "./store/store";
-import { setTheme } from "./store/slices/themeSlice";
+import { useSelector } from "react-redux";
+import type { RootState } from "./store/store";
 import {
   HelpCircle,
   Users,
@@ -73,7 +72,7 @@ const ModernPlaceholder: React.FC<{
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-6">
+    <div className="min-h-screen bg-gray-50 p-6">
       <div className="max-w-4xl mx-auto">
         {/* Header Section */}
         <div
@@ -104,7 +103,7 @@ const ModernPlaceholder: React.FC<{
           {/* Title */}
           <h1
             className={`
-            text-4xl font-bold text-gray-900 dark:text-white mb-4
+            text-4xl font-bold text-gray-900 mb-4
             ${getAnimationClasses("", "animate-fadeIn")}
           `}
             style={{ animationDelay: "400ms" }}
@@ -115,7 +114,7 @@ const ModernPlaceholder: React.FC<{
           {/* Description */}
           <p
             className={`
-            text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto
+            text-xl text-gray-600 max-w-2xl mx-auto
             ${getAnimationClasses("", "animate-slideUp")}
           `}
             style={{ animationDelay: "600ms" }}
@@ -127,7 +126,7 @@ const ModernPlaceholder: React.FC<{
         {/* Coming Soon Card */}
         <div
           className={`
-          bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-8 mb-8
+          bg-white rounded-2xl shadow-xl p-8 mb-8
           ${getAnimationClasses(
             "transition-all duration-500",
             `transform hover:scale-105 hover:shadow-2xl ${
@@ -147,25 +146,25 @@ const ModernPlaceholder: React.FC<{
               🚀 Coming Soon
             </div>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
+            <h2 className="text-2xl font-bold text-gray-900 mb-4">
               We're Building Something Amazing
             </h2>
 
-            <p className="text-gray-600 dark:text-gray-400 mb-8">
+            <p className="text-gray-600 mb-8">
               This feature is currently under development. We're working hard to
               bring you the best experience possible.
             </p>
             {/* 
             {comingSoonFeatures.length > 0 && (
               <div className="space-y-3 mb-8">
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">
                   What's Coming:
                 </h3>
                 {comingSoonFeatures.map((feature, index) => (
                   <div
                     key={index}
                     className={`
-                      flex items-center text-left p-3 rounded-lg bg-gray-50 dark:bg-gray-700
+                      flex items-center text-left p-3 rounded-lg bg-gray-50
                       ${getAnimationClasses(
                         "transition-all duration-300",
                         `transform hover:scale-105 ${
@@ -182,7 +181,7 @@ const ModernPlaceholder: React.FC<{
                         !prefersReducedMotion ? "animate-pulse" : ""
                       }`}
                     />
-                    <span className="text-gray-700 dark:text-gray-300">
+                    <span className="text-gray-700">
                       {feature}
                     </span>
                   </div>
@@ -205,10 +204,10 @@ const ModernPlaceholder: React.FC<{
 
               <button
                 className={`
-                px-6 py-3 border-2 border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg font-medium
+                px-6 py-3 border-2 border-gray-300 text-gray-700 rounded-lg font-medium
                 ${getAnimationClasses(
-                  "transition-all duration-200 hover:border-gray-400 dark:hover:border-gray-500",
-                  "hover:scale-105 hover:bg-gray-50 dark:hover:bg-gray-700"
+                  "transition-all duration-200 hover:border-gray-400",
+                  "hover:scale-105 hover:bg-gray-50"
                 )}
               `}
               >
@@ -221,7 +220,7 @@ const ModernPlaceholder: React.FC<{
         {/* Progress Indicator */}
         {/* <div
           className={`
-          bg-white dark:bg-gray-800 rounded-xl p-6 text-center
+          bg-white rounded-xl p-6 text-center
           ${getAnimationClasses(
             "transition-all duration-500",
             `transform ${
@@ -231,11 +230,11 @@ const ModernPlaceholder: React.FC<{
         `}
           style={{ transitionDelay: "500ms" }}
         >
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">
             Development Progress
           </h3>
 
-          <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3 mb-4">
+          <div className="w-full bg-gray-200 rounded-full h-3 mb-4">
             <div
               className={`
                 bg-gradient-to-r ${gradientFrom} ${gradientTo} h-3 rounded-full
@@ -251,7 +250,7 @@ const ModernPlaceholder: React.FC<{
             ></div>
           </div>
 
-          <p className="text-sm text-gray-600 dark:text-gray-400">
+          <p className="text-sm text-gray-600">
             75% Complete • Expected Launch: Coming Soon
           </p>
         </div> */}
@@ -292,35 +291,9 @@ const PublicRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 };
 
 function App() {
-  const dispatch = useDispatch<AppDispatch>();
-  const { isDarkMode } = useSelector((state: RootState) => state.theme);
   const { isAuthenticated, user } = useSelector(
     (state: RootState) => state.auth
   );
-
-  // Initialize theme from localStorage on app start
-  useEffect(() => {
-    const savedTheme = localStorage.getItem("knovista-theme");
-    if (savedTheme) {
-      dispatch(setTheme(savedTheme === "dark"));
-    } else {
-      // Check system preference
-      const prefersDark = window.matchMedia(
-        "(prefers-color-scheme: dark)"
-      ).matches;
-      dispatch(setTheme(prefersDark));
-    }
-  }, [dispatch]);
-
-  // Save theme to localStorage when it changes
-  useEffect(() => {
-    localStorage.setItem("knovista-theme", isDarkMode ? "dark" : "light");
-    if (isDarkMode) {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
-  }, [isDarkMode]);
 
   // Auto-redirect based on user role
   const getDashboardRoute = () => {
@@ -329,7 +302,7 @@ function App() {
   };
 
   return (
-    <div className={`h-full ${isDarkMode ? "dark" : ""}`}>
+    <div className="h-full">
       <Routes>
         {/* Public Routes */}
         <Route

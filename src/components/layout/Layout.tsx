@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
 import { clsx } from "clsx";
-import type { RootState } from "../../store/store";
 import Header from "./Header";
 
 interface LayoutProps {
@@ -16,7 +14,6 @@ const Layout: React.FC<LayoutProps> = ({
   className,
   showBreadcrumbs = false,
 }) => {
-  const { isDarkMode } = useSelector((state: RootState) => state.theme);
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -120,10 +117,7 @@ const Layout: React.FC<LayoutProps> = ({
 
   return (
     <div
-      className={clsx(
-        "min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300",
-        isDarkMode && "dark"
-      )}
+      className={clsx("min-h-screen bg-gray-50 transition-colors duration-300")}
     >
       {/* Header */}
       <Header
@@ -175,7 +169,7 @@ const Layout: React.FC<LayoutProps> = ({
         {showBreadcrumbs && (
           <div
             className={clsx(
-              "bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-4 sm:px-6 lg:px-8 py-3",
+              "bg-white border-b border-gray-200 px-4 sm:px-6 lg:px-8 py-3",
               getAnimationClasses(
                 "transition-colors duration-300",
                 `transform transition-all duration-400 ease-out ${
@@ -193,7 +187,7 @@ const Layout: React.FC<LayoutProps> = ({
                   <div className="flex items-center">
                     <a
                       href="/dashboard"
-                      className="text-sm font-medium text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 transition-colors duration-200 hover:underline"
+                      className="text-sm font-medium text-gray-500 hover:text-gray-700 transition-colors duration-200 hover:underline"
                     >
                       Dashboard
                     </a>
@@ -216,7 +210,7 @@ const Layout: React.FC<LayoutProps> = ({
                         clipRule="evenodd"
                       />
                     </svg>
-                    <span className="ml-2 text-sm font-medium text-gray-900 dark:text-gray-100">
+                    <span className="ml-2 text-sm font-medium text-gray-900">
                       {activeTab}
                     </span>
                   </div>
@@ -247,7 +241,7 @@ const Layout: React.FC<LayoutProps> = ({
         {/* Footer */}
         <footer
           className={clsx(
-            "bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 px-4 sm:px-6 lg:px-8 py-6 mt-auto",
+            "bg-white border-t border-gray-200 px-4 sm:px-6 lg:px-8 py-6 mt-auto",
             getAnimationClasses(
               "transition-colors duration-300",
               `transform transition-all duration-500 ease-out ${
@@ -267,7 +261,7 @@ const Layout: React.FC<LayoutProps> = ({
                     key={item}
                     onClick={() => setActiveTab(item)}
                     className={clsx(
-                      "text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 transition-all duration-200",
+                      "text-sm text-gray-500 hover:text-gray-700 transition-all duration-200",
                       !prefersReducedMotion && "hover:scale-105 hover:underline"
                     )}
                     style={{
@@ -296,25 +290,25 @@ const Layout: React.FC<LayoutProps> = ({
                   transitionDelay: prefersReducedMotion ? "0ms" : "800ms",
                 }}
               >
-                <span className="text-sm text-gray-500 dark:text-gray-400">
+                <span className="text-sm text-gray-500">
                   © 2025 Knovista. All rights reserved.
                 </span>
                 <div className="flex items-center space-x-4">
                   <a
                     href="/privacy"
-                    className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 transition-all duration-200 hover:underline"
+                    className="text-sm text-gray-500 hover:text-gray-700 transition-all duration-200 hover:underline"
                   >
                     Privacy Policy
                   </a>
                   <a
                     href="/terms"
-                    className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 transition-all duration-200 hover:underline"
+                    className="text-sm text-gray-500 hover:text-gray-700 transition-all duration-200 hover:underline"
                   >
                     Terms of Service
                   </a>
                   <a
                     href="/technical-assistance"
-                    className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300 transition-all duration-200 hover:underline"
+                    className="text-sm text-gray-500 hover:text-gray-700 transition-all duration-200 hover:underline"
                   >
                     Technical Assistance
                   </a>

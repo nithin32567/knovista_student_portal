@@ -1,16 +1,12 @@
 import React, { useState, useEffect } from "react";
-import { useSelector } from "react-redux";
-import { clsx } from "clsx";
-import type { RootState } from "../../store/store";
 import ForgotPasswordForm from "../../components/forms/ForgotPasswordForm";
 import OTPVerificationForm from "../../components/forms/OTPVerificationForm";
 import ResetPasswordForm from "../../components/forms/ResetPasswordForm";
-import LoginImage from "../../assets/login_background.jpg";
+import LoginImage from "../../assets/login_background.png";
 
 export type ForgotPasswordStep = "email" | "otp" | "reset" | "success";
 
 const ForgotPassword: React.FC = () => {
-  const { isDarkMode } = useSelector((state: RootState) => state.theme);
   const [isLoaded, setIsLoaded] = useState(false);
   const [currentStep, setCurrentStep] = useState<ForgotPasswordStep>("email");
   const [email, setEmail] = useState("");
@@ -78,9 +74,9 @@ const ForgotPassword: React.FC = () => {
               }
             `}
           >
-            <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-green-100 dark:bg-green-900/20">
+            <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-green-100/20">
               <svg
-                className="h-8 w-8 text-green-600 dark:text-green-400"
+                className="h-8 w-8 text-green-600"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -94,10 +90,10 @@ const ForgotPassword: React.FC = () => {
               </svg>
             </div>
             <div>
-              <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-2">
+              <h2 className="text-2xl font-semibold text-gray-900 mb-2">
                 Password Reset Successful
               </h2>
-              <p className="text-gray-600 dark:text-gray-400 mb-6">
+              <p className="text-gray-600 mb-6">
                 Your password has been successfully reset. You can now sign in
                 with your new password.
               </p>
@@ -116,14 +112,12 @@ const ForgotPassword: React.FC = () => {
   };
 
   return (
-    <div
-      className={clsx("flex h-screen overflow-hidden", isDarkMode && "dark")}
-    >
+    <div className={"flex h-screen overflow-hidden"}>
       {/* Left Side - Form */}
       <div
         className={`
           w-full py-6 lg:w-1/2 flex flex-col px-4 sm:px-6 lg:px-8 
-          bg-white dark:bg-gray-900 transition-all duration-700 ease-out
+          bg-white transition-all duration-700 ease-out
           transform ${
             isLoaded ? "translate-x-0 opacity-100" : "-translate-x-8 opacity-0"
           }
@@ -175,25 +169,25 @@ const ForgotPassword: React.FC = () => {
           `}
           style={{ transitionDelay: "800ms" }}
         >
-          <div className="text-center text-sm text-gray-500 dark:text-gray-400">
+          <div className="text-center text-sm text-gray-500">
             <div className="flex justify-center space-x-4">
               <a
                 href="/privacy"
-                className="hover:text-gray-700 dark:hover:text-gray-300 transition-all duration-200 hover:scale-105"
+                className="hover:text-gray-700 transition-all duration-200 hover:scale-105"
               >
                 Privacy Policy
               </a>
               <span className="animate-pulse">•</span>
               <a
                 href="/terms"
-                className="hover:text-gray-700 dark:hover:text-gray-300 transition-all duration-200 hover:scale-105"
+                className="hover:text-gray-700 transition-all duration-200 hover:scale-105"
               >
                 Terms of Service
               </a>
               <span className="animate-pulse">•</span>
               <a
                 href="/technical-assistance"
-                className="hover:text-gray-700 dark:hover:text-gray-300 transition-all duration-200 hover:scale-105"
+                className="hover:text-gray-700 transition-all duration-200 hover:scale-105"
               >
                 Technical Assistance
               </a>

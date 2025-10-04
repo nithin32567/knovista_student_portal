@@ -188,24 +188,24 @@ const OTPVerificationForm: React.FC<OTPVerificationFormProps> = ({
             isVisible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
           }`}
         >
-          <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-primary-100 dark:bg-primary-900/20 mb-4">
-            <Mail className="h-8 w-8 text-primary-600 dark:text-primary-400" />
+          <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-primary-100/20 mb-4">
+            <Mail className="h-8 w-8 text-primary-600" />
           </div>
-          <h2 className="text-4xl font-semibold text-gray-900 dark:text-white mb-2 bg-gradient-to-r from-primary-600 to-primary-800 bg-clip-text text-transparent animate-fadeIn">
+          <h2 className="text-4xl font-semibold text-gray-900 mb-2 bg-gradient-to-r from-primary-600 to-primary-800 bg-clip-text text-transparent animate-fadeIn">
             Check Your Email
           </h2>
-          <p className="text-gray-600 dark:text-gray-400 animate-slideUp stagger-1">
+          <p className="text-gray-600 animate-slideUp stagger-1">
             We've sent a 6-digit verification code to
           </p>
-          <p className="font-semibold text-gray-900 dark:text-white">{email}</p>
+          <p className="font-semibold text-gray-900">{email}</p>
         </div>
       )}
 
       {serverError && (
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 animate-slideDown">
+        <div className="bg-red-50/20 border border-red-200 rounded-lg p-4 animate-slideDown">
           <div className="flex items-center">
-            <AlertCircle className="h-5 w-5 text-red-600 dark:text-red-400 mr-3 animate-bounce" />
-            <p className="text-sm text-red-700 dark:text-red-400">
+            <AlertCircle className="h-5 w-5 text-red-600 mr-3 animate-bounce" />
+            <p className="text-sm text-red-700">
               {serverError}
             </p>
           </div>
@@ -215,7 +215,7 @@ const OTPVerificationForm: React.FC<OTPVerificationFormProps> = ({
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         {/* OTP Input Fields */}
         <div className="space-y-2">
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
+          <label className="block text-sm font-medium text-gray-700">
             Enter Verification Code
           </label>
 
@@ -233,14 +233,14 @@ const OTPVerificationForm: React.FC<OTPVerificationFormProps> = ({
                 onPaste={handlePaste}
                 className={`
                   w-12 h-12 text-center text-lg font-semibold border rounded-lg
-                  bg-white dark:bg-gray-800 
-                  border-gray-300 dark:border-gray-600
-                  text-gray-900 dark:text-white
+                  bg-white 
+                  border-gray-300
+                  text-gray-900
                   focus:ring-2 focus:ring-primary-500 focus:border-primary-500
                   transition-all duration-200
                   ${
                     digit
-                      ? "border-primary-500 bg-primary-50 dark:bg-primary-900/20"
+                      ? "border-primary-500 bg-primary-50/20"
                       : ""
                   }
                   ${errors.otp ? "border-red-500" : ""}
@@ -251,7 +251,7 @@ const OTPVerificationForm: React.FC<OTPVerificationFormProps> = ({
           </div>
 
           {errors.otp && (
-            <p className="text-sm text-red-600 dark:text-red-400 text-center">
+            <p className="text-sm text-red-600 text-center">
               {errors.otp.message}
             </p>
           )}
@@ -283,7 +283,7 @@ const OTPVerificationForm: React.FC<OTPVerificationFormProps> = ({
           <button
             onClick={handleResendOtp}
             disabled={isResending}
-            className="inline-flex items-center text-sm text-primary-600 hover:text-primary-500 dark:text-primary-400 transition-all duration-200 hover:underline hover:scale-105 interactive-element disabled:opacity-50"
+            className="inline-flex items-center text-sm text-primary-600 hover:text-primary-500 transition-all duration-200 hover:underline hover:scale-105 interactive-element disabled:opacity-50"
           >
             <RefreshCw
               className={`h-4 w-4 mr-2 ${isResending ? "animate-spin" : ""}`}
@@ -291,7 +291,7 @@ const OTPVerificationForm: React.FC<OTPVerificationFormProps> = ({
             {isResending ? "Resending..." : "Resend OTP"}
           </button>
         ) : (
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+          <p className="text-sm text-gray-500">
             Resend OTP in {countdown}s
           </p>
         )}
@@ -305,7 +305,7 @@ const OTPVerificationForm: React.FC<OTPVerificationFormProps> = ({
       >
         <button
           onClick={onBack}
-          className="inline-flex items-center text-sm text-gray-600 hover:text-gray-500 dark:text-gray-400 transition-all duration-200 hover:underline hover:scale-105 interactive-element"
+          className="inline-flex items-center text-sm text-gray-600 hover:text-gray-500 transition-all duration-200 hover:underline hover:scale-105 interactive-element"
         >
           <ArrowLeft className="h-4 w-4 mr-2" />
           Change Email Address
@@ -314,13 +314,13 @@ const OTPVerificationForm: React.FC<OTPVerificationFormProps> = ({
 
       {/* Help Text */}
       <div
-        className={`bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 transform transition-all duration-500 ease-out ${
+        className={`bg-blue-50/20 border border-blue-200 rounded-lg p-4 transform transition-all duration-500 ease-out ${
           isVisible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
         } stagger-6`}
       >
         <div className="flex items-start">
           <svg
-            className="h-5 w-5 text-blue-600 dark:text-blue-400 mr-3 mt-0.5 flex-shrink-0"
+            className="h-5 w-5 text-blue-600 mr-3 mt-0.5 flex-shrink-0"
             fill="currentColor"
             viewBox="0 0 20 20"
           >
@@ -331,10 +331,10 @@ const OTPVerificationForm: React.FC<OTPVerificationFormProps> = ({
             />
           </svg>
           <div className="text-sm">
-            <p className="text-blue-700 dark:text-blue-400 font-medium mb-1">
+            <p className="text-blue-700 font-medium mb-1">
               Didn't receive the code?
             </p>
-            <ul className="text-blue-600 dark:text-blue-400 space-y-1">
+            <ul className="text-blue-600 space-y-1">
               <li>• Check your spam/junk folder</li>
               <li>• Make sure you entered the correct email address</li>
               <li>• Wait a few minutes for the email to arrive</li>

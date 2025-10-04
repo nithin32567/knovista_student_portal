@@ -6,7 +6,10 @@ import {
   FileText,
   ChevronRight,
   Send,
+  XCircle,
+  Eye,
 } from "lucide-react";
+import { useGetAssessmentAnswersQuery } from "@/store/api/apiSlice";
 
 interface Assessment {
   id: number;
@@ -147,58 +150,261 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
   };
 
   const getAnsweredCount = () => Object.keys(userAnswers).length;
-  const getProgressPercentage = () =>
-    (getAnsweredCount() / assessments.length) * 100;
+
+  // Fetch assessment answers if topic is completed
+  const { data: assessmentAnswersData, isLoading: isLoadingAnswers } =
+    useGetAssessmentAnswersQuery(
+      { student_id: studentId, topic_id: topicId },
+      { skip: topicStatus !== "completed" }
+    );
+
+  const [showAnswers, setShowAnswers] = useState(false);
 
   // Pre-start screen
   if (!isStarted) {
-    // If already completed, show completion message
+    // If already completed, show completion message with option to view answers
     if (topicStatus === "completed") {
-      return (
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
-          <div className="p-6 sm:p-8">
-            <div className="text-center">
-              <div className="w-16 h-16 bg-green-100 dark:bg-green-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
+      // If showing answers, display them
+      if (showAnswers && assessmentAnswersData?.data) {
+        // Deduplicate answers based on assessment_id
+        const uniqueAnswers = assessmentAnswersData.data.reduce(
+          (acc, current) => {
+            const exists = acc.find(
+              (item) => item.assessment_id === current.assessment_id
+            );
+            if (!exists) {
+              acc.push(current);
+            }
+            return acc;
+          },
+          [] as typeof assessmentAnswersData.data
+        );
+
+        const answers = uniqueAnswers;
+        console.log("Assessment Answers Data:", answers);
+        console.log("Number of answers:", answers.length);
+        const correctCount = answers.filter((a) => a.marks === 1).length;
+        const totalQuestions = answers.length;
+        const percentage = Math.round((correctCount / totalQuestions) * 100);
+
+        return (
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <div className="p-6 sm:p-8">
+              {/* Header */}
+              <div className="text-center mb-6">
+                <div className="w-16 h-16 bg-green-100/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <CheckCircle className="w-8 h-8 text-green-600" />
+                </div>
+
+                <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                  Assessment Results
+                </h2>
+
+                <p className="text-gray-600 mb-4">Your attempted answers</p>
+
+                {/* Score Summary */}
+                <div className="bg-gray-50/50 rounded-lg p-4 mb-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                    <div className="text-center">
+                      <div className="font-semibold text-gray-900">
+                        {correctCount}/{totalQuestions}
+                      </div>
+                      <div className="text-gray-600">Correct</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="font-semibold text-gray-900">
+                        {percentage}%
+                      </div>
+                      <div className="text-gray-600">Score</div>
+                    </div>
+                    <div className="text-center">
+                      <div className="font-semibold text-gray-900">
+                        {totalQuestions}
+                      </div>
+                      <div className="text-gray-600">Questions</div>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() => setShowAnswers(false)}
+                  className="mb-6 text-primary-600 hover:text-primary-700 font-medium"
+                >
+                  ← Back to summary
+                </button>
               </div>
 
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+              {/* Questions and Answers */}
+              <div className="space-y-6">
+                {answers.map((answer, index) => {
+                  const options = parseOptions(answer.options);
+                  const isCorrect = answer.marks === 1;
+
+                  return (
+                    <div
+                      key={answer.assessment_id}
+                      className={`border-2 rounded-lg p-4 ${
+                        isCorrect
+                          ? "border-green-200 bg-green-50/20"
+                          : "border-red-200 bg-red-50/20"
+                      }`}
+                    >
+                      {/* Question */}
+                      <div className="flex items-start space-x-3 mb-4">
+                        <div className="w-8 h-8 bg-primary-100/20 rounded-full flex items-center justify-center flex-shrink-0">
+                          <span className="text-primary-600 font-semibold text-sm">
+                            {index + 1}
+                          </span>
+                        </div>
+                        <div className="flex-1">
+                          <h3 className="text-lg font-medium text-gray-900 leading-relaxed">
+                            {answer.question}
+                          </h3>
+                        </div>
+                        {isCorrect ? (
+                          <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0" />
+                        ) : (
+                          <XCircle className="w-6 h-6 text-red-600 flex-shrink-0" />
+                        )}
+                      </div>
+
+                      {/* Options */}
+                      <div className="space-y-2 ml-11">
+                        {Object.entries(options).map(([key, value]) => {
+                          const optionValue = value as string;
+                          const isStudentAnswer = optionValue === answer.answer;
+
+                          return (
+                            <div
+                              key={key}
+                              className={`p-3 rounded-lg border ${
+                                isStudentAnswer && isCorrect
+                                  ? "border-green-400 bg-green-100/30"
+                                  : isStudentAnswer && !isCorrect
+                                  ? "border-red-400 bg-red-100/30"
+                                  : "border-gray-200 bg-white"
+                              }`}
+                            >
+                              <div className="flex items-center justify-between">
+                                <div className="flex items-center space-x-2">
+                                  <span className="font-medium text-gray-900">
+                                    {key}:
+                                  </span>
+                                  <span className="text-gray-700">
+                                    {optionValue}
+                                  </span>
+                                </div>
+                                {isStudentAnswer && (
+                                  <span
+                                    className={`text-xs font-medium px-2 py-1 rounded ${
+                                      isCorrect
+                                        ? "bg-green-200 text-green-800"
+                                        : "bg-red-200 text-red-800"
+                                    }`}
+                                  >
+                                    Your answer
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* Show result message */}
+                      <div className="mt-4 ml-11">
+                        {isCorrect ? (
+                          <p className="text-sm text-green-700 font-medium">
+                            ✓ Correct answer!
+                          </p>
+                        ) : (
+                          <p className="text-sm text-red-700 font-medium">
+                            ✗ Incorrect. Your answer: {answer.answer}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      // Deduplicate answers for stats calculation
+      const deduplicatedAnswers = assessmentAnswersData?.data
+        ? assessmentAnswersData.data.reduce((acc, current) => {
+            const exists = acc.find(
+              (item) => item.assessment_id === current.assessment_id
+            );
+            if (!exists) {
+              acc.push(current);
+            }
+            return acc;
+          }, [] as typeof assessmentAnswersData.data)
+        : [];
+
+      // Calculate stats from deduplicated answers
+      const attemptedCount = deduplicatedAnswers.length || 0;
+      const correctAnswersCount =
+        deduplicatedAnswers.filter((a) => a.marks === 1).length || 0;
+
+      return (
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+          <div className="p-6 sm:p-8">
+            <div className="text-center">
+              <div className="w-16 h-16 bg-green-100/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <CheckCircle className="w-8 h-8 text-green-600" />
+              </div>
+
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">
                 Assessment Completed
               </h2>
 
-              <p className="text-gray-600 dark:text-gray-400 mb-6">
+              <p className="text-gray-600 mb-6">
                 You have already completed this assessment. It cannot be
                 retaken.
               </p>
 
-              <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4 mb-6">
+              <div className="bg-gray-50/50 rounded-lg p-4 mb-6">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
                   <div className="text-center">
-                    <div className="font-semibold text-gray-900 dark:text-white">
-                      {assessments.length}
+                    <div className="font-semibold text-gray-900">
+                      {attemptedCount > 0 ? attemptedCount : assessments.length}
                     </div>
-                    <div className="text-gray-600 dark:text-gray-400">
-                      Questions
-                    </div>
+                    <div className="text-gray-600">Questions Attempted</div>
                   </div>
                   <div className="text-center">
-                    <div className="font-semibold text-gray-900 dark:text-white">
-                      Completed
+                    <div className="font-semibold text-gray-900">
+                      {attemptedCount > 0 ? correctAnswersCount : "-"}
                     </div>
-                    <div className="text-gray-600 dark:text-gray-400">
-                      Status
-                    </div>
+                    <div className="text-gray-600">Correct</div>
                   </div>
                   <div className="text-center">
-                    <div className="font-semibold text-gray-900 dark:text-white">
-                      Submitted
+                    <div className="font-semibold text-gray-900">
+                      {attemptedCount > 0
+                        ? `${Math.round(
+                            (correctAnswersCount / attemptedCount) * 100
+                          )}%`
+                        : "-"}
                     </div>
-                    <div className="text-gray-600 dark:text-gray-400">
-                      Result
-                    </div>
+                    <div className="text-gray-600">Score</div>
                   </div>
                 </div>
               </div>
+
+              {/* Button to view answers */}
+              <button
+                onClick={() => setShowAnswers(true)}
+                disabled={isLoadingAnswers}
+                className="bg-gradient-to-r from-primary-600 to-secondary-600 hover:from-primary-700 hover:to-secondary-700 text-white px-8 py-3 rounded-lg font-medium transition-all duration-200 hover:scale-105 shadow-lg flex items-center space-x-2 mx-auto disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <Eye className="w-5 h-5" />
+                <span>
+                  {isLoadingAnswers ? "Loading..." : "View My Answers"}
+                </span>
+              </button>
             </div>
           </div>
         </div>
@@ -206,49 +412,43 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
     }
 
     return (
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
         <div className="p-6 sm:p-8">
           <div className="text-center">
-            <div className="w-16 h-16 bg-primary-100 dark:bg-primary-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
-              <FileText className="w-8 h-8 text-primary-600 dark:text-primary-400" />
+            <div className="w-16 h-16 bg-primary-100/20 rounded-full flex items-center justify-center mx-auto mb-4">
+              <FileText className="w-8 h-8 text-primary-600" />
             </div>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">
               Assessment Ready
             </h2>
 
-            <p className="text-gray-600 dark:text-gray-400 mb-6">{title}</p>
+            <p className="text-gray-600 mb-6">{title}</p>
 
-            <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4 mb-6">
+            <div className="bg-gray-50/50 rounded-lg p-4 mb-6">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
                 <div className="text-center">
-                  <div className="font-semibold text-gray-900 dark:text-white">
+                  <div className="font-semibold text-gray-900">
                     {assessments.length}
                   </div>
-                  <div className="text-gray-600 dark:text-gray-400">
-                    Questions
-                  </div>
+                  <div className="text-gray-600">Questions</div>
                 </div>
                 <div className="text-center">
-                  <div className="font-semibold text-gray-900 dark:text-white">
+                  <div className="font-semibold text-gray-900">
                     Multiple Choice
                   </div>
-                  <div className="text-gray-600 dark:text-gray-400">
-                    Question Type
-                  </div>
+                  <div className="text-gray-600">Question Type</div>
                 </div>
                 <div className="text-center">
-                  <div className="font-semibold text-gray-900 dark:text-white">
+                  <div className="font-semibold text-gray-900">
                     No Time Limit
                   </div>
-                  <div className="text-gray-600 dark:text-gray-400">
-                    Duration
-                  </div>
+                  <div className="text-gray-600">Duration</div>
                 </div>
               </div>
             </div>
 
-            <div className="space-y-3 text-sm text-gray-600 dark:text-gray-400 mb-8">
+            <div className="space-y-3 text-sm text-gray-600 mb-8">
               <div className="flex items-center justify-center space-x-2">
                 <CheckCircle className="w-4 h-4 text-green-500" />
                 <span>You can navigate between questions</span>
@@ -275,53 +475,198 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
     );
   }
 
-  // Post-submission screen
+  // Post-submission screen - fetch and show answers immediately
   if (isSubmitted) {
+    // Fetch assessment answers after submission
+    const { data: submittedAnswersData, isLoading: isLoadingSubmittedAnswers } =
+      useGetAssessmentAnswersQuery(
+        { student_id: studentId, topic_id: topicId },
+        { skip: false } // Always fetch after submission
+      );
+
+    // Show loading state while fetching
+    if (isLoadingSubmittedAnswers || !submittedAnswersData?.data) {
+      return (
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+          <div className="p-6 sm:p-8">
+            <div className="text-center">
+              <div className="w-16 h-16 bg-green-100/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <CheckCircle className="w-8 h-8 text-green-600" />
+              </div>
+
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                Assessment Submitted!
+              </h2>
+
+              <p className="text-gray-600 mb-6">Loading your results...</p>
+
+              <div className="flex justify-center">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // Deduplicate submitted answers
+    const uniqueSubmittedAnswers = submittedAnswersData.data.reduce(
+      (acc, current) => {
+        const exists = acc.find(
+          (item) => item.assessment_id === current.assessment_id
+        );
+        if (!exists) {
+          acc.push(current);
+        }
+        return acc;
+      },
+      [] as typeof submittedAnswersData.data
+    );
+
+    const answers = uniqueSubmittedAnswers;
+    const correctCount = answers.filter((a) => a.marks === 1).length;
+    const totalQuestions = answers.length;
+    const percentage = Math.round((correctCount / totalQuestions) * 100);
+
+    // Show the results with answers
     return (
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
         <div className="p-6 sm:p-8">
-          <div className="text-center">
-            <div className="w-16 h-16 bg-green-100 dark:bg-green-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
-              <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
+          {/* Header */}
+          <div className="text-center mb-6">
+            <div className="w-16 h-16 bg-green-100/20 rounded-full flex items-center justify-center mx-auto mb-4">
+              <CheckCircle className="w-8 h-8 text-green-600" />
             </div>
 
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">
               Assessment Submitted!
             </h2>
 
-            <p className="text-gray-600 dark:text-gray-400 mb-6">
-              Your answers have been submitted successfully. Results will be
-              available shortly.
-            </p>
+            <p className="text-gray-600 mb-4">Here are your results</p>
 
-            <div className="bg-gray-50 dark:bg-gray-700/50 rounded-lg p-4 mb-6">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+            {/* Score Summary */}
+            <div className="bg-gray-50/50 rounded-lg p-4 mb-6">
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 text-sm">
                 <div className="text-center">
-                  <div className="font-semibold text-gray-900 dark:text-white">
-                    {getAnsweredCount()}/{assessments.length}
+                  <div className="font-semibold text-gray-900">
+                    {correctCount}/{totalQuestions}
                   </div>
-                  <div className="text-gray-600 dark:text-gray-400">
-                    Answered
-                  </div>
+                  <div className="text-gray-600">Correct</div>
                 </div>
                 <div className="text-center">
-                  <div className="font-semibold text-gray-900 dark:text-white">
+                  <div className="font-semibold text-gray-900">
+                    {percentage}%
+                  </div>
+                  <div className="text-gray-600">Score</div>
+                </div>
+                <div className="text-center">
+                  <div className="font-semibold text-gray-900">
                     {formatTime(timeElapsed)}
                   </div>
-                  <div className="text-gray-600 dark:text-gray-400">
-                    Time Taken
-                  </div>
+                  <div className="text-gray-600">Time Taken</div>
                 </div>
                 <div className="text-center">
-                  <div className="font-semibold text-gray-900 dark:text-white">
-                    {Math.round(getProgressPercentage())}%
+                  <div className="font-semibold text-gray-900">
+                    {totalQuestions}
                   </div>
-                  <div className="text-gray-600 dark:text-gray-400">
-                    Completed
-                  </div>
+                  <div className="text-gray-600">Questions</div>
                 </div>
               </div>
             </div>
+          </div>
+
+          {/* Questions and Answers */}
+          <div className="space-y-6">
+            {answers.map((answer, index) => {
+              const options = parseOptions(answer.options);
+              const isCorrect = answer.marks === 1;
+
+              return (
+                <div
+                  key={answer.assessment_id}
+                  className={`border-2 rounded-lg p-4 ${
+                    isCorrect
+                      ? "border-green-200 bg-green-50/20"
+                      : "border-red-200 bg-red-50/20"
+                  }`}
+                >
+                  {/* Question */}
+                  <div className="flex items-start space-x-3 mb-4">
+                    <div className="w-8 h-8 bg-primary-100/20 rounded-full flex items-center justify-center flex-shrink-0">
+                      <span className="text-primary-600 font-semibold text-sm">
+                        {index + 1}
+                      </span>
+                    </div>
+                    <div className="flex-1">
+                      <h3 className="text-lg font-medium text-gray-900 leading-relaxed">
+                        {answer.question}
+                      </h3>
+                    </div>
+                    {isCorrect ? (
+                      <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0" />
+                    ) : (
+                      <XCircle className="w-6 h-6 text-red-600 flex-shrink-0" />
+                    )}
+                  </div>
+
+                  {/* Options */}
+                  <div className="space-y-2 ml-11">
+                    {Object.entries(options).map(([key, value]) => {
+                      const optionValue = value as string;
+                      const isStudentAnswer = optionValue === answer.answer;
+
+                      return (
+                        <div
+                          key={key}
+                          className={`p-3 rounded-lg border ${
+                            isStudentAnswer && isCorrect
+                              ? "border-green-400 bg-green-100/30"
+                              : isStudentAnswer && !isCorrect
+                              ? "border-red-400 bg-red-100/30"
+                              : "border-gray-200 bg-white"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center space-x-2">
+                              <span className="font-medium text-gray-900">
+                                {key}:
+                              </span>
+                              <span className="text-gray-700">
+                                {optionValue}
+                              </span>
+                            </div>
+                            {isStudentAnswer && (
+                              <span
+                                className={`text-xs font-medium px-2 py-1 rounded ${
+                                  isCorrect
+                                    ? "bg-green-200 text-green-800"
+                                    : "bg-red-200 text-red-800"
+                                }`}
+                              >
+                                Your answer
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Show result message */}
+                  <div className="mt-4 ml-11">
+                    {isCorrect ? (
+                      <p className="text-sm text-green-700 font-medium">
+                        ✓ Correct answer!
+                      </p>
+                    ) : (
+                      <p className="text-sm text-red-700 font-medium">
+                        ✗ Incorrect. Your answer: {answer.answer}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
@@ -333,7 +678,7 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
   const selectedAnswer = userAnswers[currentQuestion.id];
 
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+    <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
       {/* Assessment Header */}
       <div className="bg-gradient-to-r from-primary-600 to-secondary-600 text-white p-4 sm:p-6">
         <div className="flex items-center justify-between mb-4">
@@ -373,13 +718,13 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
       <div className="p-4 sm:p-6">
         <div className="mb-6">
           <div className="flex items-start space-x-3 mb-4">
-            <div className="w-8 h-8 bg-primary-100 dark:bg-primary-900/20 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-              <span className="text-primary-600 dark:text-primary-400 font-semibold text-sm">
+            <div className="w-8 h-8 bg-primary-100/20 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+              <span className="text-primary-600 font-semibold text-sm">
                 {currentQuestionIndex + 1}
               </span>
             </div>
             <div className="flex-1">
-              <h3 className="text-lg font-medium text-gray-900 dark:text-white leading-relaxed">
+              <h3 className="text-lg font-medium text-gray-900 leading-relaxed">
                 {currentQuestion.question}
               </h3>
             </div>
@@ -395,8 +740,8 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
                 block p-4 rounded-lg border-2 cursor-pointer transition-all duration-200
                 ${
                   selectedAnswer === value
-                    ? "border-primary-500 bg-primary-50 dark:bg-primary-900/20"
-                    : "border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-gray-700/50"
+                    ? "border-primary-500 bg-primary-50/20"
+                    : "border-gray-200 hover:border-gray-300 hover:bg-gray-50/50"
                 }
               `}
             >
@@ -411,23 +756,19 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
                   }
                   className="w-4 h-4 text-primary-600 focus:ring-primary-500 border-gray-300"
                 />
-                <span className="text-gray-900 dark:text-white font-medium">
-                  {key}:
-                </span>
-                <span className="text-gray-700 dark:text-gray-300 flex-1">
-                  {value as string}
-                </span>
+                <span className="text-gray-900 font-medium">{key}:</span>
+                <span className="text-gray-700 flex-1">{value as string}</span>
               </div>
             </label>
           ))}
         </div>
 
         {/* Navigation */}
-        <div className="flex items-center justify-between pt-6 border-t border-gray-200 dark:border-gray-700">
+        <div className="flex items-center justify-between pt-6 border-t border-gray-200">
           <button
             onClick={handlePrevQuestion}
             disabled={currentQuestionIndex === 0}
-            className="flex items-center space-x-2 px-4 py-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="flex items-center space-x-2 px-4 py-2 text-gray-600 hover:text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             <ChevronRight className="w-4 h-4 rotate-180" />
             <span>Previous</span>
@@ -456,10 +797,8 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
         </div>
 
         {/* Question Navigation Pills */}
-        <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
-          <div className="text-sm text-gray-600 dark:text-gray-400 mb-3">
-            Quick Navigation:
-          </div>
+        <div className="mt-6 pt-6 border-t border-gray-200">
+          <div className="text-sm text-gray-600 mb-3">Quick Navigation:</div>
           <div className="flex flex-wrap gap-2">
             {assessments.map((_, index) => (
               <button
@@ -471,8 +810,8 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
                     index === currentQuestionIndex
                       ? "bg-primary-600 text-white"
                       : userAnswers[assessments[index].id]
-                      ? "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-300"
-                      : "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600"
+                      ? "bg-green-100 text-green-700/20"
+                      : "bg-gray-100 text-gray-600 hover:bg-gray-200"
                   }
                 `}
               >

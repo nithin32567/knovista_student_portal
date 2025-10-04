@@ -129,14 +129,14 @@ const InternshipDetailsPage = () => {
   const getModuleStatusColor = (status: string) => {
     switch (status) {
       case "active":
-        return "border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-900/20";
+        return "border-green-200 bg-green-50/20";
       case "pending":
-        return "border-yellow-200 bg-yellow-50 dark:border-yellow-800 dark:bg-yellow-900/20";
+        return "border-yellow-200 bg-yellow-50/20";
       case "completed":
-        return "border-blue-200 bg-blue-50 dark:border-blue-800 dark:bg-blue-900/20";
+        return "border-blue-200 bg-blue-50/20";
       case "new":
       default:
-        return "border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-900/20";
+        return "border-red-200 bg-red-50/20";
     }
   };
 
@@ -348,9 +348,9 @@ const InternshipDetailsPage = () => {
           <>
             {isSubmittingAssessment && (
               <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-                <div className="bg-white dark:bg-gray-800 rounded-lg p-6 flex flex-col items-center">
+                <div className="bg-white rounded-lg p-6 flex flex-col items-center">
                   <Loader className="w-8 h-8 text-primary-600 animate-spin mb-3" />
-                  <p className="text-gray-900 dark:text-white font-medium">
+                  <p className="text-gray-900 font-medium">
                     Submitting your assessment...
                   </p>
                 </div>
@@ -374,10 +374,10 @@ const InternshipDetailsPage = () => {
         return (
           <div className="p-8 text-center">
             <AlertCircle className="w-12 h-12 text-yellow-500 mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+            <h3 className="text-lg font-semibold text-gray-900 mb-2">
               Unknown Content Type
             </h3>
-            <p className="text-gray-600 dark:text-gray-400">
+            <p className="text-gray-600">
               This content type ({selectedTopic.type}) is not yet supported.
             </p>
           </div>
@@ -387,20 +387,20 @@ const InternshipDetailsPage = () => {
 
   if (isLoading) {
     return (
-      <div className="bg-gray-50 dark:bg-gray-900 min-h-screen">
+      <div className="bg-gray-50 min-h-screen">
         <div className="animate-pulse p-4 sm:p-6 lg:p-8">
-          <div className="h-6 sm:h-8 bg-gray-300 dark:bg-gray-700 rounded mb-4 w-1/3"></div>
+          <div className="h-6 sm:h-8 bg-gray-300 rounded mb-4 w-1/3"></div>
           <div className="flex flex-col lg:flex-row gap-4 sm:gap-6 lg:gap-8">
             <div className="flex-1">
-              <div className="h-48 sm:h-64 bg-gray-300 dark:bg-gray-700 rounded mb-4"></div>
+              <div className="h-48 sm:h-64 bg-gray-300 rounded mb-4"></div>
             </div>
             <div className="w-full lg:w-96">
-              <div className="h-6 sm:h-8 bg-gray-300 dark:bg-gray-700 rounded mb-4"></div>
+              <div className="h-6 sm:h-8 bg-gray-300 rounded mb-4"></div>
               <div className="space-y-3 sm:space-y-4">
                 {[1, 2, 3].map((i) => (
                   <div
                     key={i}
-                    className="h-12 sm:h-16 bg-gray-300 dark:bg-gray-700 rounded"
+                    className="h-12 sm:h-16 bg-gray-300 rounded"
                   ></div>
                 ))}
               </div>
@@ -413,10 +413,10 @@ const InternshipDetailsPage = () => {
 
   if (error) {
     return (
-      <div className="bg-gray-50 dark:bg-gray-900 min-h-screen p-4 sm:p-6 lg:p-8">
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 sm:p-6 text-center">
+      <div className="bg-gray-50 min-h-screen p-4 sm:p-6 lg:p-8">
+        <div className="bg-red-50/20 border border-red-200 rounded-lg p-4 sm:p-6 text-center">
           <AlertCircle className="w-8 h-8 sm:w-12 sm:h-12 text-red-500 mx-auto mb-4" />
-          <div className="text-red-600 dark:text-red-400 text-lg font-medium mb-2">
+          <div className="text-red-600 text-lg font-medium mb-2">
             Error loading internship details
           </div>
           <button
@@ -436,9 +436,9 @@ const InternshipDetailsPage = () => {
   const progress = getTotalProgress();
 
   return (
-    <div className="bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors duration-200">
+    <div className="bg-gray-50 min-h-screen transition-colors duration-200">
       {/* Header */}
-      <div className="bg-gradient-to-r from-primary-700 to-primary-800 dark:from-primary-800 dark:to-primary-900 text-white px-4 py-3 sm:px-6 sm:py-4">
+      <div className="bg-gradient-to-r from-primary-700 to-primary-800 text-white px-4 py-3 sm:px-6 sm:py-4">
         <div className="flex items-center justify-between">
           <div
             className={`transform transition-all duration-700 ease-out flex-1 min-w-0 ${
@@ -495,7 +495,7 @@ const InternshipDetailsPage = () => {
         <div className="flex-1 p-4 sm:p-6 lg:pr-0">
           {selectedTopic ? (
             <div
-              className={`bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden transform transition-all duration-700 ease-out ${
+              className={`bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden transform transition-all duration-700 ease-out ${
                 isLoaded
                   ? "translate-y-0 opacity-100"
                   : "translate-y-4 opacity-0"
@@ -508,16 +508,16 @@ const InternshipDetailsPage = () => {
               {selectedTopic.type !== "MCQ" && (
                 <div className="p-4 sm:p-6">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2">
-                    <h2 className="text-lg sm:text-xl font-semibold text-gray-900 dark:text-white pr-2">
+                    <h2 className="text-lg sm:text-xl font-semibold text-gray-900 pr-2">
                       {selectedTopic.name}
                     </h2>
-                    <div className="flex items-center space-x-2 text-sm text-gray-600 dark:text-gray-400 flex-shrink-0">
+                    <div className="flex items-center space-x-2 text-sm text-gray-600 flex-shrink-0">
                       <Clock size={14} />
                       <span>Day {selectedTopic.day_count}</span>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-sm text-gray-600 dark:text-gray-400 mb-4">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-sm text-gray-600 mb-4">
                     <span className="flex items-center space-x-1">
                       {getTopicStatusIcon(
                         selectedTopic.student_topic_status,
@@ -529,10 +529,10 @@ const InternshipDetailsPage = () => {
                     <span
                       className={`px-2 py-1 rounded text-xs font-medium ${
                         selectedTopic.student_topic_status === "completed"
-                          ? "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-300"
+                          ? "bg-green-100 text-green-700/20"
                           : selectedTopic.student_topic_status === "active"
-                          ? "bg-blue-100 text-blue-700 dark:bg-blue-900/20 dark:text-blue-300"
-                          : "bg-gray-100 text-gray-700 dark:bg-gray-900/20 dark:text-gray-300"
+                          ? "bg-blue-100 text-blue-700/20"
+                          : "bg-gray-100 text-gray-700/20"
                       }`}
                     >
                       {selectedTopic.student_topic_status === "new"
@@ -549,17 +549,17 @@ const InternshipDetailsPage = () => {
             </div>
           ) : (
             <div
-              className={`bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-8 sm:p-12 text-center transform transition-all duration-700 ease-out ${
+              className={`bg-white rounded-xl shadow-sm border border-gray-200 p-8 sm:p-12 text-center transform transition-all duration-700 ease-out ${
                 isLoaded
                   ? "translate-y-0 opacity-100"
                   : "translate-y-4 opacity-0"
               }`}
             >
               <div className="text-4xl sm:text-6xl mb-4">🎯</div>
-              <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+              <h3 className="text-xl font-semibold text-gray-900 mb-2">
                 Select a topic to start learning
               </h3>
-              <p className="text-gray-600 dark:text-gray-400">
+              <p className="text-gray-600">
                 Choose any unlocked topic from the internship content to begin
                 your journey
               </p>
@@ -613,8 +613,8 @@ const InternshipDetailsPage = () => {
           <div
             id="course-sidebar"
             className={`
-              h-full lg:h-auto bg-white dark:bg-gray-800 rounded-none lg:rounded-xl shadow-lg lg:shadow-sm 
-              border-l lg:border border-gray-200 dark:border-gray-700 overflow-hidden z-50 lg:z-auto
+              h-full lg:h-auto bg-white rounded-none lg:rounded-xl shadow-lg lg:shadow-sm 
+              border-l lg:border border-gray-200 overflow-hidden z-50 lg:z-auto
               transform transition-all duration-700 ease-out lg:m-6 lg:mt-0
               ${
                 isLoaded
@@ -625,13 +625,13 @@ const InternshipDetailsPage = () => {
             style={{ transitionDelay: "200ms" }}
           >
             {/* Internship Content Header */}
-            <div className="p-4 border-b border-gray-200 dark:border-gray-700 lg:sticky lg:top-0 bg-white dark:bg-gray-800 z-10">
+            <div className="p-4 border-b border-gray-200 lg:sticky lg:top-0 bg-white z-10">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="font-semibold text-gray-900 dark:text-white">
+                <h3 className="font-semibold text-gray-900">
                   Internship content
                 </h3>
                 <div className="flex items-center space-x-2">
-                  <button className="text-primary-600 dark:text-primary-400 hover:text-primary-700 dark:hover:text-primary-300 hidden lg:block">
+                  <button className="text-primary-600 hover:text-primary-700 hidden lg:block">
                     <ChevronDown size={16} />
                   </button>
                   <button
@@ -646,15 +646,15 @@ const InternshipDetailsPage = () => {
               {/* Progress Bar */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-600 dark:text-gray-400">
+                  <span className="text-gray-600">
                     Section {modules.length}
                   </span>
-                  <span className="text-gray-600 dark:text-gray-400">
+                  <span className="text-gray-600">
                     {progress.completed}/{progress.total} |{" "}
                     {progress.percentage}%
                   </span>
                 </div>
-                <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                <div className="w-full bg-gray-200 rounded-full h-2">
                   <div
                     className="bg-gradient-to-r from-primary-500 to-secondary-600 h-2 rounded-full transition-all duration-500"
                     style={{ width: `${progress.percentage}%` }}
@@ -668,11 +668,11 @@ const InternshipDetailsPage = () => {
               {modules.map((module, moduleIndex) => (
                 <div
                   key={moduleIndex}
-                  className="border-b border-gray-100 dark:border-gray-700 last:border-b-0"
+                  className="border-b border-gray-100 last:border-b-0"
                 >
                   {/* Module Header */}
                   <div
-                    className={`p-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors ${getModuleStatusColor(
+                    className={`p-4 cursor-pointer hover:bg-gray-50 transition-colors ${getModuleStatusColor(
                       module.student_module_status
                     )}`}
                     onClick={() => toggleModule(moduleIndex)}
@@ -681,10 +681,10 @@ const InternshipDetailsPage = () => {
                       <div className="flex items-center space-x-3 flex-1 min-w-0">
                         {getModuleStatusIcon(module.student_module_status)}
                         <div className="flex-1 min-w-0">
-                          <h4 className="font-medium text-gray-900 dark:text-white text-sm leading-tight truncate">
+                          <h4 className="font-medium text-gray-900 text-sm leading-tight truncate">
                             {module.name}
                           </h4>
-                          <div className="flex items-center space-x-2 sm:space-x-4 mt-1 text-xs text-gray-500 dark:text-gray-400">
+                          <div className="flex items-center space-x-2 sm:space-x-4 mt-1 text-xs text-gray-500">
                             <span>{module.topics.length} topics</span>
                             <span>Priority {module.priority}</span>
                           </div>
@@ -692,7 +692,7 @@ const InternshipDetailsPage = () => {
                       </div>
                       <div className="flex items-center space-x-2 flex-shrink-0">
                         {module.student_module_status === "pending" && (
-                          <span className="bg-yellow-100 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-300 px-2 py-1 rounded text-xs hidden sm:inline">
+                          <span className="bg-yellow-100/20 text-yellow-700 px-2 py-1 rounded text-xs hidden sm:inline">
                             Pending
                           </span>
                         )}
@@ -707,11 +707,11 @@ const InternshipDetailsPage = () => {
 
                   {/* Topics List */}
                   {expandedModules.includes(moduleIndex) && (
-                    <div className="bg-gray-50 dark:bg-gray-700/30">
+                    <div className="bg-gray-50/30">
                       {module.topics.map((topic, topicIndex) => (
                         <div
                           key={topicIndex}
-                          className={`px-4 sm:px-6 py-3 border-l-2 hover:bg-gray-100 dark:hover:bg-gray-600/30 transition-colors cursor-pointer ${
+                          className={`px-4 sm:px-6 py-3 border-l-2 hover:bg-gray-100/30 transition-colors cursor-pointer ${
                             canAccessTopic(
                               module.student_module_status,
                               topic.student_topic_status
@@ -720,7 +720,7 @@ const InternshipDetailsPage = () => {
                               : "border-gray-300 cursor-not-allowed opacity-60"
                           } ${
                             selectedTopic?.name === topic.name
-                              ? "bg-primary-50 dark:bg-primary-900/20 border-primary-500"
+                              ? "bg-primary-50/20 border-primary-500"
                               : ""
                           }`}
                           onClick={() =>
@@ -731,7 +731,7 @@ const InternshipDetailsPage = () => {
                           }
                         >
                           <div className="flex items-center space-x-3">
-                            <div className="w-8 h-6 sm:w-12 sm:h-8 bg-gray-300 dark:bg-gray-600 rounded flex items-center justify-center overflow-hidden flex-shrink-0">
+                            <div className="w-8 h-6 sm:w-12 sm:h-8 bg-gray-300 rounded flex items-center justify-center overflow-hidden flex-shrink-0">
                               {topic.type === "Video" ? (
                                 <div className="w-2 h-2 sm:w-3 sm:h-3 bg-white rounded-full flex items-center justify-center">
                                   <Play
@@ -753,18 +753,18 @@ const InternshipDetailsPage = () => {
                             </div>
 
                             <div className="flex-1 min-w-0">
-                              <h5 className="font-medium text-gray-900 dark:text-white text-sm leading-tight truncate">
+                              <h5 className="font-medium text-gray-900 text-sm leading-tight truncate">
                                 {topic.name}
                               </h5>
-                              <div className="flex items-center space-x-2 mt-1 text-xs text-gray-500 dark:text-gray-400">
+                              <div className="flex items-center space-x-2 mt-1 text-xs text-gray-500">
                                 <span>Day {topic.day_count}</span>
                                 {topic.type === "MCQ" && topic.assessments && (
-                                  <span className="bg-purple-100 dark:bg-purple-900/20 text-purple-700 dark:text-purple-300 px-1 py-0.5 rounded hidden sm:inline">
+                                  <span className="bg-purple-100/20 text-purple-700 px-1 py-0.5 rounded hidden sm:inline">
                                     {topic.assessments.length} questions
                                   </span>
                                 )}
                                 {topic.student_topic_status === "completed" && (
-                                  <span className="bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-300 px-1 py-0.5 rounded hidden sm:inline">
+                                  <span className="bg-green-100/20 text-green-700 px-1 py-0.5 rounded hidden sm:inline">
                                     Completed
                                   </span>
                                 )}

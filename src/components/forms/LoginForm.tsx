@@ -206,20 +206,20 @@ const LoginForm: React.FC<LoginFormProps> = ({
             isVisible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
           }`}
         >
-          <h2 className="text-4xl font-semibold text-gray-900 dark:text-white mb-2 bg-gradient-to-r from-primary-600 to-primary-800 bg-clip-text text-transparent animate-fadeIn">
+          <h2 className="text-4xl font-semibold text-gray-900 mb-2 bg-gradient-to-r from-primary-600 to-primary-800 bg-clip-text text-transparent animate-fadeIn">
             Welcome Back
           </h2>
-          <p className="text-gray-600 dark:text-gray-400 animate-slideUp stagger-1">
+          <p className="text-gray-600 animate-slideUp stagger-1">
             Sign in to your account to continue learning
           </p>
         </div>
       )}
 
       {serverError && (
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 animate-slideDown">
+        <div className="bg-red-50/20 border border-red-200 rounded-lg p-4 animate-slideDown">
           <div className="flex items-center">
-            <AlertCircle className="h-5 w-5 text-red-600 dark:text-red-400 mr-3 animate-bounce" />
-            <p className="text-sm text-red-700 dark:text-red-400">
+            <AlertCircle className="h-5 w-5 text-red-600 mr-3 animate-bounce" />
+            <p className="text-sm text-red-700">
               {serverError}
             </p>
           </div>
@@ -270,19 +270,19 @@ const LoginForm: React.FC<LoginFormProps> = ({
             <input
               type="checkbox"
               id="rememberMe"
-              className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 dark:border-gray-600 rounded transition-all duration-200 hover:scale-110 enhanced-focus"
+              className="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded transition-all duration-200 hover:scale-110 enhanced-focus"
               {...register("rememberMe")}
             />
             <label
               htmlFor="rememberMe"
-              className="ml-2 block text-sm text-gray-700 dark:text-gray-300 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors duration-200 cursor-pointer"
+              className="ml-2 block text-sm text-gray-700 group-hover:text-primary-600 transition-colors duration-200 cursor-pointer"
             >
               Remember me
             </label>
           </div>
           <Link
             to="/forgot-password"
-            className="text-sm text-primary-600 hover:text-primary-500 dark:text-primary-400 transition-all duration-200 hover:underline hover:scale-105 interactive-element"
+            className="text-sm text-primary-600 hover:text-primary-500 transition-all duration-200 hover:underline hover:scale-105 interactive-element"
           >
             Forgot password?
           </Link>
@@ -309,11 +309,11 @@ const LoginForm: React.FC<LoginFormProps> = ({
           isVisible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
         } stagger-6`}
       >
-        <p className="text-sm text-gray-600 dark:text-gray-400">
+        <p className="text-sm text-gray-600">
           Don't have an account?{" "}
           <Link
             to="/register"
-            className="font-medium text-primary-600 hover:text-primary-500 dark:text-primary-400 transition-all duration-200 hover:underline hover:scale-105 interactive-element"
+            className="font-medium text-primary-600 hover:text-primary-500 transition-all duration-200 hover:underline hover:scale-105 interactive-element"
           >
             Create account
           </Link>

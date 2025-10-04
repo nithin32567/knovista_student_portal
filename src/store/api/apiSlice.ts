@@ -563,6 +563,29 @@ export const apiSlice = createApi({
       ],
     }),
 
+    // Get assessment answers for completed assessments
+    getAssessmentAnswers: builder.query<
+      {
+        success: boolean;
+        data: Array<{
+          assessment_id: number;
+          question: string;
+          options: string; // JSON string
+          answer: string; // Student's answer
+          marks: number; // 0 or 1
+        }>;
+      },
+      { student_id: number; topic_id: number }
+    >({
+      query: ({ student_id, topic_id }) => ({
+        url: `/student/assessment-answers?student_id=${student_id}&topic_id=${topic_id}`,
+        method: "GET",
+      }),
+      providesTags: (_result, _error, { topic_id }) => [
+        { type: "Assessment", id: topic_id },
+      ],
+    }),
+
     // Unlock next module
     requestUnlockNextModule: builder.mutation<
       UnlockModuleResponse,
@@ -688,6 +711,7 @@ export const {
   // Assessment hooks
   useSubmitAssessmentMutation,
   useGetAssessmentResultsQuery,
+  useGetAssessmentAnswersQuery,
 
   // Module unlock hooks
   useRequestUnlockNextModuleMutation,

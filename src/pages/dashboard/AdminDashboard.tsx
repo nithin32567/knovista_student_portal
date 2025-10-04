@@ -64,10 +64,10 @@ const AdminDashboard: React.FC = () => {
     <div className="p-6 space-y-6">
       {/* Welcome Section */}
       <div>
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+        <h1 className="text-3xl font-bold text-gray-900 mb-2">
           Admin Dashboard 👨‍💼
         </h1>
-        <p className="text-gray-600 dark:text-gray-400">
+        <p className="text-gray-600">
           Welcome back, {user?.name}. Here's what's happening with your
           platform.
         </p>
@@ -82,10 +82,10 @@ const AdminDashboard: React.FC = () => {
                 <stat.icon className="h-6 w-6 text-white" />
               </div>
               <div className="ml-4">
-                <p className="text-sm font-medium text-gray-600 dark:text-gray-400">
+                <p className="text-sm font-medium text-gray-600">
                   {stat.title}
                 </p>
-                <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                <p className="text-2xl font-bold text-gray-900">
                   {stat.value}
                 </p>
               </div>
@@ -98,7 +98,7 @@ const AdminDashboard: React.FC = () => {
         {/* Quick Actions */}
         <Card>
           <Card.Header>
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+            <h2 className="text-xl font-semibold text-gray-900">
               Quick Actions
             </h2>
           </Card.Header>
@@ -107,12 +107,12 @@ const AdminDashboard: React.FC = () => {
               {quickActions.map((action, index) => (
                 <button
                   key={index}
-                  className="p-4 border border-gray-200 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                  className="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors"
                 >
                   <div className={`${action.color} p-2 rounded-lg w-fit mb-2`}>
                     <action.icon className="h-5 w-5 text-white" />
                   </div>
-                  <p className="text-sm font-medium text-gray-900 dark:text-white">
+                  <p className="text-sm font-medium text-gray-900">
                     {action.title}
                   </p>
                 </button>
@@ -124,7 +124,7 @@ const AdminDashboard: React.FC = () => {
         {/* Recent Activities */}
         <Card>
           <Card.Header>
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+            <h2 className="text-xl font-semibold text-gray-900">
               Recent Activities
             </h2>
             <Button variant="outline" size="sm">
@@ -137,10 +137,10 @@ const AdminDashboard: React.FC = () => {
                 <div key={index} className="flex items-center space-x-3">
                   <div className="w-2 h-2 bg-primary-600 rounded-full"></div>
                   <div className="flex-1">
-                    <p className="text-sm font-medium text-gray-900 dark:text-white">
+                    <p className="text-sm font-medium text-gray-900">
                       {activity.action}
                     </p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                    <p className="text-xs text-gray-500">
                       {activity.user} • {activity.time}
                     </p>
                   </div>

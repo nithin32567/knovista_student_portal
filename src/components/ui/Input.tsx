@@ -96,7 +96,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
     // Base classes with enhanced animations
     const baseClasses = clsx(
       "transition-all duration-300 ease-out focus:outline-none",
-      "placeholder-gray-400 dark:placeholder-gray-500",
+      "placeholder-gray-400",
       animationClasses,
       isFocused && animated && "scale-[1.01]",
       !disabled && "hover:scale-[1.005]"
@@ -130,26 +130,26 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
     // Enhanced variant classes with animations
     const variantClasses = {
       default: clsx(
-        "border rounded-lg bg-white dark:bg-gray-800",
+        "border rounded-lg bg-white",
         "transition-all duration-300 ease-out",
         hasError
-          ? "border-red-300 focus:border-red-500 focus:ring-red-500 bg-red-50 dark:bg-red-900/20 animate-shake"
+          ? "border-red-300 focus:border-red-500 focus:ring-red-500 bg-red-50/20 animate-shake"
           : hasSuccess
-          ? "border-green-300 focus:border-green-500 focus:ring-green-500 bg-green-50 dark:bg-green-900/20"
+          ? "border-green-300 focus:border-green-500 focus:ring-green-500 bg-green-50/20"
           : isFocused
           ? "border-primary-500 ring-2 ring-primary-500/20 shadow-lg"
-          : "border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500",
+          : "border-gray-300 hover:border-gray-400",
         "focus:ring-2 focus:ring-opacity-20"
       ),
       filled: clsx(
         "border-0 rounded-lg transition-all duration-300 ease-out",
         hasError
-          ? "bg-red-50 dark:bg-red-900/20 focus:ring-red-500 animate-shake"
+          ? "bg-red-50/20 focus:ring-red-500 animate-shake"
           : hasSuccess
-          ? "bg-green-50 dark:bg-green-900/20 focus:ring-green-500"
+          ? "bg-green-50/20 focus:ring-green-500"
           : isFocused
-          ? "bg-gray-50 dark:bg-gray-700 ring-2 ring-primary-500/20 shadow-lg"
-          : "bg-gray-100 dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600",
+          ? "bg-gray-50 ring-2 ring-primary-500/20 shadow-lg"
+          : "bg-gray-100 hover:bg-gray-50",
         "focus:ring-2 focus:ring-opacity-20"
       ),
       underlined: clsx(
@@ -160,14 +160,14 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           ? "border-green-300 focus:border-green-500"
           : isFocused
           ? "border-primary-500 shadow-sm"
-          : "border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500"
+          : "border-gray-300 hover:border-gray-400"
       ),
     };
 
     // Text color classes
     const textClasses = clsx(
-      "text-gray-900 dark:text-white",
-      disabled && "text-gray-400 dark:text-gray-500"
+      "text-gray-900",
+      disabled && "text-gray-400"
     );
 
     // Width classes
@@ -216,9 +216,9 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           : hasSuccess
           ? "text-green-500"
           : isFocused
-          ? "text-primary-600 dark:text-primary-400"
-          : "text-gray-400 dark:text-gray-500",
-        isInteractive && "hover:text-gray-600 dark:hover:text-gray-300"
+          ? "text-primary-600"
+          : "text-gray-400",
+        isInteractive && "hover:text-gray-600"
       );
 
     // Render right icon content
@@ -332,12 +332,12 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             className={clsx(
               "block text-sm font-medium mb-2 transition-colors duration-200",
               hasError
-                ? "text-red-700 dark:text-red-400"
+                ? "text-red-700"
                 : hasSuccess
-                ? "text-green-700 dark:text-green-400"
+                ? "text-green-700"
                 : isFocused
-                ? "text-primary-700 dark:text-primary-400"
-                : "text-gray-700 dark:text-gray-300",
+                ? "text-primary-700"
+                : "text-gray-700",
               animated && "transform transition-all duration-200",
               isFocused && animated && "scale-105"
             )}
@@ -389,10 +389,10 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             className={clsx(
               "mt-2 text-sm transition-all duration-300 ease-out",
               hasError
-                ? "text-red-600 dark:text-red-400 animate-slideDown"
+                ? "text-red-600 animate-slideDown"
                 : hasSuccess
-                ? "text-green-600 dark:text-green-400 animate-slideDown"
-                : "text-gray-500 dark:text-gray-400",
+                ? "text-green-600 animate-slideDown"
+                : "text-gray-500",
               animated && "transform translate-y-0 opacity-100"
             )}
           >

@@ -94,12 +94,12 @@ const InternshipProgram = () => {
 
   if (isLoading) {
     return (
-      <div className="bg-gray-50 dark:bg-gray-900 min-h-screen">
+      <div className="bg-gray-50 min-h-screen">
         <div className="animate-pulse p-8">
-          <div className="h-8 bg-gray-300 dark:bg-gray-700 rounded mb-4 w-1/3"></div>
-          <div className="bg-white dark:bg-gray-800 rounded-xl p-6 mb-8">
-            <div className="h-6 bg-gray-300 dark:bg-gray-700 rounded mb-3 w-3/4"></div>
-            <div className="h-4 bg-gray-300 dark:bg-gray-700 rounded mb-2 w-1/2"></div>
+          <div className="h-8 bg-gray-300 rounded mb-4 w-1/3"></div>
+          <div className="bg-white rounded-xl p-6 mb-8">
+            <div className="h-6 bg-gray-300 rounded mb-3 w-3/4"></div>
+            <div className="h-4 bg-gray-300 rounded mb-2 w-1/2"></div>
           </div>
         </div>
       </div>
@@ -108,9 +108,9 @@ const InternshipProgram = () => {
 
   if (error) {
     return (
-      <div className="bg-gray-50 dark:bg-gray-900 min-h-screen p-8">
-        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6 text-center">
-          <div className="text-red-600 dark:text-red-400 text-lg font-medium mb-2">
+      <div className="bg-gray-50 min-h-screen p-8">
+        <div className="bg-red-50/20 border border-red-200 rounded-lg p-6 text-center">
+          <div className="text-red-600 text-lg font-medium mb-2">
             Error loading courses
           </div>
           <button
@@ -128,7 +128,7 @@ const InternshipProgram = () => {
   const featuredCourse = courses[0]; // Use first course as featured
 
   return (
-    <div className="bg-gray-50 dark:bg-gray-900 min-h-screen transition-colors duration-200">
+    <div className="bg-gray-50 min-h-screen transition-colors duration-200">
       {/* Purple Header Section */}
       <div className="bg-gradient-to-r from-primary-700 to-primary-800 text-white px-8 py-6">
         <div
@@ -149,13 +149,13 @@ const InternshipProgram = () => {
         {/* Featured Course Section */}
         {featuredCourse && (
           <div
-            className={`bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 mb-12 overflow-hidden transform transition-all duration-700 ease-out ${
+            className={`bg-white rounded-2xl shadow-sm border border-gray-100 mb-12 overflow-hidden transform transition-all duration-700 ease-out ${
               isLoaded ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
             }`}
           >
             <div className="flex flex-col lg:flex-row">
               {/* Left side - Illustration */}
-              <div className="lg:w-1/3 p-8 bg-gradient-to-br from-blue-50 to-primary-50 dark:from-blue-900/20 dark:to-primary-900/20 relative">
+              <div className="lg:w-1/3 p-8 bg-gradient-to-br from-blue-50 to-primary-50/20/20 relative">
                 <div className="relative">
                   {/* Node.js inspired illustration */}
                   <div className="relative w-full h-48 flex items-center justify-center">
@@ -168,7 +168,7 @@ const InternshipProgram = () => {
 
                       {/* Central Node.js logo area */}
                       <div className="relative z-10 text-center">
-                        <div className="text-6xl font-bold text-gray-800 dark:text-gray-200 mb-2">
+                        <div className="text-6xl font-bold text-gray-800 mb-2">
                           node
                         </div>
                         <div className="text-green-600 text-xs font-semibold bg-green-100 px-2 py-1 rounded">
@@ -189,29 +189,29 @@ const InternshipProgram = () => {
 
               {/* Right side - Content */}
               <div className="lg:w-2/3 p-8">
-                <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">
+                <h2 className="text-2xl font-semibold text-gray-900 mb-4">
                   {featuredCourse.section_name}
                 </h2>
 
                 <div className="flex flex-wrap gap-4 mb-6">
-                  <div className="flex items-center bg-blue-50 dark:bg-blue-900/20 px-4 py-2 rounded-lg">
-                    <Calendar className="w-4 h-4 text-blue-600 dark:text-blue-400 mr-2" />
-                    <span className="text-sm text-blue-700 dark:text-blue-300">
+                  <div className="flex items-center bg-blue-50/20 px-4 py-2 rounded-lg">
+                    <Calendar className="w-4 h-4 text-blue-600 mr-2" />
+                    <span className="text-sm text-blue-700">
                       Registered on:{" "}
                       {formatDate(featuredCourse.expected_start_date)}
                     </span>
                   </div>
 
-                  <div className="flex items-center bg-red-50 dark:bg-red-900/20 px-4 py-2 rounded-lg">
-                    <Clock className="w-4 h-4 text-red-600 dark:text-red-400 mr-2" />
-                    <span className="text-sm text-red-700 dark:text-red-300">
+                  <div className="flex items-center bg-red-50/20 px-4 py-2 rounded-lg">
+                    <Clock className="w-4 h-4 text-red-600 mr-2" />
+                    <span className="text-sm text-red-700">
                       Expires on: {formatDate(featuredCourse.expected_end_date)}
                     </span>
                   </div>
                 </div>
 
-                <div className="bg-orange-100 dark:bg-orange-900/20 px-4 py-2 rounded-lg inline-block mb-6">
-                  <span className="text-orange-700 dark:text-orange-300 text-sm font-medium">
+                <div className="bg-orange-100/20 px-4 py-2 rounded-lg inline-block mb-6">
+                  <span className="text-orange-700 text-sm font-medium">
                     Batch Name: {featuredCourse.section_code} Programming
                     Evening
                   </span>
@@ -243,14 +243,14 @@ const InternshipProgram = () => {
         >
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h2 className="text-xl font-semibold text-gray-800 dark:text-white">
+              <h2 className="text-xl font-semibold text-gray-800">
                 Internships to get you started
               </h2>
-              <p className="text-gray-600 dark:text-gray-400 text-sm">
+              <p className="text-gray-600 text-sm">
                 Explore internships from experienced, real-world experts.
               </p>
             </div>
-            <button className="text-primary-700 dark:text-primary-400 font-semibold border border-primary-700 dark:border-primary-400 px-4 py-2 rounded-lg hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors">
+            <button className="text-primary-700 font-semibold border border-primary-700 px-4 py-2 rounded-lg hover:bg-primary-50/20 transition-colors">
               View All
             </button>
           </div>
@@ -363,7 +363,7 @@ const InternshipProgram = () => {
                   </div>
 
                   {/* Course Title */}
-                  <h3 className="font-medium text-gray-900 dark:text-white text-sm leading-tight transition-colors duration-200 group-hover:text-primary-600 dark:group-hover:text-primary-400 group-hover:scale-105">
+                  <h3 className="font-medium text-gray-900 text-sm leading-tight transition-colors duration-200 group-hover:text-primary-600 group-hover:scale-105">
                     {course.section_name}
                   </h3>
                 </div>
