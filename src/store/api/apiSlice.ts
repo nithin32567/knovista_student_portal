@@ -399,7 +399,17 @@ const baseQueryWithReauth = async (args: any, api: any, extraOptions: any) => {
 export const apiSlice = createApi({
   reducerPath: "api",
   baseQuery: baseQueryWithReauth,
-  tagTypes: ["User", "Enrollment", "Progress", "Course", "Video", "Assessment", "Mentors", "Dashboard", "Notifications"],
+  tagTypes: [
+    "User",
+    "Enrollment",
+    "Progress",
+    "Course",
+    "Video",
+    "Assessment",
+    "Mentors",
+    "Dashboard",
+    "Notifications",
+  ],
   endpoints: (builder) => ({
     // Authentication endpoints
     // Updated login endpoint in your apiSlice.ts
@@ -663,7 +673,10 @@ export const apiSlice = createApi({
     }),
 
     // Get student dashboard
-    getStudentDashboard: builder.query<StudentDashboardResponse, { student_id: number }>({
+    getStudentDashboard: builder.query<
+      StudentDashboardResponse,
+      { student_id: number }
+    >({
       query: ({ student_id }) => ({
         url: `/student/dashboard?student_id=${student_id}`,
         method: "GET",
@@ -672,7 +685,10 @@ export const apiSlice = createApi({
     }),
 
     // Get student notifications
-    getStudentNotifications: builder.query<NotificationsResponse, { student_id: number }>({
+    getStudentNotifications: builder.query<
+      NotificationsResponse,
+      { student_id: number }
+    >({
       query: ({ student_id }) => ({
         url: `/student/notifications?student_id=${student_id}`,
         method: "GET",
@@ -681,7 +697,10 @@ export const apiSlice = createApi({
     }),
 
     // Mark all notifications as viewed
-    markNotificationsViewed: builder.mutation<MarkNotificationsViewedResponse, { student_id: number }>({
+    markNotificationsViewed: builder.mutation<
+      MarkNotificationsViewedResponse,
+      { student_id: number }
+    >({
       query: ({ student_id }) => ({
         url: `/student/notifications/mark-viewed`,
         method: "POST",
