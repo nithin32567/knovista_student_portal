@@ -58,6 +58,14 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [timeElapsed, setTimeElapsed] = useState(0);
 
+  // Fetch assessment answers - must be at top level, not inside conditional
+  // Only fetch when topic is completed (after refresh)
+  const { data: submittedAnswersData, isLoading: isLoadingSubmittedAnswers } =
+    useGetAssessmentAnswersQuery(
+      { student_id: studentId, topic_id: topicId },
+      { skip: topicStatus !== "completed" } // Only fetch when completed
+    );
+
   // Timer effect
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -475,34 +483,89 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
     );
   }
 
-  // Post-submission screen - fetch and show answers immediately
+  // Post-submission screen - just show success message
   if (isSubmitted) {
-    // Fetch assessment answers after submission
-    const { data: submittedAnswersData, isLoading: isLoadingSubmittedAnswers } =
-      useGetAssessmentAnswersQuery(
-        { student_id: studentId, topic_id: topicId },
-        { skip: false } // Always fetch after submission
-      );
+    return (
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <div className="p-6 sm:p-8">
+          <div className="text-center">
+            <div className="w-16 h-16 bg-green-100/20 rounded-full flex items-center justify-center mx-auto mb-4">
+              <CheckCircle className="w-8 h-8 text-green-600" />
+            </div>
 
-    // Show loading state while fetching
-    if (isLoadingSubmittedAnswers || !submittedAnswersData?.data) {
+            <h2 className="text-2xl font-bold text-gray-900 mb-2">
+              Assessment Submitted Successfully!
+            </h2>
+
+            <p className="text-gray-600 mb-6">
+              Your answers have been recorded. Please refresh the page to view your results and correct answers.
+            </p>
+
+            <button
+              onClick={() => window.location.reload()}
+              className="bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white px-6 py-3 rounded-lg font-medium transition-all duration-200 hover:scale-105 hover:shadow-lg"
+            >
+              Refresh to View Results
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Check if we already have submitted answers (after refresh)
+  if (topicStatus === "completed") {
+    // If still loading, show loading message
+    if (isLoadingSubmittedAnswers) {
       return (
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
           <div className="p-6 sm:p-8">
             <div className="text-center">
-              <div className="w-16 h-16 bg-green-100/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                <CheckCircle className="w-8 h-8 text-green-600" />
+              <div className="w-16 h-16 bg-blue-100/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <AlertCircle className="w-8 h-8 text-blue-600" />
               </div>
 
               <h2 className="text-2xl font-bold text-gray-900 mb-2">
-                Assessment Submitted!
+                Loading Results...
               </h2>
 
-              <p className="text-gray-600 mb-6">Loading your results...</p>
+              <p className="text-gray-600 mb-6">
+                Please wait while we fetch your assessment results.
+              </p>
 
               <div className="flex justify-center">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
               </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // If no data or empty data, show message
+    if (!submittedAnswersData?.data || submittedAnswersData.data.length === 0) {
+      return (
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+          <div className="p-6 sm:p-8">
+            <div className="text-center">
+              <div className="w-16 h-16 bg-orange-100/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <AlertCircle className="w-8 h-8 text-orange-600" />
+              </div>
+
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">
+                Results Processing
+              </h2>
+
+              <p className="text-gray-600 mb-6">
+                Your assessment is being processed. Please check back in a few moments or refresh the page.
+              </p>
+
+              <button
+                onClick={() => window.location.reload()}
+                className="bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white px-6 py-3 rounded-lg font-medium transition-all duration-200 hover:scale-105 hover:shadow-lg"
+              >
+                Refresh Page
+              </button>
             </div>
           </div>
         </div>
@@ -539,14 +602,14 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
             </div>
 
             <h2 className="text-2xl font-bold text-gray-900 mb-2">
-              Assessment Submitted!
+              Assessment Results
             </h2>
 
             <p className="text-gray-600 mb-4">Here are your results</p>
 
             {/* Score Summary */}
             <div className="bg-gray-50/50 rounded-lg p-4 mb-6">
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
                 <div className="text-center">
                   <div className="font-semibold text-gray-900">
                     {correctCount}/{totalQuestions}
@@ -558,12 +621,6 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
                     {percentage}%
                   </div>
                   <div className="text-gray-600">Score</div>
-                </div>
-                <div className="text-center">
-                  <div className="font-semibold text-gray-900">
-                    {formatTime(timeElapsed)}
-                  </div>
-                  <div className="text-gray-600">Time Taken</div>
                 </div>
                 <div className="text-center">
                   <div className="font-semibold text-gray-900">
