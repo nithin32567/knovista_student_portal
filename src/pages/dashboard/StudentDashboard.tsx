@@ -9,12 +9,10 @@ const StudentDashboard: React.FC = () => {
   const { user } = useSelector((state: RootState) => state.auth);
   const studentId = user?.id || 7; // Fallback to 7 for testing
 
-  const { data: dashboardData, isLoading: isLoadingDashboard } = useGetStudentDashboardQuery(
-    { student_id: studentId }
-  );
+  const { data: dashboardData, isLoading: isLoadingDashboard } =
+    useGetStudentDashboardQuery({ student_id: studentId });
 
   const [isVisible, setIsVisible] = useState(false);
-  const [hoveredCourse, setHoveredCourse] = useState<number | null>(null);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
   // Get time-based greeting
@@ -46,33 +44,6 @@ const StudentDashboard: React.FC = () => {
     const timer = setTimeout(() => setIsVisible(true), 100);
     return () => clearTimeout(timer);
   }, []);
-
-  const courses = [
-    {
-      id: 1,
-      title: "Introduction to NodeJS Programming Tutorial in Malayalam",
-      lessons: 12,
-      level: "Beginner",
-      bgColor: "from-green-100 to-green-200",
-      iconColor: "text-green-600",
-    },
-    {
-      id: 2,
-      title: "Advanced internship in Python Programming Tutorial in Malayalam",
-      lessons: 18,
-      level: "Advanced",
-      bgColor: "from-blue-100 to-blue-200",
-      iconColor: "text-blue-600",
-    },
-    {
-      id: 3,
-      title: "Advanced internship in Angular Programming Tutorial in Malayalam",
-      lessons: 15,
-      level: "Advanced",
-      bgColor: "from-red-100 to-red-200",
-      iconColor: "text-red-600",
-    },
-  ];
 
   // Animation helper
   const getAnimationClasses = (
@@ -175,10 +146,12 @@ const StudentDashboard: React.FC = () => {
           <div className="flex-1 mx-0 md:mx-8">
             <div className="flex items-center justify-between mb-1">
               <span className="text-gray-700 font-medium">
-                {dashboardData?.data?.last_section_details?.section_name || "No active section"}
+                {dashboardData?.data?.last_section_details?.section_name ||
+                  "No active section"}
               </span>
               <span className="text-gray-500 text-xs">
-                {dashboardData?.data?.overall_progress?.toFixed(2) || 0}% completed
+                {dashboardData?.data?.overall_progress?.toFixed(2) || 0}%
+                completed
               </span>
             </div>
             <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
@@ -187,7 +160,9 @@ const StudentDashboard: React.FC = () => {
                   !prefersReducedMotion ? "animate-gradient" : ""
                 }`}
                 style={{
-                  width: isVisible ? `${dashboardData?.data?.overall_progress || 0}%` : "0%",
+                  width: isVisible
+                    ? `${dashboardData?.data?.overall_progress || 0}%`
+                    : "0%",
                   transitionDelay: "800ms",
                 }}
               ></div>
@@ -195,7 +170,8 @@ const StudentDashboard: React.FC = () => {
           </div>
           <button
             onClick={() => {
-              const sectionId = dashboardData?.data?.last_section_details?.section_id;
+              const sectionId =
+                dashboardData?.data?.last_section_details?.section_id;
               if (sectionId) {
                 navigate(`/internship-detail/${sectionId}`);
               } else {
@@ -388,7 +364,16 @@ const StudentDashboard: React.FC = () => {
                   strokeWidth="10"
                   fill="none"
                   strokeDasharray="282.74"
-                  strokeDashoffset={isVisible ? `${282.74 - (282.74 * (dashboardData?.data?.overall_progress || 0) / 100)}` : "282.74"}
+                  strokeDashoffset={
+                    isVisible
+                      ? `${
+                          282.74 -
+                          (282.74 *
+                            (dashboardData?.data?.overall_progress || 0)) /
+                            100
+                        }`
+                      : "282.74"
+                  }
                   strokeLinecap="round"
                   className="transition-all duration-2000 ease-out"
                   style={{ transitionDelay: "1000ms" }}
@@ -446,7 +431,16 @@ const StudentDashboard: React.FC = () => {
                   strokeWidth="10"
                   fill="none"
                   strokeDasharray="282.74"
-                  strokeDashoffset={isVisible ? `${282.74 - (282.74 * (dashboardData?.data?.placement_percentage || 0) / 100)}` : "282.74"}
+                  strokeDashoffset={
+                    isVisible
+                      ? `${
+                          282.74 -
+                          (282.74 *
+                            (dashboardData?.data?.placement_percentage || 0)) /
+                            100
+                        }`
+                      : "282.74"
+                  }
                   strokeLinecap="round"
                   className="transition-all duration-2000 ease-out"
                   style={{ transitionDelay: "1200ms" }}
@@ -503,7 +497,8 @@ const StudentDashboard: React.FC = () => {
                 </svg>
                 <div>
                   <p className="text-primary-700 font-medium text-sm leading-relaxed">
-                    {dashboardData?.data?.todays_quote || "Stay focused and keep learning!"}
+                    {dashboardData?.data?.todays_quote ||
+                      "Stay focused and keep learning!"}
                   </p>
                 </div>
               </div>
@@ -525,191 +520,10 @@ const StudentDashboard: React.FC = () => {
                 />
               </svg>
               <span className="text-yellow-800 text-xs leading-relaxed">
-                {dashboardData?.data?.information_message || "No new information"}
+                {dashboardData?.data?.information_message ||
+                  "No new information"}
               </span>
             </div>
-          </div>
-        </div>
-
-        {/* Internships to get you started */}
-        <div
-          className={`
-          mb-4 transform transition-all duration-500 ease-out
-          ${isVisible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}
-        `}
-          style={{ transitionDelay: "900ms" }}
-        >
-          <h2 className="text-lg font-semibold text-gray-700 mb-2">
-            Internships to get you started
-          </h2>
-          <p className="text-gray-500 text-sm mb-4">
-            Explore internships from experienced, real-world experts.
-          </p>
-
-          {/* Enhanced internship Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {courses.map((internship, index) => (
-              <div
-                key={internship.id}
-                className={`
-                  bg-white rounded-xl shadow-sm overflow-hidden 
-                  hover:shadow-lg cursor-pointer group
-                  ${getAnimationClasses(
-                    "transition-all duration-300",
-                    "hover:scale-105 hover:-translate-y-2"
-                  )}
-                  ${
-                    isVisible
-                      ? "translate-y-0 opacity-100"
-                      : "translate-y-4 opacity-0"
-                  }
-                `}
-                style={{ transitionDelay: `${1000 + index * 100}ms` }}
-                onMouseEnter={() => setHoveredCourse(internship.id)}
-                onMouseLeave={() => setHoveredCourse(null)}
-              >
-                <div className="relative overflow-hidden">
-                  {/* Enhanced internship Placeholder */}
-                  <div
-                    className={`
-                    w-full h-40 bg-gradient-to-br ${
-                      internship.bgColor
-                    } flex items-center justify-center relative
-                    transition-transform duration-300
-                    ${
-                      hoveredCourse === internship.id
-                        ? "scale-110"
-                        : "scale-100"
-                    }
-                  `}
-                  >
-                    {/* internship Icon Based on Index */}
-                    <div className="text-center">
-                      {index === 0 && (
-                        <>
-                          <div
-                            className={`text-4xl font-bold ${internship.iconColor} mb-2`}
-                          >
-                            node
-                          </div>
-                          <div
-                            className={`absolute top-3 right-3 bg-green-500 text-white text-xs px-2 py-1 rounded ${
-                              !prefersReducedMotion ? "animate-pulse" : ""
-                            }`}
-                          >
-                            JS
-                          </div>
-                          <div
-                            className={`absolute bottom-3 left-3 bg-green-600 text-white text-xs px-2 py-1 rounded ${
-                              !prefersReducedMotion ? "animate-bounce" : ""
-                            }`}
-                          >
-                            20
-                          </div>
-                        </>
-                      )}
-                      {index === 1 && (
-                        <div className="relative">
-                          <div
-                            className={`w-20 h-20 bg-blue-600 rounded-full flex items-center justify-center mx-auto ${getAnimationClasses(
-                              "transition-transform duration-300",
-                              "hover:rotate-12"
-                            )}`}
-                          >
-                            <div className="text-yellow-400 text-4xl">🐍</div>
-                          </div>
-                          <div
-                            className={`absolute top-2 right-2 bg-blue-500 text-white text-xs px-2 py-1 rounded ${
-                              !prefersReducedMotion ? "animate-pulse" : ""
-                            }`}
-                          >
-                            Advanced
-                          </div>
-                        </div>
-                      )}
-                      {index === 2 && (
-                        <>
-                          <div
-                            className={`text-6xl font-bold ${
-                              internship.iconColor
-                            } ${getAnimationClasses(
-                              "transition-transform duration-300",
-                              "hover:rotate-6"
-                            )}`}
-                          >
-                            A
-                          </div>
-                          <div className="text-sm text-red-600 font-semibold mt-2">
-                            Angular
-                          </div>
-                          <div
-                            className={`absolute top-3 right-3 bg-red-500 text-white text-xs px-2 py-1 rounded ${
-                              !prefersReducedMotion ? "animate-pulse" : ""
-                            }`}
-                          >
-                            Framework
-                          </div>
-                        </>
-                      )}
-                    </div>
-
-                    {/* Decorative Elements */}
-                    <div
-                      className={`absolute top-2 left-2 w-3 h-3 bg-white bg-opacity-40 rounded-full ${
-                        !prefersReducedMotion ? "animate-ping" : ""
-                      }`}
-                    ></div>
-                    <div
-                      className={`absolute bottom-2 right-2 w-2 h-2 bg-white bg-opacity-60 rounded-full ${
-                        !prefersReducedMotion ? "animate-pulse" : ""
-                      }`}
-                    ></div>
-                  </div>
-
-                  <div
-                    className={`
-                    absolute inset-0 bg-gradient-to-t from-black/20 to-transparent
-                    opacity-0 transition-opacity duration-300
-                    ${
-                      hoveredCourse === internship.id
-                        ? "opacity-100"
-                        : "opacity-0"
-                    }
-                  `}
-                  />
-                </div>
-                <div className="p-4">
-                  <h3 className="text-gray-800 font-semibold text-base mb-2 leading-tight hover:text-primary-700 transition-colors duration-200">
-                    {internship.title}
-                  </h3>
-                  {/* Added internship metadata */}
-                  <div className="flex items-center justify-between text-sm text-gray-500">
-                    <span>• {internship.lessons} Lessons</span>
-                    <span
-                      className={`px-2 py-1 rounded-full text-xs font-medium ${
-                        internship.level === "Beginner"
-                          ? "bg-green-100 text-green-800"
-                          : "bg-blue-100 text-blue-800"
-                      }`}
-                    >
-                      {internship.level}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="flex justify-end mt-4">
-            <a
-              href="#"
-              className={`text-primary-700 font-semibold hover:underline ${getAnimationClasses(
-                "transition-all duration-200 hover:text-primary-800",
-                "hover:scale-105"
-              )} inline-block`}
-            >
-              View All
-            </a>
           </div>
         </div>
       </main>

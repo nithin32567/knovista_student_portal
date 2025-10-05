@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { clsx } from "clsx";
 import Header from "./Header";
 
@@ -15,6 +15,7 @@ const Layout: React.FC<LayoutProps> = ({
   showBreadcrumbs = false,
 }) => {
   const location = useLocation();
+  const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [activeTab, setActiveTab] = useState("Dashboard");
@@ -91,6 +92,30 @@ const Layout: React.FC<LayoutProps> = ({
 
   const handleMobileMenuToggle = () => {
     setMobileMenuOpen(!mobileMenuOpen);
+  };
+
+  const handleNavItemClick = (item: string) => {
+    setActiveTab(item);
+    // Handle routing
+    switch (item) {
+      case "Dashboard":
+        navigate("/dashboard");
+        break;
+      case "Internship Program":
+        navigate("/internship-program");
+        break;
+      case "Technical Assistance":
+        navigate("/technical-assistance");
+        break;
+      case "Queries":
+        navigate("/queries");
+        break;
+      case "Leave":
+        navigate("/leave");
+        break;
+      default:
+        break;
+    }
   };
 
   // Prevent body scroll when mobile menu is open
@@ -259,7 +284,7 @@ const Layout: React.FC<LayoutProps> = ({
                 {navItems.map((item, index) => (
                   <button
                     key={item}
-                    onClick={() => setActiveTab(item)}
+                    onClick={() => handleNavItemClick(item)}
                     className={clsx(
                       "text-sm text-gray-500 hover:text-gray-700 transition-all duration-200",
                       !prefersReducedMotion && "hover:scale-105 hover:underline"
