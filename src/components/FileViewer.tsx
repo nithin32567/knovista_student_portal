@@ -2,8 +2,6 @@ import { useState } from "react";
 import {
   Download,
   FileText,
-  ExternalLink,
-  Eye,
   Loader,
   AlertCircle,
 } from "lucide-react";
@@ -106,19 +104,11 @@ const FileViewer: React.FC<FileViewerProps> = ({
     }
   };
 
-  const handlePreview = () => {
-    onFileAccess?.();
-    window.open(fileUrl, "_blank");
-  };
-
-  const extension = getFileExtension(fileName);
+  const extension = getFileExtension(fileUrl);
   const fileIcon = getFileIcon(extension);
   const fileType = getFileType(extension);
 
-  // Check if file can be previewed in browser
-  const canPreview = ["pdf", "jpg", "jpeg", "png", "gif", "txt"].includes(
-    extension
-  );
+  const isPDF = extension === "pdf";
 
   return (
     <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
@@ -133,61 +123,89 @@ const FileViewer: React.FC<FileViewerProps> = ({
         <p className="text-blue-100 text-sm sm:text-base">{fileType}</p>
       </div>
 
-      {/* File Actions */}
-      <div className="p-4 sm:p-6">
-        <div className="space-y-3 sm:space-y-4">
-          {/* File Info */}
-          <div className="bg-gray-50/50 rounded-lg p-3 sm:p-4">
-            <div className="flex items-start space-x-3">
-              <FileText
-                size={18}
-                className="text-gray-500 mt-0.5 flex-shrink-0 sm:w-5 sm:h-5"
-              />
-              <div className="flex-1 min-w-0">
-                <p className="font-medium text-gray-900 text-sm sm:text-base break-all">
-                  {fileName}
-                </p>
-                <p className="text-xs sm:text-sm text-gray-600 mt-1">
-                  Click the buttons below to access this file
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Error Message */}
-          {downloadError && (
-            <div className="bg-red-50/20 border border-red-200 rounded-lg p-3 sm:p-4">
-              <div className="flex items-start space-x-2">
-                <AlertCircle
-                  size={16}
-                  className="text-red-500 mt-0.5 flex-shrink-0"
-                />
-                <p className="text-red-700 text-xs sm:text-sm">
-                  {downloadError}
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Action Buttons */}
-          <div className="flex flex-col gap-3">
-            {/* Preview Button (if supported) */}
-            {canPreview && (
-              <button
-                onClick={handlePreview}
-                className="flex items-center justify-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg font-medium transition-all duration-200 hover:scale-105 text-sm sm:text-base"
+      {/* PDF Viewer or File Actions */}
+      {isPDF ? (
+        <div className="p-4 sm:p-6">
+          <div className="space-y-3 sm:space-y-4">
+            {/* PDF Viewer */}
+            <div className="bg-gray-50/50 rounded-lg overflow-hidden border border-gray-200">
+              <object
+                data={fileUrl}
+                type="application/pdf"
+                className="w-full h-[500px] sm:h-[600px]"
+                onLoad={() => onFileAccess?.()}
               >
-                <Eye size={16} className="flex-shrink-0" />
-                <span>Preview</span>
-                <ExternalLink size={14} className="flex-shrink-0" />
-              </button>
+                <p className="p-4 text-center text-gray-600">
+                  Unable to display PDF. Please download to view.
+                </p>
+              </object>
+            </div>
+
+            {/* Download PDF Button */}
+            <button
+              onClick={handleDownload}
+              disabled={isDownloading}
+              className={`w-full flex items-center justify-center space-x-2 px-4 py-3 rounded-lg font-medium transition-all duration-200 hover:scale-105 text-sm sm:text-base ${
+                isDownloading
+                  ? "bg-gray-400 cursor-not-allowed"
+                  : "bg-green-600 hover:bg-green-700 text-white"
+              }`}
+            >
+              {isDownloading ? (
+                <>
+                  <Loader size={16} className="animate-spin flex-shrink-0" />
+                  <span>Downloading...</span>
+                </>
+              ) : (
+                <>
+                  <Download size={16} className="flex-shrink-0" />
+                  <span>Download PDF</span>
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="p-4 sm:p-6">
+          <div className="space-y-3 sm:space-y-4">
+            {/* File Info */}
+            <div className="bg-gray-50/50 rounded-lg p-3 sm:p-4">
+              <div className="flex items-start space-x-3">
+                <FileText
+                  size={18}
+                  className="text-gray-500 mt-0.5 flex-shrink-0 sm:w-5 sm:h-5"
+                />
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-gray-900 text-sm sm:text-base break-all">
+                    {fileName}
+                  </p>
+                  <p className="text-xs sm:text-sm text-gray-600 mt-1">
+                    Click the button below to download this file
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Error Message */}
+            {downloadError && (
+              <div className="bg-red-50/20 border border-red-200 rounded-lg p-3 sm:p-4">
+                <div className="flex items-start space-x-2">
+                  <AlertCircle
+                    size={16}
+                    className="text-red-500 mt-0.5 flex-shrink-0"
+                  />
+                  <p className="text-red-700 text-xs sm:text-sm">
+                    {downloadError}
+                  </p>
+                </div>
+              </div>
             )}
 
             {/* Download Button */}
             <button
               onClick={handleDownload}
               disabled={isDownloading}
-              className={`flex items-center justify-center space-x-2 px-4 py-3 rounded-lg font-medium transition-all duration-200 hover:scale-105 text-sm sm:text-base ${
+              className={`w-full flex items-center justify-center space-x-2 px-4 py-3 rounded-lg font-medium transition-all duration-200 hover:scale-105 text-sm sm:text-base ${
                 isDownloading
                   ? "bg-gray-400 cursor-not-allowed"
                   : "bg-green-600 hover:bg-green-700 text-white"
@@ -205,16 +223,16 @@ const FileViewer: React.FC<FileViewerProps> = ({
                 </>
               )}
             </button>
-          </div>
 
-          {/* Additional Info */}
-          <div className="text-center">
-            <p className="text-xs text-gray-500 px-2">
-              File will open in a new tab or download to your device
-            </p>
+            {/* Additional Info */}
+            <div className="text-center">
+              <p className="text-xs text-gray-500 px-2">
+                File will download to your device
+              </p>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };
