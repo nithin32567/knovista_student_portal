@@ -104,7 +104,7 @@ const FileViewer: React.FC<FileViewerProps> = ({
     }
   };
 
-  const extension = getFileExtension(fileUrl);
+  const extension = getFileExtension(fileName);
   const fileIcon = getFileIcon(extension);
   const fileType = getFileType(extension);
 

@@ -171,7 +171,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
               className="bg-black bg-opacity-70 text-white px-2 py-1 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm hover:bg-opacity-90 transition-colors backdrop-blur-sm flex items-center space-x-1 sm:space-x-2 shadow-lg"
             >
               <ArrowLeft size={14} className="sm:w-4 sm:h-4" />
-              <span className="hidden sm:inline">Back to Course</span>
+              <span className="hidden sm:inline">Back</span>
               <span className="sm:hidden">Back</span>
             </button>
           </div>
