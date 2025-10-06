@@ -206,11 +206,11 @@ const LoginForm: React.FC<LoginFormProps> = ({
             isVisible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
           }`}
         >
-          <h2 className="text-4xl font-semibold text-gray-900 mb-2 bg-gradient-to-r from-primary-600 to-primary-800 bg-clip-text text-transparent animate-fadeIn">
-            Welcome Back
+          <h2 className="text-2xl font-semibold text-gray-900 mb-2 bg-gradient-to-r from-primary-600 to-primary-800 bg-clip-text text-transparent animate-fadeIn">
+            Continue Building Your Future
           </h2>
           <p className="text-gray-600 animate-slideUp stagger-1">
-            Sign in to your account to continue learning
+            Log In and Unlock Your Career Path.
           </p>
         </div>
       )}
@@ -219,9 +219,7 @@ const LoginForm: React.FC<LoginFormProps> = ({
         <div className="bg-red-50/20 border border-red-200 rounded-lg p-4 animate-slideDown">
           <div className="flex items-center">
             <AlertCircle className="h-5 w-5 text-red-600 mr-3 animate-bounce" />
-            <p className="text-sm text-red-700">
-              {serverError}
-            </p>
+            <p className="text-sm text-red-700">{serverError}</p>
           </div>
         </div>
       )}

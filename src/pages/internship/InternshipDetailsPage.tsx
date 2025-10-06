@@ -523,9 +523,7 @@ const InternshipDetailsPage = () => {
                         selectedTopic.student_topic_status,
                         selectedTopic.type
                       )}
-                      <span>{selectedTopic.type}</span>
                     </span>
-                    <span>Priority: {selectedTopic.priority}</span>
                     <span
                       className={`px-2 py-1 rounded text-xs font-medium ${
                         selectedTopic.student_topic_status === "completed"
@@ -686,7 +684,6 @@ const InternshipDetailsPage = () => {
                           </h4>
                           <div className="flex items-center space-x-2 sm:space-x-4 mt-1 text-xs text-gray-500">
                             <span>{module.topics.length} topics</span>
-                            <span>Priority {module.priority}</span>
                           </div>
                         </div>
                       </div>
