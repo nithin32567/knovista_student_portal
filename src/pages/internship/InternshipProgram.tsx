@@ -73,7 +73,7 @@ const InternshipProgram = () => {
   const courses = sectionsData?.data || [];
 
   return (
-    <div className="bg-gray-50 min-h-screen transition-colors duration-200">
+    <div className="bg-gray-100 min-h-screen transition-colors duration-200">
       {/* Purple Header Section */}
       <div className="bg-gradient-to-r from-primary-700 to-primary-800 text-white px-8 py-6">
         <div
@@ -96,77 +96,61 @@ const InternshipProgram = () => {
           {courses.map((course, index) => (
             <div
               key={course.section_id}
-              className={`bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden transform transition-all duration-700 ease-out ${
+              className={`group bg-white rounded-3xl shadow-md border border-gray-200 overflow-hidden transform transition-all duration-700 ease-out hover:shadow-2xl hover:-translate-y-1 hover:border-primary-200 ${
                 isLoaded
                   ? "translate-y-0 opacity-100"
                   : "translate-y-4 opacity-0"
               }`}
-              style={{ transitionDelay: `${index * 100}ms` }}
+              style={{
+                transitionDelay: `${index * 100}ms`,
+              }}
             >
-              <div className="flex flex-col lg:flex-row">
-                {/* Left side - Illustration */}
-                <div className="lg:w-1/3 p-8 bg-gradient-to-br from-blue-50 to-primary-50/20 relative">
-                  <div className="relative">
-                    <div className="relative w-full h-48 flex items-center justify-center">
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        {/* Decorative elements */}
-                        <div className="absolute top-8 left-4 w-12 h-12 bg-green-500 rounded-lg opacity-70 rotate-45"></div>
-                        <div className="absolute top-4 right-8 w-8 h-8 bg-green-400 rounded-full"></div>
-                        <div className="absolute bottom-6 left-8 w-6 h-6 bg-blue-400 rounded-full"></div>
-                        <div className="absolute bottom-8 right-4 w-10 h-10 bg-purple-400 rounded-lg rotate-12"></div>
+              <div className="flex flex-col lg:flex-row lg:h-[280px]">
+                {/* Left side - Full Cover Image */}
+                <div className="lg:w-2/5 relative overflow-hidden h-[240px] lg:h-full bg-gray-50">
+                  <img
+                    src={course.cover_image}
+                    alt={course.section_name}
+                    className="w-full h-full object-contain transition-transform duration-700 group-hover:scale-105"
+                  />
+                  {/* Subtle overlay only on image */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
 
-                        {/* Central icon */}
-                        <div className="relative z-10 text-center">
-                          <div className="text-6xl font-bold text-gray-800 mb-2">
-                            {course.section_code.toLowerCase().includes("node")
-                              ? "node"
-                              : course.section_code
-                                  .toLowerCase()
-                                  .includes("laravel") ||
-                                course.section_name
-                                  .toLowerCase()
-                                  .includes("vue")
-                              ? "{}"
-                              : "📚"}
-                          </div>
-                        </div>
-
-                        {/* Person illustration */}
-                        <div className="absolute bottom-0 right-4">
-                          <div className="w-16 h-20 bg-gradient-to-t from-primary-600 to-primary-400 rounded-t-full relative">
-                            <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 w-6 h-6 bg-orange-300 rounded-full"></div>
-                          </div>
-                        </div>
-                      </div>
+                  {/* Glass badge on image */}
+                  <div className="absolute top-6 left-6">
+                    <div className="backdrop-blur-md bg-white/90 px-4 py-2 rounded-xl border border-white/40 shadow-lg">
+                      <span className="text-gray-800 text-sm font-semibold">
+                        {course.section_code}
+                      </span>
                     </div>
                   </div>
                 </div>
 
-                {/* Right side - Content */}
-                <div className="lg:w-2/3 p-8">
-                  <h2 className="text-2xl font-semibold text-gray-900 mb-4">
+                {/* Right side - Content with subtle glass accents */}
+                <div className="lg:w-3/5 p-8 lg:p-10 flex flex-col justify-center bg-gradient-to-br from-gray-50 to-white">
+                  <h2 className="text-3xl font-bold text-gray-900 mb-6 transition-all duration-300 group-hover:text-primary-700">
                     {course.section_name}
                   </h2>
 
-                  <div className="flex flex-wrap gap-4 mb-6">
-                    <div className="flex items-center bg-blue-50/20 px-4 py-2 rounded-lg">
+                  <div className="flex flex-wrap gap-3 mb-6">
+                    <div className="flex items-center backdrop-blur-sm bg-blue-50/80 px-4 py-2.5 rounded-xl border border-blue-100 transition-all duration-300 hover:bg-blue-100/80 hover:border-blue-200">
                       <Calendar className="w-4 h-4 text-blue-600 mr-2" />
-                      <span className="text-sm text-blue-700">
-                        Registered on: {formatDate(course.expected_start_date)}
+                      <span className="text-sm text-blue-700 font-medium">
+                        Start: {formatDate(course.expected_start_date)}
                       </span>
                     </div>
 
-                    <div className="flex items-center bg-red-50/20 px-4 py-2 rounded-lg">
-                      <Clock className="w-4 h-4 text-red-600 mr-2" />
-                      <span className="text-sm text-red-700">
-                        Expires on: {formatDate(course.expected_end_date)}
+                    <div className="flex items-center backdrop-blur-sm bg-orange-50/80 px-4 py-2.5 rounded-xl border border-orange-100 transition-all duration-300 hover:bg-orange-100/80 hover:border-orange-200">
+                      <Clock className="w-4 h-4 text-orange-600 mr-2" />
+                      <span className="text-sm text-orange-700 font-medium">
+                        End: {formatDate(course.expected_end_date)}
                       </span>
                     </div>
                   </div>
 
-                  <div className="bg-orange-100/20 px-4 py-2 rounded-lg inline-block mb-6">
-                    <span className="text-orange-700 text-sm font-medium">
-                      Batch Name: {course.batch.name}
+                  <div className="backdrop-blur-sm bg-purple-50/80 px-4 py-2.5 rounded-xl border border-purple-100 inline-flex items-center mb-8 max-w-fit">
+                    <span className="text-purple-700 text-sm font-medium">
+                      {course.batch.name}
                     </span>
                   </div>
 
@@ -175,9 +159,9 @@ const InternshipProgram = () => {
                       onClick={() =>
                         navigate(`/internship-detail/${course.section_id}`)
                       }
-                      className="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-6 py-3 rounded-lg font-medium transition-all duration-200 hover:scale-105 hover:shadow-lg"
+                      className="bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-8 py-3.5 rounded-xl font-medium transition-all duration-300 hover:scale-105 hover:shadow-xl shadow-orange-200"
                     >
-                      Go to Internship Programs
+                      Go to Internship Program
                     </button>
                   </div>
                 </div>

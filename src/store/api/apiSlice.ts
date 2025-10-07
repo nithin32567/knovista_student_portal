@@ -61,6 +61,7 @@ interface StudentSection {
   section_duration: number;
   section_amount: string;
   section_status: string;
+  cover_image: string;
   expected_start_date: string;
   expected_end_date: string;
   actual_start_date: string | null;

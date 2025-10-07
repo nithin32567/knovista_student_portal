@@ -708,7 +708,7 @@ const InternshipDetailsPage = () => {
                       {module.topics.map((topic, topicIndex) => (
                         <div
                           key={topicIndex}
-                          className={`px-4 sm:px-6 py-3 border-l-2 hover:bg-gray-100/30 transition-colors cursor-pointer ${
+                          className={`px-3 sm:px-4 py-3 border-l-2 hover:bg-gray-100/50 transition-all duration-200 cursor-pointer ${
                             canAccessTopic(
                               module.student_module_status,
                               topic.student_topic_status
@@ -717,7 +717,7 @@ const InternshipDetailsPage = () => {
                               : "border-gray-300 cursor-not-allowed opacity-60"
                           } ${
                             selectedTopic?.name === topic.name
-                              ? "bg-primary-50/20 border-primary-500"
+                              ? "bg-primary-50/30 border-primary-500"
                               : ""
                           }`}
                           onClick={() =>
@@ -727,83 +727,82 @@ const InternshipDetailsPage = () => {
                             )
                           }
                         >
-                          <div className="flex items-center space-x-3">
-                            <div className="w-8 h-6 sm:w-12 sm:h-8 bg-gray-300 rounded flex items-center justify-center overflow-hidden flex-shrink-0">
+                          <div className="flex items-start space-x-3">
+                            {/* 16:9 Thumbnail with overlay badge */}
+                            <div className="relative w-20 h-12 sm:w-24 sm:h-14 bg-gray-300 rounded-md overflow-hidden flex-shrink-0 group">
                               {topic.cover_image ? (
-                                <img
-                                  src={topic.cover_image}
-                                  alt={topic.name}
-                                  className="w-full h-full object-cover"
-                                  onError={(e) => {
-                                    // Fallback to icon if image fails to load
-                                    e.currentTarget.style.display = "none";
-                                    const parent = e.currentTarget.parentElement;
-                                    if (parent) {
-                                      parent.classList.add("bg-gray-300");
-                                      const iconDiv = document.createElement("div");
-                                      iconDiv.className = "flex items-center justify-center w-full h-full";
-                                      iconDiv.innerHTML =
-                                        topic.type === "Video"
-                                          ? '<div class="w-2 h-2 sm:w-3 sm:h-3 bg-white rounded-full"></div>'
-                                          : topic.type === "MCQ"
-                                          ? '<svg class="w-2.5 h-2.5 sm:w-3 sm:h-3 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>'
-                                          : '<svg class="w-2.5 h-2.5 sm:w-3 sm:h-3 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>';
-                                      parent.appendChild(iconDiv);
-                                    }
-                                  }}
-                                />
-                              ) : topic.type === "Video" ? (
-                                <div className="w-2 h-2 sm:w-3 sm:h-3 bg-white rounded-full flex items-center justify-center">
-                                  <Play
-                                    size={6}
-                                    className="text-gray-600 ml-0.5 sm:w-2 sm:h-2"
+                                <>
+                                  <img
+                                    src={topic.cover_image}
+                                    alt={topic.name}
+                                    className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105"
                                   />
-                                </div>
-                              ) : topic.type === "MCQ" ? (
-                                <HelpCircle
-                                  size={10}
-                                  className="text-gray-500 sm:w-3 sm:h-3"
-                                />
+                                  {/* Overlay gradient for better icon visibility */}
+                                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+                                </>
                               ) : (
-                                <FileText
-                                  size={10}
-                                  className="text-gray-500 sm:w-3 sm:h-3"
-                                />
+                                <div className="w-full h-full bg-gradient-to-br from-gray-300 to-gray-400 flex items-center justify-center">
+                                  {topic.type === "Video" ? (
+                                    <Video className="w-6 h-6 sm:w-8 sm:h-8 text-gray-500" />
+                                  ) : topic.type === "MCQ" ? (
+                                    <HelpCircle className="w-6 h-6 sm:w-8 sm:h-8 text-gray-500" />
+                                  ) : (
+                                    <FileText className="w-6 h-6 sm:w-8 sm:h-8 text-gray-500" />
+                                  )}
+                                </div>
+                              )}
+
+                              {/* Type indicator badge - bottom right corner */}
+                              <div className="absolute bottom-1 right-1 bg-black/70 backdrop-blur-sm rounded px-1.5 py-0.5 flex items-center space-x-1">
+                                {topic.type === "Video" ? (
+                                  <Play className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white fill-white" />
+                                ) : topic.type === "MCQ" ? (
+                                  <HelpCircle className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white" />
+                                ) : (
+                                  <FileText className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white" />
+                                )}
+                              </div>
+
+                              {/* Locked overlay */}
+                              {!canAccessTopic(
+                                module.student_module_status,
+                                topic.student_topic_status
+                              ) && (
+                                <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
+                                  <Lock className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                                </div>
                               )}
                             </div>
 
+                            {/* Topic Info */}
                             <div className="flex-1 min-w-0">
-                              <h5 className="font-medium text-gray-900 text-sm leading-tight truncate">
+                              <h5 className="font-medium text-gray-900 text-sm leading-tight line-clamp-2 mb-1">
                                 {topic.name}
                               </h5>
-                              <div className="flex items-center space-x-2 mt-1 text-xs text-gray-500">
-                                <span>Day {topic.day_count}</span>
+                              <div className="flex flex-wrap items-center gap-1.5 text-xs text-gray-500">
+                                <span className="flex items-center space-x-1">
+                                  <Clock size={12} className="flex-shrink-0" />
+                                  <span>Day {topic.day_count}</span>
+                                </span>
                                 {topic.type === "MCQ" && topic.assessments && (
-                                  <span className="bg-purple-100/20 text-purple-700 px-1 py-0.5 rounded hidden sm:inline">
-                                    {topic.assessments.length} questions
+                                  <span className="bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded font-medium">
+                                    {topic.assessments.length} Q's
                                   </span>
                                 )}
                                 {topic.student_topic_status === "completed" && (
-                                  <span className="bg-green-100/20 text-green-700 px-1 py-0.5 rounded hidden sm:inline">
-                                    Completed
+                                  <span className="flex items-center space-x-1 bg-green-100 text-green-700 px-1.5 py-0.5 rounded font-medium">
+                                    <CheckCircle size={12} />
+                                    <span className="hidden sm:inline">Done</span>
                                   </span>
                                 )}
                               </div>
                             </div>
 
-                            <div className="flex items-center space-x-2 flex-shrink-0">
+                            {/* Status indicator */}
+                            <div className="flex-shrink-0 mt-1">
                               {getTopicStatusIcon(
                                 topic.student_topic_status,
                                 topic.type
-                              )}
-                              {!canAccessTopic(
-                                module.student_module_status,
-                                topic.student_topic_status
-                              ) && (
-                                <Lock
-                                  size={10}
-                                  className="text-red-400 sm:w-3 sm:h-3"
-                                />
                               )}
                             </div>
                           </div>
