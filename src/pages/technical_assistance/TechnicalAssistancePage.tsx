@@ -55,7 +55,7 @@ const TechnicalAssistancePage = () => {
         : "Loading...",
       email: mentorsData?.data?.quality_analyst?.email || "",
       mobile: mentorsData?.data?.quality_analyst?.mobile_no || "",
-      role: "Quality Analyst",
+      role: "Customer Relationship",
       bgColor: "bg-gradient-to-br from-teal-500 to-teal-600",
       badgeColor: "bg-gradient-to-r from-orange-400 to-orange-500",
     },
