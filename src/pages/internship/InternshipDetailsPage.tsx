@@ -451,7 +451,7 @@ const InternshipDetailsPage = () => {
               {section.name}
             </h1>
             <p className="text-primary-200 text-xs sm:text-sm mt-1">
-              {section.code}
+              {section.batch.name}
             </p>
           </div>
 
@@ -729,7 +729,30 @@ const InternshipDetailsPage = () => {
                         >
                           <div className="flex items-center space-x-3">
                             <div className="w-8 h-6 sm:w-12 sm:h-8 bg-gray-300 rounded flex items-center justify-center overflow-hidden flex-shrink-0">
-                              {topic.type === "Video" ? (
+                              {topic.cover_image ? (
+                                <img
+                                  src={topic.cover_image}
+                                  alt={topic.name}
+                                  className="w-full h-full object-cover"
+                                  onError={(e) => {
+                                    // Fallback to icon if image fails to load
+                                    e.currentTarget.style.display = "none";
+                                    const parent = e.currentTarget.parentElement;
+                                    if (parent) {
+                                      parent.classList.add("bg-gray-300");
+                                      const iconDiv = document.createElement("div");
+                                      iconDiv.className = "flex items-center justify-center w-full h-full";
+                                      iconDiv.innerHTML =
+                                        topic.type === "Video"
+                                          ? '<div class="w-2 h-2 sm:w-3 sm:h-3 bg-white rounded-full"></div>'
+                                          : topic.type === "MCQ"
+                                          ? '<svg class="w-2.5 h-2.5 sm:w-3 sm:h-3 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>'
+                                          : '<svg class="w-2.5 h-2.5 sm:w-3 sm:h-3 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>';
+                                      parent.appendChild(iconDiv);
+                                    }
+                                  }}
+                                />
+                              ) : topic.type === "Video" ? (
                                 <div className="w-2 h-2 sm:w-3 sm:h-3 bg-white rounded-full flex items-center justify-center">
                                   <Play
                                     size={6}
