@@ -61,12 +61,31 @@ interface StudentSection {
   section_duration: number;
   section_amount: string;
   section_status: string;
+  cover_image: string;
   expected_start_date: string;
   expected_end_date: string;
   actual_start_date: string | null;
   actual_end_date: string | null;
   student_section_status: string;
   section_id: number;
+  batch: {
+    id: number;
+    section_id: number;
+    program_id: number;
+    name: string;
+    no_of_interns: number;
+    batch_type: string;
+    tutor_id: number;
+    quality_analyst_id: number;
+    placement_officer_id: number;
+    batch_start_date: string;
+    batch_end_date: string;
+    status: string;
+    created_by: number;
+    updated_by: number;
+    created_at: string;
+    updated_at: string;
+  };
 }
 
 interface StudentSectionsResponse {
