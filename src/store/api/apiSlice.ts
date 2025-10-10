@@ -303,14 +303,15 @@ interface Mentor {
   last_name: string;
   email: string;
   mobile_no: string;
+  profile_pic: string | null;
 }
 
 interface MentorsResponse {
   success: boolean;
   data: {
-    personal_mentor: Mentor;
-    quality_analyst: Mentor;
-    placement_officer: Mentor;
+    personal_mentor: Mentor | null;
+    quality_analyst: Mentor | null;
+    placement_officer: Mentor | null;
   };
 }
 

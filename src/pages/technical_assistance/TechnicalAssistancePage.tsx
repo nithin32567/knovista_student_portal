@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
-import { Mail, Phone, Plus } from "lucide-react";
+import { Mail, Phone, Plus, MessageCircle } from "lucide-react";
 import { useGetStudentMentorsQuery } from "../../store/api/apiSlice";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
+import logo from "../../assets/knovista.png";
 
 const TechnicalAssistancePage = () => {
   const { user } = useSelector((state: RootState) => state.auth);
@@ -44,6 +45,7 @@ const TechnicalAssistancePage = () => {
         : "Loading...",
       email: mentorsData?.data?.personal_mentor?.email || "",
       mobile: mentorsData?.data?.personal_mentor?.mobile_no || "",
+      profilePic: mentorsData?.data?.personal_mentor?.profile_pic || null,
       role: "Personal Mentor",
       bgColor: "bg-gradient-to-br from-blue-500 to-blue-600",
       badgeColor: "bg-gradient-to-r from-orange-400 to-orange-500",
@@ -55,7 +57,8 @@ const TechnicalAssistancePage = () => {
         : "Loading...",
       email: mentorsData?.data?.quality_analyst?.email || "",
       mobile: mentorsData?.data?.quality_analyst?.mobile_no || "",
-      role: "Customer Relationship",
+      profilePic: mentorsData?.data?.quality_analyst?.profile_pic || null,
+      role: "Quality Analyst",
       bgColor: "bg-gradient-to-br from-teal-500 to-teal-600",
       badgeColor: "bg-gradient-to-r from-orange-400 to-orange-500",
     },
@@ -66,6 +69,7 @@ const TechnicalAssistancePage = () => {
         : "Loading...",
       email: mentorsData?.data?.placement_officer?.email || "",
       mobile: mentorsData?.data?.placement_officer?.mobile_no || "",
+      profilePic: mentorsData?.data?.placement_officer?.profile_pic || null,
       role: "Placement Officer",
       bgColor: "bg-gradient-to-br from-red-500 to-red-600",
       badgeColor: "bg-gradient-to-r from-orange-400 to-orange-500",
@@ -184,10 +188,10 @@ const TechnicalAssistancePage = () => {
             <div
               key={person.id}
               className={`
-                bg-white rounded-xl shadow-sm p-6 text-center
+                bg-white rounded-2xl shadow-sm overflow-hidden
                 ${getAnimationClasses(
                   "transition-all duration-300",
-                  `hover:shadow-lg hover:scale-105 hover:-translate-y-2 ${
+                  `hover:shadow-xl hover:scale-105 hover:-translate-y-2 ${
                     isLoaded
                       ? "translate-y-0 opacity-100"
                       : "translate-y-6 opacity-0"
@@ -202,104 +206,157 @@ const TechnicalAssistancePage = () => {
               onMouseEnter={() => setHoveredTeamMember(person.id)}
               onMouseLeave={() => setHoveredTeamMember(null)}
             >
-              {/* Role Badge */}
-              <div
-                className={`
-                  ${
-                    person.badgeColor
-                  } text-white px-4 py-1 rounded-full text-sm font-medium inline-block mb-4 shadow-sm
-                  ${getAnimationClasses(
-                    "transition-all duration-300",
-                    "hover:scale-110 hover:shadow-md"
-                  )}
-                `}
-              >
-                {person.role}
-              </div>
+              {/* Image Section */}
+              <div className="relative h-56 overflow-hidden bg-gradient-to-br from-primary-50 to-primary-100">
+                {/* Profile Picture or Knovista Logo */}
+                {person.profilePic ? (
+                  <img
+                    src={person.profilePic}
+                    alt={person.name}
+                    className={`
+                      w-full h-full object-contain
+                      ${getAnimationClasses(
+                        "transition-transform duration-500",
+                        `${
+                          hoveredTeamMember === person.id
+                            ? "scale-105"
+                            : "scale-100"
+                        }`
+                      )}
+                    `}
+                  />
+                ) : (
+                  <div className="relative w-full h-full flex items-center justify-center">
+                    <img
+                      src={logo}
+                      alt="Knovista"
+                      className={`
+                        w-40 h-40 object-contain
+                        ${getAnimationClasses(
+                          "transition-transform duration-500",
+                          `${
+                            hoveredTeamMember === person.id
+                              ? "scale-110"
+                              : "scale-100"
+                          }`
+                        )}
+                      `}
+                    />
+                  </div>
+                )}
 
-              {/* Avatar */}
-              <div className="flex justify-center mb-4">
-                <div
-                  className={`
-                    w-24 h-24 ${
-                      person.bgColor
-                    } rounded-full flex items-center justify-center shadow-lg
-                    ${getAnimationClasses(
-                      "transition-all duration-300",
-                      `${
-                        hoveredTeamMember === person.id
-                          ? "scale-110 rotate-3"
-                          : "scale-100"
-                      }`
-                    )}
-                  `}
-                >
+                {/* Role Badge */}
+                <div className="absolute top-4 left-4">
                   <div
                     className={`
-                    w-20 h-20 bg-white rounded-full flex items-center justify-center
-                    ${getAnimationClasses(
-                      "transition-all duration-300",
-                      "group-hover:shadow-inner"
-                    )}
-                  `}
+                      ${person.badgeColor} text-white px-4 py-1.5 rounded-full text-sm font-medium shadow-lg backdrop-blur-sm
+                      ${getAnimationClasses(
+                        "transition-all duration-300",
+                        "hover:scale-105"
+                      )}
+                    `}
                   >
-                    <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center">
-                      <svg
-                        className={`
-                          w-8 h-8 text-gray-400
-                          ${getAnimationClasses(
-                            "transition-all duration-300",
-                            `${
-                              hoveredTeamMember === person.id
-                                ? "scale-110 text-gray-600"
-                                : ""
-                            }`
-                          )}
-                        `}
-                        fill="currentColor"
-                        viewBox="0 0 24 24"
-                      >
-                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
-                      </svg>
-                    </div>
+                    {person.role}
                   </div>
                 </div>
               </div>
 
-              {/* Name */}
-              <h3
-                className={`
-                text-lg font-semibold text-gray-900 mb-4
-                ${getAnimationClasses(
-                  "transition-colors duration-200",
-                  "group-hover:text-primary-700"
-                )}
-              `}
-              >
-                {person.name}
-              </h3>
+              {/* Content Section */}
+              <div className="p-6">
+                {/* Name */}
+                <h3 className="text-xl font-bold text-gray-900 mb-4 text-center">
+                  {person.name}
+                </h3>
 
-              {/* Contact Information */}
-              <div className="space-y-3">
-                {/* Email */}
-                <div className="flex items-center justify-center text-sm text-gray-600">
-                  <Mail size={16} className="mr-2 text-primary-600" />
-                  <a
-                    href={`mailto:${person.email}`}
-                    className="hover:text-primary-600 transition-colors"
-                  >
-                    {person.email}
-                  </a>
+                {/* Contact Information */}
+                <div className="space-y-3 mb-5">
+                  {/* Email */}
+                  <div className="flex items-start text-sm text-gray-600 group">
+                    <Mail size={18} className="mr-3 mt-0.5 text-primary-600 flex-shrink-0" />
+                    <a
+                      href={`mailto:${person.email}`}
+                      className="hover:text-primary-600 transition-colors break-all"
+                    >
+                      {person.email}
+                    </a>
+                  </div>
+
+                  {/* Mobile */}
+                  <div className="flex items-center text-sm text-gray-600 group">
+                    <Phone size={18} className="mr-3 text-primary-600 flex-shrink-0" />
+                    <a
+                      href={`tel:${person.mobile}`}
+                      className="hover:text-primary-600 transition-colors"
+                    >
+                      {person.mobile}
+                    </a>
+                  </div>
                 </div>
 
-                {/* Mobile */}
-                <div className="flex items-center justify-center text-sm text-gray-600">
-                  <Phone size={16} className="mr-2 text-primary-600" />
+                {/* Messaging Apps */}
+                <div className="flex items-center justify-center gap-3 pt-4 border-t border-gray-100">
+                  {/* WhatsApp */}
                   <a
-                    href={`tel:${person.mobile}`}
-                    className="hover:text-primary-600 transition-colors"
+                    href={`https://wa.me/${person.mobile.replace(/\D/g, '')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`
+                      group flex items-center justify-center w-10 h-10 rounded-full bg-green-50 hover:bg-green-500
+                      transition-all duration-300
+                      ${getAnimationClasses(
+                        "",
+                        "hover:scale-110 hover:shadow-md"
+                      )}
+                    `}
+                    title="WhatsApp"
                   >
-                    {person.mobile}
+                    <svg
+                      className="w-5 h-5 text-green-600 group-hover:text-white transition-colors"
+                      fill="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
+                    </svg>
+                  </a>
+
+                  {/* Botim */}
+                  <a
+                    href={`botim://chat?phone=${person.mobile.replace(/\D/g, '')}`}
+                    className={`
+                      group flex items-center justify-center w-10 h-10 rounded-full bg-blue-50 hover:bg-blue-500
+                      transition-all duration-300
+                      ${getAnimationClasses(
+                        "",
+                        "hover:scale-110 hover:shadow-md"
+                      )}
+                    `}
+                    title="Botim"
+                  >
+                    <MessageCircle className="w-5 h-5 text-blue-600 group-hover:text-white transition-colors" />
+                  </a>
+
+                  {/* Signal */}
+                  <a
+                    href={`https://signal.me/#p/${person.mobile.replace(/\D/g, '')}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`
+                      group flex items-center justify-center w-10 h-10 rounded-full bg-indigo-50 hover:bg-indigo-500
+                      transition-all duration-300
+                      ${getAnimationClasses(
+                        "",
+                        "hover:scale-110 hover:shadow-md"
+                      )}
+                    `}
+                    title="Signal"
+                  >
+                    <svg
+                      className="w-5 h-5 text-indigo-600 group-hover:text-white transition-colors"
+                      fill="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.894 16.183c-.355.445-.795.82-1.286 1.092-.49.273-1.04.433-1.608.468-.568.035-1.15-.07-1.7-.307-.55-.237-1.068-.584-1.52-1.014-.453-.43-.84-.942-1.134-1.503-.294-.56-.494-1.17-.586-1.79-.092-.62-.077-1.25.044-1.858.12-.608.343-1.196.653-1.73.31-.534.709-1.014 1.174-1.412.465-.398.997-.714 1.564-.928.567-.214 1.17-.325 1.77-.327.6-.002 1.203.103 1.773.31.57.207 1.105.516 1.574.908.47.392.872.866 1.183 1.394.31.528.529 1.11.643 1.71.114.6.124 1.218.03 1.818-.095.6-.287 1.183-.566 1.72-.28.537-.648 1.026-1.084 1.442l-.924-1.033c.327-.312.598-.674.802-1.068.204-.393.34-.82.4-1.253.06-.434.044-.876-.047-1.304-.09-.428-.25-.84-.47-1.214-.22-.374-.5-.71-.827-.987-.327-.277-.705-.494-1.11-.638-.405-.144-.84-.214-1.278-.208-.438.006-.874.087-1.283.239-.41.152-.79.375-1.118.656-.328.28-.605.616-.814.988-.21.372-.35.78-.412 1.202-.062.422-.046.855.047 1.27.093.415.256.814.48 1.175.224.36.506.682.828.948.322.266.686.476 1.073.618.387.142.8.216 1.218.217.418 0 .837-.064 1.23-.19.393-.126.76-.315 1.08-.557.32-.243.593-.538.806-.87l.924 1.033z" />
+                    </svg>
                   </a>
                 </div>
               </div>
