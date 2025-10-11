@@ -115,15 +115,6 @@ const InternshipProgram = () => {
                   />
                   {/* Subtle overlay only on image */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-
-                  {/* Glass badge on image */}
-                  <div className="absolute top-6 left-6">
-                    <div className="backdrop-blur-md bg-white/90 px-4 py-2 rounded-xl border border-white/40 shadow-lg">
-                      <span className="text-gray-800 text-sm font-semibold">
-                        {course.section_code}
-                      </span>
-                    </div>
-                  </div>
                 </div>
 
                 {/* Right side - Content with subtle glass accents */}

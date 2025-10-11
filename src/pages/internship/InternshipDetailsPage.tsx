@@ -93,6 +93,43 @@ const InternshipDetailsPage = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [isSidebarOpen]);
 
+  // Restore last viewed topic on component mount
+  useEffect(() => {
+    if (!courseData || !sectionId) return;
+
+    // Check if we already have a selected topic (e.g., from previous navigation)
+    if (selectedTopic) return;
+
+    const storageKey = `internship_progress_${sectionId}`;
+    const savedProgress = localStorage.getItem(storageKey);
+
+    if (savedProgress) {
+      try {
+        const { topicId } = JSON.parse(savedProgress);
+
+        // Find the topic in the modules
+        for (const module of courseData.data.modules) {
+          const topic = module.topics.find(t => t.topic_id === topicId);
+
+          if (topic && canAccessTopic(module.student_module_status, topic.student_topic_status)) {
+            // Auto-expand the module containing this topic
+            const moduleIndex = courseData.data.modules.findIndex(m => m.module_id === module.module_id);
+            if (moduleIndex !== -1 && !expandedModules.includes(moduleIndex)) {
+              setExpandedModules(prev => [...prev, moduleIndex]);
+            }
+
+            // Set the selected topic
+            setSelectedTopic(topic);
+            break;
+          }
+        }
+      } catch (error) {
+        console.error("Error restoring last viewed topic:", error);
+        // If there's an error, silently fail and let user start from beginning
+      }
+    }
+  }, [courseData, sectionId]);
+
   const toggleModule = (moduleIndex: number) => {
     setExpandedModules((prev) =>
       prev.includes(moduleIndex)
@@ -201,6 +238,16 @@ const InternshipDetailsPage = () => {
   const handleTopicClick = (topic: any, moduleStatus: string) => {
     if (canAccessTopic(moduleStatus, topic.student_topic_status)) {
       setSelectedTopic(topic);
+
+      // Save the last viewed topic to localStorage
+      if (sectionId && topic.topic_id) {
+        const storageKey = `internship_progress_${sectionId}`;
+        localStorage.setItem(storageKey, JSON.stringify({
+          topicId: topic.topic_id,
+          timestamp: new Date().toISOString()
+        }));
+      }
+
       // Mark topic as started if it's new
       if (topic.student_topic_status === "new") {
         // You can add an API call here to update topic status to 'active'
