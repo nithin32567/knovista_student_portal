@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import type { RootState } from "./store/store";
+import { Toaster } from "react-hot-toast";
 import {
   HelpCircle,
   Users,
@@ -9,7 +10,6 @@ import {
   // CheckCircle,
   TrendingUp,
   UserCheck,
-  FileQuestion,
   CalendarDays,
 } from "lucide-react";
 
@@ -21,6 +21,7 @@ import AdminDashboard from "./pages/dashboard/AdminDashboard";
 import InternshipProgram from "./pages/internship/InternshipProgram";
 import InternshipDetailsPage from "./pages/internship/InternshipDetailsPage";
 import TechnicalAssistancePage from "./pages/technical_assistance/TechnicalAssistancePage";
+import QueriesPage from "./pages/queries/QueriesPage";
 import SettingsPage from "./pages/settings/SettingsPage";
 
 // Layout
@@ -303,6 +304,35 @@ function App() {
 
   return (
     <div className="h-full">
+      <Toaster
+        position="top-right"
+        reverseOrder={false}
+        toastOptions={{
+          duration: 4000,
+          style: {
+            background: "#fff",
+            color: "#363636",
+            borderRadius: "12px",
+            padding: "16px",
+            boxShadow:
+              "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+          },
+          success: {
+            duration: 3000,
+            iconTheme: {
+              primary: "#10b981",
+              secondary: "#fff",
+            },
+          },
+          error: {
+            duration: 4000,
+            iconTheme: {
+              primary: "#ef4444",
+              secondary: "#fff",
+            },
+          },
+        }}
+      />
       <Routes>
         {/* Public Routes */}
         <Route
@@ -387,20 +417,7 @@ function App() {
           element={
             <ProtectedRoute>
               <Layout>
-                <ModernPlaceholder
-                  title="Queries & Support"
-                  description="Get instant answers to your questions and connect with our support team"
-                  icon={<FileQuestion />}
-                  comingSoonFeatures={[
-                    "AI-powered instant answers",
-                    "Smart ticket management system",
-                    "Real-time chat support",
-                    "Knowledge base integration",
-                    "Priority support queues",
-                  ]}
-                  gradientFrom="from-green-600"
-                  gradientTo="to-emerald-600"
-                />
+                <QueriesPage />
               </Layout>
             </ProtectedRoute>
           }

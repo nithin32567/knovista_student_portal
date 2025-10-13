@@ -371,6 +371,43 @@ interface ChangePasswordResponse {
   message: string;
 }
 
+// Ticket interfaces
+interface Ticket {
+  id: number;
+  student_id: number;
+  title: string;
+  description: string;
+  attachments: string[];
+  assigned_to: number | null;
+  assigned_by: number | null;
+  status: string;
+  replied_comment: string | null;
+  replied_by: number | null;
+  replied_on: string | null;
+  reply_attachments: string[];
+  created_at: string;
+  updated_at: string;
+}
+
+interface CreateTicketResponse {
+  success: boolean;
+  message: string;
+  data: {
+    id: number;
+    student_id: string;
+    title: string;
+    description: string;
+    status: string;
+    attachments: string[];
+    created_at: string;
+  };
+}
+
+interface TicketListResponse {
+  success: boolean;
+  data: Ticket[];
+}
+
 // Get API base URL from environment variables with fallback
 const getApiBaseUrl = () => {
   const envUrl = import.meta.env.VITE_API_BASE_URL;
@@ -383,7 +420,7 @@ const getApiBaseUrl = () => {
 const baseQuery = fetchBaseQuery({
   baseUrl: getApiBaseUrl(),
   timeout: parseInt(import.meta.env.VITE_API_TIMEOUT) || 30000,
-  prepareHeaders: (headers, { getState }) => {
+  prepareHeaders: (headers, { getState, endpoint }) => {
     // Get token from auth state
     const token = (getState() as RootState).auth.token;
 
@@ -391,7 +428,10 @@ const baseQuery = fetchBaseQuery({
       headers.set("authorization", `Bearer ${token}`);
     }
 
-    headers.set("content-type", "application/json");
+    // Don't set content-type for FormData (browser will set it with boundary)
+    if (endpoint !== "createTicket") {
+      headers.set("content-type", "application/json");
+    }
     return headers;
   },
 });
@@ -429,6 +469,7 @@ export const apiSlice = createApi({
     "Mentors",
     "Dashboard",
     "Notifications",
+    "Tickets",
   ],
   endpoints: (builder) => ({
     // Authentication endpoints
@@ -728,6 +769,27 @@ export const apiSlice = createApi({
       }),
       invalidatesTags: ["Notifications"],
     }),
+
+    // Create ticket
+    createTicket: builder.mutation<CreateTicketResponse, FormData>({
+      query: (formData) => ({
+        url: "/student/tickets",
+        method: "POST",
+        body: formData,
+        // Remove content-type header to let browser set it with boundary for FormData
+        headers: {},
+      }),
+      invalidatesTags: ["Tickets"],
+    }),
+
+    // Get ticket list
+    getTicketList: builder.query<TicketListResponse, { student_id: number }>({
+      query: ({ student_id }) => ({
+        url: `/student/tickets/list?student_id=${student_id}`,
+        method: "GET",
+      }),
+      providesTags: ["Tickets"],
+    }),
   }),
 });
 
@@ -771,4 +833,8 @@ export const {
   // Notifications hooks
   useGetStudentNotificationsQuery,
   useMarkNotificationsViewedMutation,
+
+  // Tickets hooks
+  useCreateTicketMutation,
+  useGetTicketListQuery,
 } = apiSlice;

@@ -4,6 +4,7 @@ import { useGetStudentMentorsQuery } from "../../store/api/apiSlice";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import logo from "../../assets/knovista.png";
+import CreateTicketModal from "../../components/CreateTicketModal";
 
 const TechnicalAssistancePage = () => {
   const { user } = useSelector((state: RootState) => state.auth);
@@ -17,6 +18,7 @@ const TechnicalAssistancePage = () => {
     null
   );
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [isTicketModalOpen, setIsTicketModalOpen] = useState(false);
 
   // Check for reduced motion preference
   useEffect(() => {
@@ -140,8 +142,9 @@ const TechnicalAssistancePage = () => {
             style={{ transitionDelay: "400ms" }}
           >
             <button
+              onClick={() => setIsTicketModalOpen(true)}
               className={`
-              bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 
+              bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700
               text-white px-4 py-2 rounded-lg font-medium flex items-center justify-center
               ${getAnimationClasses(
                 "transition-all duration-200",
@@ -152,7 +155,7 @@ const TechnicalAssistancePage = () => {
               <Plus
                 size={16}
                 className={`
-                mr-2 
+                mr-2
                 ${getAnimationClasses("", "group-hover:rotate-90")}
               `}
               />
@@ -364,6 +367,13 @@ const TechnicalAssistancePage = () => {
           ))}
         </div>
       </div>
+
+      {/* Create Ticket Modal */}
+      <CreateTicketModal
+        isOpen={isTicketModalOpen}
+        onClose={() => setIsTicketModalOpen(false)}
+        studentId={studentId}
+      />
     </div>
   );
 };
