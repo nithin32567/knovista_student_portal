@@ -12,21 +12,41 @@ const Login: React.FC = () => {
   }, []);
 
   return (
-    <div className={"flex h-screen overflow-hidden"}>
-      {/* Left Side - Login Form */}
+    <div className={"flex flex-col lg:flex-row h-screen overflow-hidden"}>
+      {/* Background Image - Top on mobile (larger and centered), Right on desktop */}
       <div
         className={`
-        w-full py-6 lg:w-1/2 flex flex-col px-4 sm:px-6 lg:px-8 
-        bg-white transition-all duration-700 ease-out
+        w-full h-64 sm:h-80 lg:hidden relative overflow-hidden
+        transition-all duration-700 ease-out transform
+        ${
+          isLoaded
+            ? "translate-y-0 opacity-100 scale-100"
+            : "-translate-y-8 opacity-0 scale-95"
+        }
+      `}
+        style={{
+          transitionDelay: "100ms",
+          backgroundImage: `url(${LoginImage})`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+        }}
+      ></div>
+
+      {/* Login Form Container - Bottom on mobile, Left on desktop */}
+      <div
+        className={`
+        w-full flex-1 py-6 lg:w-1/2 flex flex-col px-4 sm:px-6 lg:px-8
+        bg-white transition-all duration-700 ease-out overflow-y-auto
         transform ${
           isLoaded ? "translate-x-0 opacity-100" : "-translate-x-8 opacity-0"
         }
       `}
       >
-        {/* Logo */}
+        {/* Logo - Desktop only */}
         <div
           className={`
-          sm:w-full sm:max-w-md mb-8 transform transition-all duration-500 ease-out
+          hidden lg:block sm:w-full sm:max-w-md mb-8 transform transition-all duration-500 ease-out
           ${isLoaded ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}
         `}
           style={{ transitionDelay: "200ms" }}
@@ -61,7 +81,7 @@ const Login: React.FC = () => {
         {/* Footer Links */}
         <div
           className={`
-          mt-8 sm:mx-auto sm:w-full sm:max-w-md
+          mt-4 lg:mt-8 sm:mx-auto sm:w-full sm:max-w-md
           transform transition-all duration-500 ease-out
           ${isLoaded ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}
         `}
@@ -94,7 +114,7 @@ const Login: React.FC = () => {
         </div>
       </div>
 
-      {/* Right Side - Background Image */}
+      {/* Background Image - Right side on desktop only */}
       <div
         className={`
         hidden lg:flex lg:w-1/2 m-4 rounded-2xl relative overflow-hidden
