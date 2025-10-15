@@ -511,26 +511,29 @@ const InternshipDetailsPage = () => {
             {isSidebarOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
 
-          {/* Desktop unlock button */}
+          {/* Unlock button - visible on all screens */}
           <button
             onClick={handleUnlockNextModule}
             disabled={isUnlockButtonDisabled()}
-            className="hidden lg:flex items-center space-x-2 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-3 py-2 sm:px-4 rounded-lg font-medium transition-all duration-200 hover:scale-105 text-sm sm:text-base ml-4 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+            className="flex items-center space-x-1 sm:space-x-2 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-3 py-2 sm:px-4 sm:py-2 rounded-lg font-medium transition-all duration-200 hover:scale-105 text-xs sm:text-base ml-2 sm:ml-4 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 flex-shrink-0"
           >
             {isUnlockingModule ? (
               <>
-                <Loader className="w-4 h-4 animate-spin" />
-                <span>Requesting...</span>
+                <Loader className="w-3 h-3 sm:w-4 sm:h-4 animate-spin" />
+                <span className="hidden sm:inline">Requesting...</span>
+                <span className="sm:hidden">...</span>
               </>
             ) : hasPendingUnlockRequest() ? (
               <>
-                <Loader className="w-4 h-4 text-yellow-500 animate-spin" />
-                <span>Unlock Pending</span>
+                <Loader className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-500 animate-spin" />
+                <span className="hidden sm:inline">Unlock Pending</span>
+                <span className="sm:hidden">Pending</span>
               </>
             ) : (
               <>
                 <span>🔓</span>
-                <span>Unlock Next Module?</span>
+                <span className="hidden sm:inline">Unlock Next Module?</span>
+                <span className="sm:hidden">Unlock</span>
               </>
             )}
           </button>
@@ -608,29 +611,6 @@ const InternshipDetailsPage = () => {
                 Choose any unlocked topic from the internship content to begin
                 your journey
               </p>
-              {/* Mobile unlock button */}
-              <button
-                onClick={handleUnlockNextModule}
-                disabled={isUnlockButtonDisabled()}
-                className="lg:hidden mt-6 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-4 py-2 rounded-lg font-medium transition-all duration-200 hover:scale-105 text-sm flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 mx-auto"
-              >
-                {isUnlockingModule ? (
-                  <>
-                    <Loader className="w-4 h-4 animate-spin" />
-                    <span>Requesting...</span>
-                  </>
-                ) : hasPendingUnlockRequest() ? (
-                  <>
-                    <Loader className="w-4 h-4 text-yellow-500 animate-spin" />
-                    <span>Unlock Pending</span>
-                  </>
-                ) : (
-                  <>
-                    <span>🔓</span>
-                    <span>Unlock Next Module?</span>
-                  </>
-                )}
-              </button>
             </div>
           )}
         </div>
