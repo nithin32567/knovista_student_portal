@@ -307,7 +307,7 @@ function App() {
 
   // Show blocked UI if user is blocked
   if (isBlocked) {
-    return <BlockedUserUI message={blockedMessage || undefined} />;
+    return <BlockedUserUI message={blockedMessage || ""} />;
   }
 
   return (
