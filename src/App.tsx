@@ -12,6 +12,8 @@ import {
   UserCheck,
   CalendarDays,
 } from "lucide-react";
+import { useBlockedUser } from "./contexts/BlockedUserContext";
+import BlockedUserUI from "./components/ui/BlockedUserUI";
 
 // Pages
 import Login from "./pages/auth/Login";
@@ -295,12 +297,18 @@ function App() {
   const { isAuthenticated, user } = useSelector(
     (state: RootState) => state.auth
   );
+  const { isBlocked, blockedMessage } = useBlockedUser();
 
   // Auto-redirect based on user role
   const getDashboardRoute = () => {
     if (!isAuthenticated || !user) return "/login";
     return user.role === "admin" ? "/admin/dashboard" : "/dashboard";
   };
+
+  // Show blocked UI if user is blocked
+  if (isBlocked) {
+    return <BlockedUserUI message={blockedMessage || undefined} />;
+  }
 
   return (
     <div className="h-full">
