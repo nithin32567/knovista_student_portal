@@ -8,7 +8,7 @@ import { User, Lock, AlertCircle } from "lucide-react";
 import type { AppDispatch } from "../../store/store";
 import { useLoginMutation } from "../../store/api/apiSlice";
 import { loginSuccess } from "../../store/slices/authSlice";
-import { useBlockedUser } from "../../contexts/BlockedUserContext";
+import { useBlockedUser, type BlockedUserData } from "../../contexts/BlockedUserContext";
 import Button from "../ui/Button";
 import Input from "../ui/Input";
 import Card from "../ui/Card";
@@ -190,9 +190,13 @@ const LoginForm: React.FC<LoginFormProps> = ({
         err.data &&
         (err.data.status === "Blocked" || err.data.message?.toLowerCase().includes("blocked"))
       ) {
-        const message =
-          err.data.message || "Your account has been blocked. Please contact support.";
-        blockUser(message);
+        const blockedData: BlockedUserData = {
+          message: err.data.message || "Your account has been blocked. Please contact support.",
+          reason: err.data.data?.reason,
+          description: err.data.data?.description,
+          blocked_at: err.data.data?.blocked_at,
+        };
+        blockUser(blockedData);
         return;
       }
 
