@@ -25,6 +25,8 @@ interface AuthState {
   loading: boolean;
   error: string | null;
   rememberMe: boolean;
+  isBlocked: boolean;
+  blockedMessage: string | null;
 }
 
 const initialState: AuthState = {
@@ -34,6 +36,8 @@ const initialState: AuthState = {
   loading: false,
   error: null,
   rememberMe: false,
+  isBlocked: false,
+  blockedMessage: null,
 };
 
 const authSlice = createSlice({
@@ -156,6 +160,27 @@ const authSlice = createSlice({
     setLoading: (state, action: PayloadAction<boolean>) => {
       state.loading = action.payload;
     },
+
+    // Block user action
+    blockUser: (state, action: PayloadAction<string>) => {
+      state.isBlocked = true;
+      state.blockedMessage = action.payload;
+      state.user = null;
+      state.token = null;
+      state.isAuthenticated = false;
+
+      // Clear storage
+      localStorage.removeItem("knovista-token");
+      localStorage.removeItem("knovista-user");
+      sessionStorage.removeItem("knovista-token");
+      sessionStorage.removeItem("knovista-user");
+    },
+
+    // Unblock user action
+    unblockUser: (state) => {
+      state.isBlocked = false;
+      state.blockedMessage = null;
+    },
   },
 });
 
@@ -171,6 +196,8 @@ export const {
   restoreSession,
   clearError,
   setLoading,
+  blockUser,
+  unblockUser,
 } = authSlice.actions;
 
 export default authSlice.reducer;
