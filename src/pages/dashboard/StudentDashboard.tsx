@@ -3,6 +3,7 @@ import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import type { RootState } from "../../store/store";
 import { useGetStudentDashboardQuery } from "../../store/api/apiSlice";
+import CreateLeaveRequestModal from "../../components/CreateLeaveRequestModal";
 
 const StudentDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -14,6 +15,7 @@ const StudentDashboard: React.FC = () => {
 
   const [isVisible, setIsVisible] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [isLeaveModalOpen, setIsLeaveModalOpen] = useState(false);
 
   // Get time-based greeting
   const getGreeting = () => {
@@ -208,6 +210,7 @@ const StudentDashboard: React.FC = () => {
               value: dashboardData?.data?.total_leave_taken?.toString() || "0",
               action: "View All",
               hasValue: true,
+              onClick: () => navigate("/leave"),
             },
             {
               icon: (
@@ -222,6 +225,7 @@ const StudentDashboard: React.FC = () => {
               title: "Request for a Leave",
               action: "Request",
               hasValue: false,
+              onClick: () => setIsLeaveModalOpen(true),
             },
             {
               icon: (
@@ -236,6 +240,7 @@ const StudentDashboard: React.FC = () => {
               title: "Internship Extension",
               action: "Create Request",
               hasValue: false,
+              onClick: () => {},
             },
             {
               icon: (
@@ -259,12 +264,14 @@ const StudentDashboard: React.FC = () => {
               title: "Support Center",
               action: "Click Here",
               hasValue: false,
+              onClick: () => navigate("/technical-assistance"),
             },
           ].map((item, index) => (
             <div
               key={index}
+              onClick={item.onClick}
               className={`
-                bg-white rounded-xl shadow-sm hover:shadow-lg p-6 
+                bg-white rounded-xl shadow-sm hover:shadow-lg p-6
                 flex flex-col items-center justify-between group cursor-pointer min-h-[160px]
                 ${getAnimationClasses(
                   "transition-all duration-300 ease-out",
@@ -527,6 +534,13 @@ const StudentDashboard: React.FC = () => {
           </div>
         </div>
       </main>
+
+      {/* Create Leave Request Modal */}
+      <CreateLeaveRequestModal
+        isOpen={isLeaveModalOpen}
+        onClose={() => setIsLeaveModalOpen(false)}
+        studentId={studentId}
+      />
     </div>
   );
 };

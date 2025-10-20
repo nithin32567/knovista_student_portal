@@ -408,6 +408,72 @@ interface TicketListResponse {
   data: Ticket[];
 }
 
+// Leave interfaces
+interface LeaveStudent {
+  id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  mobile_no: string;
+}
+
+interface Leave {
+  id: number;
+  student: LeaveStudent;
+  start_date: string;
+  end_date: string;
+  no_of_days: number;
+  reason: string;
+  description: string;
+  proof: string | null;
+  status: "pending" | "approved" | "rejected" | "deleted";
+  authorized_by: number | null;
+  authorization_remark: string | null;
+  created_by: number | null;
+  created_at: string;
+  updated_at: string;
+}
+
+interface LeaveListResponse {
+  success: boolean;
+  data: Leave[];
+}
+
+interface LeaveReason {
+  id: number;
+  name: string;
+  status: string;
+  created_by: number;
+  updated_by: number;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+interface LeaveReasonsResponse {
+  success: boolean;
+  data: LeaveReason[];
+}
+
+interface CreateLeaveResponse {
+  success: boolean;
+  message: string;
+  data: {
+    id: number;
+    student_id: string;
+    start_date: string;
+    end_date: string;
+    no_of_days: number;
+    reason_id: string;
+    description: string;
+    proof: string | null;
+    status: string;
+    created_by: number | null;
+    updated_by: number | null;
+    updated_at: string;
+    created_at: string;
+  };
+}
+
 // Get API base URL from environment variables with fallback
 const getApiBaseUrl = () => {
   const envUrl = import.meta.env.VITE_API_BASE_URL;
@@ -470,6 +536,8 @@ export const apiSlice = createApi({
     "Dashboard",
     "Notifications",
     "Tickets",
+    "Leaves",
+    "LeaveReasons",
   ],
   endpoints: (builder) => ({
     // Authentication endpoints
@@ -790,6 +858,53 @@ export const apiSlice = createApi({
       }),
       providesTags: ["Tickets"],
     }),
+
+    // Get student leaves
+    getStudentLeaves: builder.query<
+      LeaveListResponse,
+      {
+        student_id: number;
+        reason_id?: number;
+        date_from?: string;
+        date_to?: string;
+        status?: string;
+      }
+    >({
+      query: ({ student_id, reason_id, date_from, date_to, status }) => {
+        const params = new URLSearchParams();
+        params.append("student_id", student_id.toString());
+        if (reason_id) params.append("reason_id", reason_id.toString());
+        if (date_from) params.append("date_from", date_from);
+        if (date_to) params.append("date_to", date_to);
+        if (status) params.append("status", status);
+
+        return {
+          url: `/student-leaves?${params.toString()}`,
+          method: "GET",
+        };
+      },
+      providesTags: ["Leaves"],
+    }),
+
+    // Get leave reasons
+    getLeaveReasons: builder.query<LeaveReasonsResponse, void>({
+      query: () => ({
+        url: "/leave-reasons",
+        method: "GET",
+      }),
+      providesTags: ["LeaveReasons"],
+    }),
+
+    // Create leave request
+    createLeaveRequest: builder.mutation<CreateLeaveResponse, FormData>({
+      query: (formData) => ({
+        url: "/student-leaves",
+        method: "POST",
+        body: formData,
+        headers: {},
+      }),
+      invalidatesTags: ["Leaves"],
+    }),
   }),
 });
 
@@ -837,4 +952,9 @@ export const {
   // Tickets hooks
   useCreateTicketMutation,
   useGetTicketListQuery,
+
+  // Leaves hooks
+  useGetStudentLeavesQuery,
+  useGetLeaveReasonsQuery,
+  useCreateLeaveRequestMutation,
 } = apiSlice;

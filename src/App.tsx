@@ -10,7 +10,6 @@ import {
   // CheckCircle,
   TrendingUp,
   UserCheck,
-  CalendarDays,
 } from "lucide-react";
 import { useBlockedUser } from "./contexts/BlockedUserContext";
 import BlockedUserUI from "./components/ui/BlockedUserUI";
@@ -25,6 +24,7 @@ import InternshipDetailsPage from "./pages/internship/InternshipDetailsPage";
 import TechnicalAssistancePage from "./pages/technical_assistance/TechnicalAssistancePage";
 import QueriesPage from "./pages/queries/QueriesPage";
 import SettingsPage from "./pages/settings/SettingsPage";
+import LeaveRequestsPage from "./pages/leaves/LeaveRequestsPage";
 
 // Layout
 import Layout from "./components/layout/Layout";
@@ -436,20 +436,7 @@ function App() {
           element={
             <ProtectedRoute>
               <Layout>
-                <ModernPlaceholder
-                  title="Leave Management"
-                  description="Easily request, track, and manage your leave applications with our smart system"
-                  icon={<CalendarDays />}
-                  comingSoonFeatures={[
-                    "One-click leave requests",
-                    "Automatic approval workflows",
-                    "Calendar integration",
-                    "Leave balance tracking",
-                    "Team availability dashboard",
-                  ]}
-                  gradientFrom="from-purple-600"
-                  gradientTo="to-pink-600"
-                />
+                <LeaveRequestsPage />
               </Layout>
             </ProtectedRoute>
           }
