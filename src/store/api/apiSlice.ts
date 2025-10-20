@@ -495,7 +495,7 @@ const baseQuery = fetchBaseQuery({
     }
 
     // Don't set content-type for FormData (browser will set it with boundary)
-    if (endpoint !== "createTicket") {
+    if (endpoint !== "createTicket" && endpoint !== "createLeaveRequest") {
       headers.set("content-type", "application/json");
     }
     return headers;
