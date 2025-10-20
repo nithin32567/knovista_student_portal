@@ -408,6 +408,36 @@ interface TicketListResponse {
   data: Ticket[];
 }
 
+// Suggestion interfaces
+interface Suggestion {
+  id: number;
+  student_id: number;
+  suggesstion: string;
+  status: string;
+  created_at: string;
+  updated_at: string;
+}
+
+interface CreateSuggestionResponse {
+  success: boolean;
+  message: string;
+  data: Suggestion;
+}
+
+// Daily quotes interfaces
+interface DailyQuote {
+  id: number;
+  quote: string;
+  status: string;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+interface DailyQuotesResponse {
+  success: boolean;
+  data: DailyQuote[];
+}
+
 // Leave interfaces
 interface LeaveStudent {
   id: number;
@@ -536,6 +566,8 @@ export const apiSlice = createApi({
     "Dashboard",
     "Notifications",
     "Tickets",
+    "Suggestions",
+    "DailyQuotes",
     "Leaves",
     "LeaveReasons",
   ],
@@ -859,6 +891,28 @@ export const apiSlice = createApi({
       providesTags: ["Tickets"],
     }),
 
+    // Create suggestion
+    createSuggestion: builder.mutation<
+      CreateSuggestionResponse,
+      { student_id: number; suggesstion: string }
+    >({
+      query: (data) => ({
+        url: "/suggestions",
+        method: "POST",
+        body: data,
+      }),
+      invalidatesTags: ["Suggestions"],
+    }),
+
+    // Get daily quotes
+    getDailyQuotes: builder.query<DailyQuotesResponse, void>({
+      query: () => ({
+        url: "/daily-quotes",
+        method: "GET",
+      }),
+      providesTags: ["DailyQuotes"],
+    }),
+
     // Get student leaves
     getStudentLeaves: builder.query<
       LeaveListResponse,
@@ -952,6 +1006,12 @@ export const {
   // Tickets hooks
   useCreateTicketMutation,
   useGetTicketListQuery,
+
+  // Suggestions hooks
+  useCreateSuggestionMutation,
+
+  // Daily quotes hooks
+  useGetDailyQuotesQuery,
 
   // Leaves hooks
   useGetStudentLeavesQuery,

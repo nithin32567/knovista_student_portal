@@ -5,6 +5,7 @@ import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import logo from "../../assets/knovista.png";
 import CreateTicketModal from "../../components/CreateTicketModal";
+import AddSuggestionModal from "../../components/AddSuggestionModal";
 
 const TechnicalAssistancePage = () => {
   const { user } = useSelector((state: RootState) => state.auth);
@@ -19,6 +20,7 @@ const TechnicalAssistancePage = () => {
   );
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [isTicketModalOpen, setIsTicketModalOpen] = useState(false);
+  const [isSuggestionModalOpen, setIsSuggestionModalOpen] = useState(false);
 
   // Check for reduced motion preference
   useEffect(() => {
@@ -162,6 +164,7 @@ const TechnicalAssistancePage = () => {
               Create Ticket
             </button>
             <button
+              onClick={() => setIsSuggestionModalOpen(true)}
               className={`
               bg-primary-600 hover:bg-primary-800 border border-primary-500 text-white px-4 py-2 rounded-lg font-medium
               flex items-center justify-center
@@ -372,6 +375,13 @@ const TechnicalAssistancePage = () => {
       <CreateTicketModal
         isOpen={isTicketModalOpen}
         onClose={() => setIsTicketModalOpen(false)}
+        studentId={studentId}
+      />
+
+      {/* Add Suggestion Modal */}
+      <AddSuggestionModal
+        isOpen={isSuggestionModalOpen}
+        onClose={() => setIsSuggestionModalOpen(false)}
         studentId={studentId}
       />
     </div>
