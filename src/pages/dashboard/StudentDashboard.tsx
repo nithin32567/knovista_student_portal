@@ -1,8 +1,11 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import type { RootState } from "../../store/store";
-import { useGetStudentDashboardQuery } from "../../store/api/apiSlice";
+import {
+  useGetStudentDashboardQuery,
+  useGetDailyQuotesQuery,
+} from "../../store/api/apiSlice";
 import CreateLeaveRequestModal from "../../components/CreateLeaveRequestModal";
 
 const StudentDashboard: React.FC = () => {
@@ -13,9 +16,23 @@ const StudentDashboard: React.FC = () => {
   const { data: dashboardData, isLoading: isLoadingDashboard } =
     useGetStudentDashboardQuery({ student_id: studentId });
 
+  const { data: dailyQuotesData, isLoading: isLoadingQuotes } =
+    useGetDailyQuotesQuery();
+
   const [isVisible, setIsVisible] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [isLeaveModalOpen, setIsLeaveModalOpen] = useState(false);
+
+  // Select a random quote from the daily quotes
+  const todaysQuote = useMemo(() => {
+    if (dailyQuotesData?.data && dailyQuotesData.data.length > 0) {
+      const randomIndex = Math.floor(
+        Math.random() * dailyQuotesData.data.length
+      );
+      return dailyQuotesData.data[randomIndex].quote;
+    }
+    return "Stay focused and keep learning!";
+  }, [dailyQuotesData]);
 
   // Get time-based greeting
   const getGreeting = () => {
@@ -56,7 +73,7 @@ const StudentDashboard: React.FC = () => {
     return `${baseClasses} ${animatedClasses}`;
   };
 
-  if (isLoadingDashboard) {
+  if (isLoadingDashboard || isLoadingQuotes) {
     return (
       <div className="bg-gray-50 min-h-screen flex items-center justify-center">
         <div className="text-center">
@@ -486,26 +503,9 @@ const StudentDashboard: React.FC = () => {
                 Today's Quote
               </span>
               <div className="flex items-start space-x-2">
-                <svg
-                  className={`w-6 h-6 text-primary-700 mt-1 flex-shrink-0 ${getAnimationClasses(
-                    "transition-transform duration-200",
-                    "group-hover:scale-110"
-                  )}`}
-                  fill="none"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    d="M9 17a4 4 0 01-4-4V7a4 4 0 014-4h6a4 4 0 014 4v6a4 4 0 01-4 4H9z"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
                 <div>
                   <p className="text-primary-700 font-medium text-sm leading-relaxed">
-                    {dashboardData?.data?.todays_quote ||
-                      "Stay focused and keep learning!"}
+                    {todaysQuote}
                   </p>
                 </div>
               </div>
