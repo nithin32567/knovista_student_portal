@@ -775,7 +775,7 @@ export const apiSlice = createApi({
 
     getDyntubeVideo: builder.query<DyntubeVideoResponse, { video_id: string }>({
       query: ({ video_id }) => ({
-        url: "https://demo.webarcsoftware.com/dyntube.php", // Your Dyntube API endpoint
+        url: "https://api.knovistatech.in/dyntube.php", // Your Dyntube API endpoint
         method: "POST",
         body: { video_id },
       }),
