@@ -409,9 +409,18 @@ interface TicketListResponse {
 }
 
 // Suggestion interfaces
+interface SuggestionStudent {
+  id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  mobile_no: string;
+}
+
 interface Suggestion {
   id: number;
   student_id: number;
+  student?: SuggestionStudent | null;
   suggesstion: string;
   status: string;
   created_at: string;
@@ -422,6 +431,11 @@ interface CreateSuggestionResponse {
   success: boolean;
   message: string;
   data: Suggestion;
+}
+
+interface SuggestionListResponse {
+  success: boolean;
+  data: Suggestion[];
 }
 
 // Daily quotes interfaces
@@ -904,6 +918,24 @@ export const apiSlice = createApi({
       invalidatesTags: ["Suggestions"],
     }),
 
+    // Get suggestions
+    getSuggestions: builder.query<
+      SuggestionListResponse,
+      { student_id: number; keyword?: string }
+    >({
+      query: ({ student_id, keyword }) => {
+        const params = new URLSearchParams();
+        params.append("student_id", student_id.toString());
+        if (keyword) params.append("keyword", keyword);
+
+        return {
+          url: `/suggestions?${params.toString()}`,
+          method: "GET",
+        };
+      },
+      providesTags: ["Suggestions"],
+    }),
+
     // Get daily quotes
     getDailyQuotes: builder.query<DailyQuotesResponse, void>({
       query: () => ({
@@ -1009,6 +1041,7 @@ export const {
 
   // Suggestions hooks
   useCreateSuggestionMutation,
+  useGetSuggestionsQuery,
 
   // Daily quotes hooks
   useGetDailyQuotesQuery,
