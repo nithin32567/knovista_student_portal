@@ -438,6 +438,40 @@ interface SuggestionListResponse {
   data: Suggestion[];
 }
 
+// Program extension interfaces
+interface ProgramExtensionStudent {
+  id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  mobile_no: string;
+}
+
+interface ProgramExtensionBatch {
+  id: number;
+  name: string;
+}
+
+interface ProgramExtension {
+  id: number;
+  student: ProgramExtensionStudent;
+  batch: ProgramExtensionBatch;
+  status: string;
+  created_at: string;
+  updated_at: string;
+}
+
+interface CreateProgramExtensionResponse {
+  success: boolean;
+  message: string;
+  data: ProgramExtension;
+}
+
+interface ProgramExtensionListResponse {
+  success: boolean;
+  data: ProgramExtension[];
+}
+
 // Daily quotes interfaces
 interface DailyQuote {
   id: number;
@@ -581,6 +615,7 @@ export const apiSlice = createApi({
     "Notifications",
     "Tickets",
     "Suggestions",
+    "ProgramExtensions",
     "DailyQuotes",
     "Leaves",
     "LeaveReasons",
@@ -936,6 +971,36 @@ export const apiSlice = createApi({
       providesTags: ["Suggestions"],
     }),
 
+    // Create program extension
+    createProgramExtension: builder.mutation<
+      CreateProgramExtensionResponse,
+      { batch_id: number }
+    >({
+      query: (data) => ({
+        url: "/program-extensions",
+        method: "POST",
+        body: data,
+      }),
+      invalidatesTags: ["ProgramExtensions"],
+    }),
+
+    // Get program extensions
+    getProgramExtensions: builder.query<
+      ProgramExtensionListResponse,
+      { student_id: number }
+    >({
+      query: ({ student_id }) => {
+        const params = new URLSearchParams();
+        params.append("student_id", student_id.toString());
+
+        return {
+          url: `/student/program-extensions?${params.toString()}`,
+          method: "GET",
+        };
+      },
+      providesTags: ["ProgramExtensions"],
+    }),
+
     // Get daily quotes
     getDailyQuotes: builder.query<DailyQuotesResponse, void>({
       query: () => ({
@@ -1042,6 +1107,10 @@ export const {
   // Suggestions hooks
   useCreateSuggestionMutation,
   useGetSuggestionsQuery,
+
+  // Program extension hooks
+  useCreateProgramExtensionMutation,
+  useGetProgramExtensionsQuery,
 
   // Daily quotes hooks
   useGetDailyQuotesQuery,

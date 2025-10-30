@@ -7,6 +7,7 @@ import {
   useGetDailyQuotesQuery,
 } from "../../store/api/apiSlice";
 import CreateLeaveRequestModal from "../../components/CreateLeaveRequestModal";
+import RequestExtensionModal from "../../components/RequestExtensionModal";
 
 const StudentDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -22,6 +23,7 @@ const StudentDashboard: React.FC = () => {
   const [isVisible, setIsVisible] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [isLeaveModalOpen, setIsLeaveModalOpen] = useState(false);
+  const [isExtensionModalOpen, setIsExtensionModalOpen] = useState(false);
 
   // Select a random quote from the daily quotes
   const todaysQuote = useMemo(() => {
@@ -257,7 +259,7 @@ const StudentDashboard: React.FC = () => {
               title: "Internship Extension",
               action: "Create Request",
               hasValue: false,
-              onClick: () => {},
+              onClick: () => setIsExtensionModalOpen(true),
             },
             {
               icon: (
@@ -534,11 +536,15 @@ const StudentDashboard: React.FC = () => {
           </div>
         </div>
       </main>
-
       {/* Create Leave Request Modal */}
       <CreateLeaveRequestModal
         isOpen={isLeaveModalOpen}
         onClose={() => setIsLeaveModalOpen(false)}
+        studentId={studentId}
+      />
+      <RequestExtensionModal
+        isOpen={isExtensionModalOpen}
+        onClose={() => setIsExtensionModalOpen(false)}
         studentId={studentId}
       />
     </div>

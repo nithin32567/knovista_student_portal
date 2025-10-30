@@ -7,15 +7,18 @@ import {
   Lightbulb,
   Plus,
   Search,
+  Clock,
 } from "lucide-react";
 import {
   useGetTicketListQuery,
   useGetSuggestionsQuery,
+  useGetProgramExtensionsQuery,
 } from "../../store/api/apiSlice";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import CreateTicketModal from "../../components/CreateTicketModal";
 import AddSuggestionModal from "../../components/AddSuggestionModal";
+import RequestExtensionModal from "../../components/RequestExtensionModal";
 
 const QueriesPage = () => {
   const { user } = useSelector((state: RootState) => state.auth);
@@ -29,13 +32,14 @@ const QueriesPage = () => {
 
   const [isLoaded, setIsLoaded] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-  const [activeTab, setActiveTab] = useState<"tickets" | "suggestions">(
-    "tickets"
-  );
+  const [activeTab, setActiveTab] = useState<
+    "tickets" | "suggestions" | "extensions"
+  >("tickets");
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
   const [isTicketModalOpen, setIsTicketModalOpen] = useState(false);
   const [isSuggestionModalOpen, setIsSuggestionModalOpen] = useState(false);
+  const [isExtensionModalOpen, setIsExtensionModalOpen] = useState(false);
 
   useEffect(() => {
     const handler = setTimeout(
@@ -81,6 +85,12 @@ const QueriesPage = () => {
     isLoading: isLoadingSuggestions,
     isFetching: isFetchingSuggestions,
   } = useGetSuggestionsQuery(suggestionQueryArgs);
+
+  const {
+    data: extensionsData,
+    isLoading: isLoadingExtensions,
+    isFetching: isFetchingExtensions,
+  } = useGetProgramExtensionsQuery({ student_id: studentId });
 
   const getAnimationClasses = (
     baseClasses: string,
@@ -144,6 +154,37 @@ const QueriesPage = () => {
     }
   };
 
+  const getExtensionStatusStyles = (status: string | null | undefined) => {
+    const normalized = normalizeStatus(status);
+    switch (normalized) {
+      case "new":
+      case "pending":
+      case "in review":
+        return "bg-blue-100 text-blue-700";
+      case "approved":
+      case "accepted":
+      case "granted":
+        return "bg-green-100 text-green-700";
+      case "rejected":
+      case "declined":
+      case "denied":
+        return "bg-red-100 text-red-700";
+      default:
+        return "bg-gray-200 text-gray-700";
+    }
+  };
+
+  const formatDateValue = (value: string | null | undefined) => {
+    if (!value) return "Date unavailable";
+    const parsed = new Date(value);
+    if (Number.isNaN(parsed.getTime())) return "Date unavailable";
+    return parsed.toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
+  };
+
   const ticketsStats = useMemo(() => {
     const list = ticketsData?.data ?? [];
     const open = list.filter((ticket) => {
@@ -181,6 +222,56 @@ const QueriesPage = () => {
   }, [ticketsData, activeTab, debouncedSearchTerm]);
 
   const suggestions = suggestionsData?.data ?? [];
+  const extensions = extensionsData?.data ?? [];
+
+  const extensionStats = useMemo(() => {
+    const pending = extensions.filter((extension) => {
+      const status = normalizeStatus(extension.status);
+      return (
+        status === "new" ||
+        status === "pending" ||
+        status === "in review" ||
+        status === "under review"
+      );
+    }).length;
+    const approved = extensions.filter((extension) => {
+      const status = normalizeStatus(extension.status);
+      return (
+        status === "approved" ||
+        status === "accepted" ||
+        status === "granted" ||
+        status === "completed"
+      );
+    }).length;
+
+    return {
+      total: extensions.length,
+      pending,
+      approved,
+    };
+  }, [extensions]);
+
+  const filteredExtensions = useMemo(() => {
+    if (activeTab !== "extensions") return extensions;
+    if (!debouncedSearchTerm) return extensions;
+
+    const term = debouncedSearchTerm.toLowerCase();
+    return extensions.filter((extension) => {
+      const batchName = extension.batch?.name?.toLowerCase() ?? "";
+      const status = extension.status?.toLowerCase() ?? "";
+      const studentName = extension.student
+        ? `${extension.student.first_name ?? ""} ${
+            extension.student.last_name ?? ""
+          }`.toLowerCase()
+        : "";
+
+      return (
+        batchName.includes(term) ||
+        status.includes(term) ||
+        studentName.includes(term)
+      );
+    });
+  }, [extensions, activeTab, debouncedSearchTerm]);
 
   const latestSuggestionDate = useMemo(() => {
     if (!suggestions.length) return null;
@@ -209,11 +300,20 @@ const QueriesPage = () => {
   }, [latestSuggestionDate]);
 
   const isInitialLoading =
-    activeTab === "tickets" ? isLoadingTickets : isLoadingSuggestions;
+    activeTab === "tickets"
+      ? isLoadingTickets
+      : activeTab === "suggestions"
+      ? isLoadingSuggestions
+      : isLoadingExtensions;
 
   const suggestionsCount = suggestions.length;
+  const extensionsCount = extensions.length;
   const resultsCount =
-    activeTab === "tickets" ? filteredTickets.length : suggestionsCount;
+    activeTab === "tickets"
+      ? filteredTickets.length
+      : activeTab === "suggestions"
+      ? suggestionsCount
+      : filteredExtensions.length;
   const hasSearchTerm = debouncedSearchTerm.length > 0;
 
   return (
@@ -286,6 +386,23 @@ const QueriesPage = () => {
               />
               Add Suggestion
             </button>
+            <button
+              type="button"
+              onClick={() => setIsExtensionModalOpen(true)}
+              className={getAnimationClasses(
+                "group inline-flex items-center justify-center gap-2 bg-white text-primary-700 px-4 py-2 rounded-lg font-medium transition-all duration-200 border border-primary-200",
+                "hover:bg-primary-50 hover:shadow-lg hover:scale-[1.02] active:scale-95"
+              )}
+            >
+              <Clock
+                size={16}
+                className={getAnimationClasses(
+                  "",
+                  "transition-transform duration-200 group-hover:-rotate-6"
+                )}
+              />
+              Request Extension
+            </button>
           </div>
         </div>
       </div>
@@ -293,7 +410,7 @@ const QueriesPage = () => {
       {/* Content */}
       <div className="max-w-7xl mx-auto px-4 py-8 space-y-8">
         {/* Highlight cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           <div className="bg-white border border-gray-200 rounded-2xl p-6 flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">Support Tickets</p>
@@ -337,6 +454,35 @@ const QueriesPage = () => {
               <Lightbulb size={28} />
             </div>
           </div>
+          <div className="bg-white border border-gray-200 rounded-2xl p-6 flex items-center justify-between">
+            <div>
+              <p className="text-sm text-gray-500">Extension Requests</p>
+              <p className="text-3xl font-semibold text-gray-900 mt-1">
+                {isLoadingExtensions && !extensionsData
+                  ? "..."
+                  : extensionStats.total}
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-gray-500">
+                <span className="flex items-center gap-2">
+                  <span className="inline-block h-2 w-2 rounded-full bg-blue-500" />
+                  Pending:{" "}
+                  {isLoadingExtensions && !extensionsData
+                    ? "..."
+                    : extensionStats.pending}
+                </span>
+                <span className="flex items-center gap-2">
+                  <span className="inline-block h-2 w-2 rounded-full bg-green-500" />
+                  Approved:{" "}
+                  {isLoadingExtensions && !extensionsData
+                    ? "..."
+                    : extensionStats.approved}
+                </span>
+              </div>
+            </div>
+            <div className="bg-primary-100 text-primary-700 p-3 rounded-xl">
+              <Clock size={28} />
+            </div>
+          </div>
         </div>
 
         {/* Tabbed content */}
@@ -359,6 +505,14 @@ const QueriesPage = () => {
                     isLoadingSuggestions && !suggestionsData
                       ? "..."
                       : suggestionsCount.toString(),
+                },
+                {
+                  id: "extensions" as const,
+                  label: "Extensions",
+                  count:
+                    isLoadingExtensions && !extensionsData
+                      ? "..."
+                      : extensionsCount.toString(),
                 },
               ].map((tab) => (
                 <button
@@ -396,7 +550,9 @@ const QueriesPage = () => {
                 placeholder={
                   activeTab === "tickets"
                     ? "Search tickets..."
-                    : "Search suggestions..."
+                    : activeTab === "suggestions"
+                    ? "Search suggestions..."
+                    : "Search extension requests..."
                 }
                 className="w-full pl-10 pr-16 py-2 rounded-lg border border-gray-200 focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm text-gray-700 outline-none transition-all"
               />
@@ -426,7 +582,9 @@ const QueriesPage = () => {
                 <p className="mt-4 text-gray-600">
                   {activeTab === "tickets"
                     ? "Loading tickets..."
-                    : "Loading suggestions..."}
+                    : activeTab === "suggestions"
+                    ? "Loading suggestions..."
+                    : "Loading extension requests..."}
                 </p>
               </div>
             ) : activeTab === "tickets" ? (
@@ -605,11 +763,116 @@ const QueriesPage = () => {
                   </button>
                 </div>
               )
-            ) : suggestionsCount > 0 ? (
+            ) : activeTab === "suggestions" ? (
+              suggestionsCount > 0 ? (
+                <div className="space-y-4">
+                  {suggestions.map((suggestion, index) => (
+                    <div
+                      key={suggestion.id}
+                      className={`
+                        bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden
+                        ${getAnimationClasses(
+                          "transition-all duration-300",
+                          `hover:shadow-md ${
+                            isLoaded
+                              ? "translate-y-0 opacity-100"
+                              : "translate-y-6 opacity-0"
+                          }`
+                        )}
+                      `}
+                      style={{
+                        transitionDelay: prefersReducedMotion
+                          ? "0ms"
+                          : `${200 + index * 100}ms`,
+                      }}
+                    >
+                      <div className="p-6">
+                        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                          <div className="flex-1">
+                            <div className="flex items-start gap-3">
+                              <div className="bg-orange-100 p-2 rounded-lg">
+                                <Lightbulb className="text-orange-600" size={20} />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <h3 className="text-lg font-semibold text-gray-900 mb-1">
+                                  Suggestion #{suggestion.id}
+                                </h3>
+                                {suggestion.student && (
+                                  <p className="text-xs text-gray-500">
+                                    {suggestion.student.first_name}{" "}
+                                    {suggestion.student.last_name}
+                                    {suggestion.student.email
+                                      ? ` • ${suggestion.student.email}`
+                                      : ""}
+                                  </p>
+                                )}
+                                <p className="mt-3 text-sm text-gray-700 whitespace-pre-line">
+                                  {suggestion.suggesstion}
+                                </p>
+                                <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-gray-500">
+                                  <div className="flex items-center gap-1">
+                                    <Calendar size={14} />
+                                    <span>
+                                      {suggestion.created_at
+                                        ? new Date(
+                                            suggestion.created_at
+                                          ).toLocaleDateString("en-US", {
+                                            year: "numeric",
+                                            month: "short",
+                                            day: "numeric",
+                                          })
+                                        : "Date unavailable"}
+                                    </span>
+                                  </div>
+                                  <div className="flex items-center gap-1">
+                                    <FileText size={14} />
+                                    <span>Status</span>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex flex-col items-end gap-2">
+                            <span
+                              className={`px-3 py-1 rounded-full text-xs font-medium ${getSuggestionStatusStyles(
+                                suggestion.status
+                              )}`}
+                            >
+                              {formatStatusLabel(suggestion.status)}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="bg-white rounded-xl border border-dashed border-gray-200 p-12 text-center">
+                  <div className="bg-orange-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Lightbulb className="text-orange-500" size={32} />
+                  </div>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                    No Suggestions Yet
+                  </h3>
+                  <p className="text-gray-600 mb-6">
+                    Share your ideas and suggestions to help us build a better
+                    experience for you.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setIsSuggestionModalOpen(true)}
+                    className="inline-flex items-center gap-2 bg-orange-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-orange-600 transition-colors"
+                  >
+                    <Plus size={14} />
+                    Add your first suggestion
+                  </button>
+                </div>
+              )
+            ) : filteredExtensions.length > 0 ? (
               <div className="space-y-4">
-                {suggestions.map((suggestion, index) => (
+                {filteredExtensions.map((extension, index) => (
                   <div
-                    key={suggestion.id}
+                    key={extension.id}
                     className={`
                       bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden
                       ${getAnimationClasses(
@@ -631,55 +894,52 @@ const QueriesPage = () => {
                       <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                         <div className="flex-1">
                           <div className="flex items-start gap-3">
-                            <div className="bg-orange-100 p-2 rounded-lg">
-                              <Lightbulb className="text-orange-600" size={20} />
+                            <div className="bg-primary-100 p-2 rounded-lg">
+                              <Clock className="text-primary-700" size={20} />
                             </div>
                             <div className="flex-1 min-w-0">
                               <h3 className="text-lg font-semibold text-gray-900 mb-1">
-                                Suggestion #{suggestion.id}
+                                {extension.batch?.name ||
+                                  `Batch #${extension.batch?.id ?? extension.id}`}
                               </h3>
-                              {suggestion.student && (
+                              {extension.student && (
                                 <p className="text-xs text-gray-500">
-                                  {suggestion.student.first_name}{" "}
-                                  {suggestion.student.last_name}
-                                  {suggestion.student.email
-                                    ? ` • ${suggestion.student.email}`
+                                  Requested by {extension.student.first_name}{" "}
+                                  {extension.student.last_name}
+                                  {extension.student.email
+                                    ? ` • ${extension.student.email}`
                                     : ""}
                                 </p>
                               )}
-                              <p className="mt-3 text-sm text-gray-700 whitespace-pre-line">
-                                {suggestion.suggesstion}
-                              </p>
                               <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-gray-500">
                                 <div className="flex items-center gap-1">
                                   <Calendar size={14} />
                                   <span>
-                                    {suggestion.created_at
-                                      ? new Date(
-                                          suggestion.created_at
-                                        ).toLocaleDateString("en-US", {
-                                          year: "numeric",
-                                          month: "short",
-                                          day: "numeric",
-                                        })
-                                      : "Date unavailable"}
+                                    Requested on{" "}
+                                    {formatDateValue(extension.created_at)}
                                   </span>
                                 </div>
-                                <div className="flex items-center gap-1">
-                                  <FileText size={14} />
-                                  <span>Status</span>
-                                </div>
+                                {extension.updated_at &&
+                                extension.updated_at !== extension.created_at ? (
+                                  <div className="flex items-center gap-1">
+                                    <Clock size={14} />
+                                    <span>
+                                      Updated on{" "}
+                                      {formatDateValue(extension.updated_at)}
+                                    </span>
+                                  </div>
+                                ) : null}
                               </div>
                             </div>
                           </div>
                         </div>
                         <div className="flex flex-col items-end gap-2">
                           <span
-                            className={`px-3 py-1 rounded-full text-xs font-medium ${getSuggestionStatusStyles(
-                              suggestion.status
+                            className={`px-3 py-1 rounded-full text-xs font-medium ${getExtensionStatusStyles(
+                              extension.status
                             )}`}
                           >
-                            {formatStatusLabel(suggestion.status)}
+                            {formatStatusLabel(extension.status)}
                           </span>
                         </div>
                       </div>
@@ -689,29 +949,30 @@ const QueriesPage = () => {
               </div>
             ) : (
               <div className="bg-white rounded-xl border border-dashed border-gray-200 p-12 text-center">
-                <div className="bg-orange-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Lightbulb className="text-orange-500" size={32} />
+                <div className="bg-primary-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Clock className="text-primary-600" size={32} />
                 </div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                  No Suggestions Yet
+                  No Extension Requests Yet
                 </h3>
                 <p className="text-gray-600 mb-6">
-                  Share your ideas and suggestions to help us build a better
-                  experience for you.
+                  Need additional time to complete your program? Submit an
+                  extension request.
                 </p>
                 <button
                   type="button"
-                  onClick={() => setIsSuggestionModalOpen(true)}
-                  className="inline-flex items-center gap-2 bg-orange-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-orange-600 transition-colors"
+                  onClick={() => setIsExtensionModalOpen(true)}
+                  className="inline-flex items-center gap-2 bg-primary-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-700 transition-colors"
                 >
                   <Plus size={14} />
-                  Add your first suggestion
+                  Request extension
                 </button>
               </div>
             )}
 
             {(isFetchingTickets && activeTab === "tickets") ||
-            (isFetchingSuggestions && activeTab === "suggestions") ? (
+            (isFetchingSuggestions && activeTab === "suggestions") ||
+            (isFetchingExtensions && activeTab === "extensions") ? (
               <div className="mt-8 text-center text-xs text-gray-400">
                 Refreshing {activeTab}...
               </div>
@@ -729,6 +990,12 @@ const QueriesPage = () => {
       <AddSuggestionModal
         isOpen={isSuggestionModalOpen}
         onClose={() => setIsSuggestionModalOpen(false)}
+        studentId={studentId}
+      />
+
+      <RequestExtensionModal
+        isOpen={isExtensionModalOpen}
+        onClose={() => setIsExtensionModalOpen(false)}
         studentId={studentId}
       />
     </div>
