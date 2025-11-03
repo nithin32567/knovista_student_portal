@@ -163,6 +163,16 @@ const InternshipDetailsPage = () => {
     }
   };
 
+  const isCourseActive = (section: { expected_start_date: string | number | Date; expected_end_date: string | number | Date; }) => {
+    if (!section?.expected_start_date || !section?.expected_end_date) return false;
+
+    const today = new Date();
+    const start = new Date(section.expected_start_date);
+    const end = new Date(section.expected_end_date);
+
+    return today >= start && today <= end;
+  };
+
   const getModuleStatusColor = (status: string) => {
     switch (status) {
       case "active":
@@ -367,8 +377,41 @@ const InternshipDetailsPage = () => {
 
   // Helper function to render the appropriate content based on topic type
   const renderTopicContent = () => {
-    if (!selectedTopic) return null;
+  if (!selectedTopic) return null;
 
+    const courseActive = courseData?.data?.section
+      ? isCourseActive(courseData.data.section)
+      : false;
+
+    if (!courseActive) {
+      // Course is not active — show locked notice
+      return (
+        <div className="p-10 text-center bg-gray-50 border rounded-lg">
+          <Lock className="w-10 h-10 text-gray-500 mx-auto mb-4" />
+          <h3 className="text-lg font-semibold text-gray-800 mb-2">
+            Course Not Active
+          </h3>
+          <p className="text-gray-600">
+            This content is unavailable because the course is currently{" "}
+            {new Date() < new Date(courseData?.data?.section?.expected_start_date ?? "")
+              ? "not yet started."
+              : "already ended."}
+          </p>
+          <p className="text-sm text-gray-500 mt-3">
+            Course period:{" "}
+           {courseData?.data?.section?.expected_start_date
+              ? new Date(courseData.data.section.expected_start_date).toLocaleDateString("en-GB")
+              : "N/A"}
+            –{" "}
+            {courseData?.data?.section?.expected_end_date
+              ? new Date(courseData.data.section.expected_end_date).toLocaleDateString("en-GB")
+              : "N/A"}
+          </p>
+        </div>
+      );
+    }
+
+    // ✅ Course is active — render the normal topic content
     switch (selectedTopic.type) {
       case "Video":
         return (
@@ -731,31 +774,39 @@ const InternshipDetailsPage = () => {
 
                   {/* Topics List */}
                   {expandedModules.includes(moduleIndex) && (
-                    <div className="bg-gray-50/30">
-                      {module.topics.map((topic, topicIndex) => (
+                  <div className="bg-gray-50/30">
+                    {module.topics.map((topic, topicIndex) => {
+                      const courseActive = isCourseActive(courseData.data.section);
+                      const topicAccessible = canAccessTopic(
+                        module.student_module_status,
+                        topic.student_topic_status
+                      );
+
+                      // Allow click only if both course is active and topic accessible
+                      const isClickable = courseActive && topicAccessible;
+
+                      return (
                         <div
                           key={topicIndex}
-                          className={`px-3 sm:px-4 py-3 border-l-2 hover:bg-gray-100/50 transition-all duration-200 cursor-pointer ${
-                            canAccessTopic(
-                              module.student_module_status,
-                              topic.student_topic_status
-                            )
-                              ? "border-primary-300 hover:border-primary-400"
-                              : "border-gray-300 cursor-not-allowed opacity-60"
+                          className={`px-3 sm:px-4 py-3 border-l-2 hover:bg-gray-100/50 transition-all duration-200 ${
+                            isClickable
+                              ? "cursor-pointer border-primary-300 hover:border-primary-400"
+                              : "cursor-not-allowed border-gray-300 opacity-60"
                           } ${
                             selectedTopic?.name === topic.name
                               ? "bg-primary-50/30 border-primary-500"
                               : ""
                           }`}
-                          onClick={() =>
-                            handleTopicClick(
-                              topic,
-                              module.student_module_status
-                            )
-                          }
+                          onClick={() => {
+                            if (isClickable) {
+                              handleTopicClick(topic, module.student_module_status);
+                            }
+                          }}
                         >
+                          {/* Debug info if needed */}
+
                           <div className="flex items-start space-x-3">
-                            {/* 16:9 Thumbnail with overlay badge */}
+                            {/* 16:9 Thumbnail */}
                             <div className="relative w-20 h-12 sm:w-24 sm:h-14 bg-gray-300 rounded-md overflow-hidden flex-shrink-0 group">
                               {topic.cover_image ? (
                                 <>
@@ -764,7 +815,6 @@ const InternshipDetailsPage = () => {
                                     alt={topic.name}
                                     className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-105"
                                   />
-                                  {/* Overlay gradient for better icon visibility */}
                                   <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
                                 </>
                               ) : (
@@ -779,7 +829,7 @@ const InternshipDetailsPage = () => {
                                 </div>
                               )}
 
-                              {/* Type indicator badge - bottom right corner */}
+                              {/* Type badge */}
                               <div className="absolute bottom-1 right-1 bg-black/70 backdrop-blur-sm rounded px-1.5 py-0.5 flex items-center space-x-1">
                                 {topic.type === "Video" ? (
                                   <Play className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white fill-white" />
@@ -791,17 +841,14 @@ const InternshipDetailsPage = () => {
                               </div>
 
                               {/* Locked overlay */}
-                              {!canAccessTopic(
-                                module.student_module_status,
-                                topic.student_topic_status
-                              ) && (
+                              {!isClickable && (
                                 <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
                                   <Lock className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                                 </div>
                               )}
                             </div>
 
-                            {/* Topic Info */}
+                            {/* Topic info */}
                             <div className="flex-1 min-w-0">
                               <h5 className="font-medium text-gray-900 text-sm leading-tight line-clamp-2 mb-1">
                                 {topic.name}
@@ -827,16 +874,15 @@ const InternshipDetailsPage = () => {
 
                             {/* Status indicator */}
                             <div className="flex-shrink-0 mt-1">
-                              {getTopicStatusIcon(
-                                topic.student_topic_status,
-                                topic.type
-                              )}
+                              {getTopicStatusIcon(topic.student_topic_status, topic.type)}
                             </div>
                           </div>
                         </div>
-                      ))}
-                    </div>
-                  )}
+                      );
+                    })}
+                  </div>
+                )}
+
                 </div>
               ))}
             </div>
