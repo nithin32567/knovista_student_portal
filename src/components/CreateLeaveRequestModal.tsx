@@ -30,6 +30,22 @@ const CreateLeaveRequestModal = ({
   const [createLeaveRequest, { isLoading, error }] =
     useCreateLeaveRequestMutation();
 
+  const [proofError, setProofError] = useState<string>("");
+
+  const closeModal = () =>{
+    setStartDate("");
+        setEndDate("");
+        setReasonId("");
+        setDescription("");
+        setProof(null);
+        setNoOfDays(1);
+        setProofError("")
+        if (fileInputRef.current) {
+          fileInputRef.current.value = "";
+        }
+        onClose();
+  }
+
   // Calculate number of days when dates change
   useEffect(() => {
     if (startDate && endDate) {
@@ -45,6 +61,7 @@ const CreateLeaveRequestModal = ({
     const files = e.target.files;
     if (files && files[0]) {
       const file = files[0];
+      setProofError("");
       // Validate file size (max 5MB)
       if (file.size > 5 * 1024 * 1024) {
         toast.error("File size should not exceed 5MB", {
@@ -66,7 +83,10 @@ const CreateLeaveRequestModal = ({
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
-    if (!startDate || !endDate || !reasonId || !description.trim()) {
+    if (!startDate || !endDate || !reasonId || !description.trim() || !proof) {
+      if (!proof) {
+        setProofError("Proof is required.");
+      }
       toast.error("Please fill in all required fields", {
         duration: 3000,
       });
@@ -96,6 +116,7 @@ const CreateLeaveRequestModal = ({
         setDescription("");
         setProof(null);
         setNoOfDays(1);
+        setProofError("")
         if (fileInputRef.current) {
           fileInputRef.current.value = "";
         }
@@ -120,7 +141,7 @@ const CreateLeaveRequestModal = ({
 
   return (
     <Transition appear show={isOpen} as={Fragment}>
-      <Dialog as="div" className="relative z-[9999]" onClose={onClose}>
+      <Dialog as="div" className="relative z-[9999]" onClose={closeModal}>
         <Transition.Child
           as={Fragment}
           enter="ease-out duration-300"
@@ -154,7 +175,7 @@ const CreateLeaveRequestModal = ({
                     Request Leave
                   </Dialog.Title>
                   <button
-                    onClick={onClose}
+                    onClick={closeModal}
                     className="text-white hover:bg-white hover:bg-opacity-20 rounded-full p-1 transition-colors flex-shrink-0"
                     type="button"
                   >
@@ -286,8 +307,7 @@ const CreateLeaveRequestModal = ({
                   {/* Proof Attachment */}
                   <div className="mb-6">
                     <label className="block text-xs sm:text-sm font-medium text-gray-700 mb-2">
-                      Proof{" "}
-                      <span className="text-gray-500 text-xs">(Optional)</span>
+                      Proof <span className="text-red-500">*</span>
                     </label>
 
                     {/* File Input */}
@@ -358,13 +378,17 @@ const CreateLeaveRequestModal = ({
                         </div>
                       </div>
                     )}
+                    {/* Error Message */}
+                    {proofError && (
+                      <p className="text-red-600 text-xs sm:text-sm mt-2">{proofError}</p>
+                    )}
                   </div>
 
                   {/* Action Buttons */}
                   <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 justify-end">
                     <button
                       type="button"
-                      onClick={onClose}
+                      onClick={closeModal}
                       className="w-full sm:w-auto px-4 sm:px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium text-sm sm:text-base"
                       disabled={isLoading}
                     >
