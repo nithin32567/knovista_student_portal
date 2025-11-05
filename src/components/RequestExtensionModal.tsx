@@ -110,12 +110,28 @@ const RequestExtensionModal = ({
     event.preventDefault();
 
     if (selectedBatchId === null) {
-      toast.error(
-        "Please choose an internship batch to request an extension.",
-        {
-          duration: 3500,
-        }
-      );
+      toast.error("Please choose an internship batch to request an extension.", {
+        duration: 3500,
+      });
+      return;
+    }
+
+    const today = new Date();
+    const expectedEnd = selectedOption?.expectedEndDate
+      ? new Date(selectedOption.expectedEndDate)
+      : null;
+
+    if (!expectedEnd) {
+      toast.error("Expected end date is missing for the selected batch.", {
+        duration: 3500,
+      });
+      return;
+    }
+
+    if (today <= expectedEnd) {
+      toast.error("You can request an extension only after the internship end date.", {
+        duration: 4000,
+      });
       return;
     }
 
@@ -129,7 +145,13 @@ const RequestExtensionModal = ({
           duration: 3500,
           icon: "✅",
         });
-        onClose();
+
+        //  Optional: close modal slightly after showing toast
+        setTimeout(() => onClose(), 500);
+      } else {
+        toast.error("Something went wrong. Please try again.", {
+          duration: 4000,
+        });
       }
     } catch (submitError: any) {
       console.error("Failed to create program extension:", submitError);
