@@ -247,6 +247,13 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
                 {answers.map((answer, index) => {
                   const options = parseOptions(answer.options);
                   const isCorrect = answer.marks === 1;
+                  // Parse correct_answer JSON string once outside the map
+                  const correctAnswerObj = answer.correct_answer
+                    ? JSON.parse(answer.correct_answer)
+                    : {};
+
+                  // Parse correct_answer JSON string outside JSX once
+                  const correctAnswers = answer.correct_answer ? Object.values(JSON.parse(answer.correct_answer)) : [];
 
                   return (
                     <div
@@ -282,16 +289,33 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
                           const optionValue = value as string;
                           const isStudentAnswer = optionValue === answer.answer;
 
+                          // Check if current optionValue is one of the correct answers' values
+                          const isCorrectAnswer =
+                            Object.values(correctAnswerObj).includes(
+                              optionValue
+                            );
+
+                          let borderClass = "border-gray-200";
+                          let bgClass = "bg-white";
+                          let labelClass = "";
+
+                          // Correct answer always green
+                          if (isCorrectAnswer) {
+                            borderClass = "border-green-400";
+                            bgClass = "bg-green-100/30";
+                            labelClass = "bg-green-200 text-green-800";
+                          }
+                          // Student answer but wrong — red
+                          else if (isStudentAnswer && !isCorrectAnswer) {
+                            borderClass = "border-red-400";
+                            bgClass = "bg-red-100/30";
+                            labelClass = "bg-red-200 text-red-800";
+                          }
+
                           return (
                             <div
                               key={key}
-                              className={`p-3 rounded-lg border ${
-                                isStudentAnswer && isCorrect
-                                  ? "border-green-400 bg-green-100/30"
-                                  : isStudentAnswer && !isCorrect
-                                  ? "border-red-400 bg-red-100/30"
-                                  : "border-gray-200 bg-white"
-                              }`}
+                              className={`p-3 rounded-lg border ${borderClass} ${bgClass}`}
                             >
                               <div className="flex items-center justify-between">
                                 <div className="flex items-center space-x-2">
@@ -304,13 +328,16 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
                                 </div>
                                 {isStudentAnswer && (
                                   <span
-                                    className={`text-xs font-medium px-2 py-1 rounded ${
-                                      isCorrect
-                                        ? "bg-green-200 text-green-800"
-                                        : "bg-red-200 text-red-800"
-                                    }`}
+                                    className={`text-xs font-medium px-2 py-1 rounded ${labelClass}`}
                                   >
                                     Your answer
+                                  </span>
+                                )}
+                                {isCorrectAnswer && (
+                                  <span
+                                    className={`text-xs font-medium px-2 py-1 rounded ${labelClass}`}
+                                  >
+                                    Correct Answer
                                   </span>
                                 )}
                               </div>
@@ -318,19 +345,26 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
                           );
                         })}
                       </div>
-
-                      {/* Show result message */}
-                      <div className="mt-4 ml-11">
-                        {isCorrect ? (
-                          <p className="text-sm text-green-700 font-medium">
-                            ✓ Correct answer!
-                          </p>
-                        ) : (
+                    {/* Show result message */}
+                    <div className="mt-4 ml-11">
+                      {isCorrect ? (
+                        <>
+                          <p className="text-sm text-green-700 font-medium">✓ Correct answer!</p>
+                          <div className="text-sm text-gray-700 font-medium flex justify-end">
+                            Correct answer{correctAnswers.length > 1 ? "s" : ""}: {correctAnswers.join(", ")}
+                          </div>
+                        </>
+                      ) : (
+                        <>
                           <p className="text-sm text-red-700 font-medium">
                             ✗ Incorrect. Your answer: {answer.answer}
                           </p>
-                        )}
-                      </div>
+                          <div className="text-sm text-gray-700 font-medium text-[10px] flex justify-end">
+                            Correct answer{correctAnswers.length > 1 ? "s" : ""}: {correctAnswers.join(", ")}
+                          </div>
+                        </>
+                      )}
+                    </div>
                     </div>
                   );
                 })}
@@ -498,7 +532,8 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
             </h2>
 
             <p className="text-gray-600 mb-6">
-              Your answers have been recorded. Please refresh the page to view your results and correct answers.
+              Your answers have been recorded. Please refresh the page to view
+              your results and correct answers.
             </p>
 
             <button
@@ -557,7 +592,8 @@ const MCQAssessment: React.FC<MCQAssessmentProps> = ({
               </h2>
 
               <p className="text-gray-600 mb-6">
-                Your assessment is being processed. Please check back in a few moments or refresh the page.
+                Your assessment is being processed. Please check back in a few
+                moments or refresh the page.
               </p>
 
               <button

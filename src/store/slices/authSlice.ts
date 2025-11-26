@@ -18,6 +18,16 @@ export interface User {
   date_of_birth?: string; // Added to match your API
 }
 
+interface Poster {
+  id: number;
+  title: string;
+  start_date: string;
+  end_date: string;
+  image: string;
+  status: string;
+}
+
+
 interface AuthState {
   user: User | null;
   token: string | null;
@@ -27,6 +37,7 @@ interface AuthState {
   rememberMe: boolean;
   isBlocked: boolean;
   blockedMessage: string | null;
+  posters: Poster[];
 }
 
 const initialState: AuthState = {
@@ -38,6 +49,7 @@ const initialState: AuthState = {
   rememberMe: false,
   isBlocked: false,
   blockedMessage: null,
+  posters: [],
 };
 
 const authSlice = createSlice({
@@ -51,7 +63,7 @@ const authSlice = createSlice({
     },
     loginSuccess: (
       state,
-      action: PayloadAction<{ user: User; token: string; rememberMe?: boolean }>
+      action: PayloadAction<{ user: User; token: string; rememberMe?: boolean; posters: Poster[] }>
     ) => {
       state.loading = false;
       state.user = action.payload.user;
@@ -59,6 +71,7 @@ const authSlice = createSlice({
       state.isAuthenticated = true;
       state.error = null;
       state.rememberMe = action.payload.rememberMe || false;
+      state.posters = action.payload.posters;
 
       // Store in localStorage if remember me is checked
       if (action.payload.rememberMe) {
@@ -181,6 +194,9 @@ const authSlice = createSlice({
       state.isBlocked = false;
       state.blockedMessage = null;
     },
+    clearPosters(state) {
+      state.posters = [];
+    },
   },
 });
 
@@ -198,6 +214,7 @@ export const {
   setLoading,
   blockUser,
   unblockUser,
+  clearPosters,
 } = authSlice.actions;
 
 export default authSlice.reducer;
