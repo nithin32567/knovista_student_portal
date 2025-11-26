@@ -30,6 +30,15 @@ interface Student {
 }
 
 // Login success response type
+interface Poster {
+  id: number;
+  title: string;
+  start_date: string;
+  end_date: string;
+  image: string;
+  status: string;
+}
+
 interface LoginSuccessResponse {
   success: true;
   message: string;
@@ -38,8 +47,10 @@ interface LoginSuccessResponse {
     token: string;
     token_type: string;
     expires_in: number;
+    posters: Poster[];
   };
 }
+
 
 // Forgot password response type
 interface ForgotPasswordResponse {
@@ -552,6 +563,32 @@ interface CreateLeaveResponse {
   };
 }
 
+export type ModulePerformanceStatus = "completed" | "active" | "new";
+
+export interface ModulePerformance {
+  student_section_module_id: number;
+  student_section_id: number;
+  status: ModulePerformanceStatus;
+  performance: string | null;
+  performance_description: string | null;
+  performance_created_by: number | null;
+  performance_created_at: string | null; // or Date if you parse it
+}
+
+export interface ModulePerformanceItem {
+  module_id: number;
+  module_name: string;
+  module_priority: number;
+  module_status: string; // or "Active" | "Inactive" if you have enum
+  performance: ModulePerformance | null;
+}
+
+export interface ModulePerformanceResponse {
+  success: boolean;
+  data: ModulePerformanceItem[];
+}
+
+
 // Get API base URL from environment variables with fallback
 const getApiBaseUrl = () => {
   const envUrl = import.meta.env.VITE_API_BASE_URL;
@@ -619,6 +656,7 @@ export const apiSlice = createApi({
     "DailyQuotes",
     "Leaves",
     "LeaveReasons",
+    "ModulePerformance",
   ],
   endpoints: (builder) => ({
     // Authentication endpoints
@@ -641,6 +679,25 @@ export const apiSlice = createApi({
         };
       },
     }),
+
+    loginStatus: builder.mutation<
+      { success: boolean; message?: string }, // Adjust response type as per your API
+      { student_id: string; login_type: "login" | "logout" }
+    >({
+      query: (payload) => ({
+        url: "/students/login-status",
+        method: "POST",
+        body: payload,
+      }),
+      transformErrorResponse: (response: any) => {
+        return {
+          status: response.status,
+          data: response.data as unknown,
+          message: response.data?.message || "Action failed",
+        };
+      },
+    }),
+
 
     // Updated forgot password endpoint
     forgotPassword: builder.mutation<ForgotPasswordResponse, { email: string }>(
@@ -788,6 +845,7 @@ export const apiSlice = createApi({
       {
         success: boolean;
         data: Array<{
+          correct_answer: string;
           assessment_id: number;
           question: string;
           options: string; // JSON string
@@ -1056,6 +1114,16 @@ export const apiSlice = createApi({
       }),
       invalidatesTags: ["Leaves"],
     }),
+
+    // Get program extensions
+  getModulePerformance: builder.query<ModulePerformanceResponse, { student_id: number }>({
+  query: ({ student_id }) => ({
+    url: `/students/${student_id}/module-performance`,
+    method: "GET",
+  }),
+  providesTags: ["ModulePerformance"],
+}),
+
   }),
 });
 
@@ -1119,4 +1187,10 @@ export const {
   useGetStudentLeavesQuery,
   useGetLeaveReasonsQuery,
   useCreateLeaveRequestMutation,
+
+  // Module performance
+  useGetModulePerformanceQuery,
+
+  // Login Status
+  useLoginStatusMutation,
 } = apiSlice;

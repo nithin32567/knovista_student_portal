@@ -19,6 +19,7 @@ import { logout } from "../../store/slices/authSlice";
 import {
   useGetStudentNotificationsQuery,
   useMarkNotificationsViewedMutation,
+  useLoginStatusMutation,
 } from "../../store/api/apiSlice";
 import Button from "../ui/Button";
 import logo from "../../assets/knovista.png";
@@ -50,6 +51,8 @@ const Header: React.FC<HeaderProps> = ({
   const [showNotifications, setShowNotifications] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
+  const [updateLoginStatus] = useLoginStatusMutation();
+
   // Fetch notifications from API with automatic polling
   const { data: notificationsData } = useGetStudentNotificationsQuery(
     { student_id: user?.id || 0 },
@@ -76,7 +79,17 @@ const Header: React.FC<HeaderProps> = ({
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      // Assuming you have current user ID stored in state or context
+      const student_id = String(user?.id);
+      if (student_id) {
+        await updateLoginStatus({ student_id, login_type: "logout" }).unwrap();
+      }
+    } catch (err) {
+      console.error("Failed to update logout status", err);
+    }
+
     dispatch(logout());
     navigate("/login");
   };
