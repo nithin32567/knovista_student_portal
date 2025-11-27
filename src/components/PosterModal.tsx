@@ -21,7 +21,6 @@ const PosterModal: React.FC<PosterModalProps> = ({ posters, onClose }) => {
     if (currentIndex + 1 < posters.length) {
       setCurrentIndex(currentIndex + 1);
     } else {
-      // No more posters to show, call parent's onClose callback
       onClose();
     }
   };
@@ -31,21 +30,29 @@ const PosterModal: React.FC<PosterModalProps> = ({ posters, onClose }) => {
   const currentPoster = posters[currentIndex];
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50">
-      <div className="relative bg-white rounded-lg max-w-lg w-full p-4 shadow-lg">
+    <div className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-[1000] p-4">
+      <div className="relative max-w-[95vw] max-h-[95vh] flex items-center justify-center">
+        {/* Minimal but highly visible close button */}
         <button
           onClick={handleClose}
-          aria-label="Close"
-          className="absolute top-3 right-3 w-10 h-10 flex items-center justify-center rounded-full bg-white text-gray-800 border border-gray-200 shadow-md hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-2xl"
+          aria-label="Next poster or close"
+          className="absolute top-3 right-3 w-12 h-12 flex items-center justify-center rounded-full 
+                     bg-white/90 backdrop-blur-sm text-gray-900 shadow-xl border-2 border-white/80
+                     hover:bg-white hover:shadow-2xl hover:scale-105 active:scale-95
+                     transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-white/60 z-20"
         >
-          &times;
+          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
+          </svg>
         </button>
+
+        {/* Poster Image - No container/border */}
         <img
           src={currentPoster.image}
           alt={currentPoster.title}
-          className="w-full h-auto max-h-[500px] rounded"
+          className="max-w-[95vw] max-h-[95vh] object-contain rounded-xl shadow-2xl"
+          loading="lazy"
         />
-        <h3 className="mt-4 text-center font-semibold">{currentPoster.title}</h3>
       </div>
     </div>
   );

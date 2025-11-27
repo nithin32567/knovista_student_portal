@@ -79,6 +79,25 @@ const Header: React.FC<HeaderProps> = ({
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  // Call loginStatus every 5 minutes after login
+  useEffect(() => {
+  if (!user?.id) return;
+
+  const student_id = String(user.id);
+
+  // Single immediate call on mount/user change
+  const callLoginStatus = () => {
+    updateLoginStatus({ student_id, login_type: "login" }).catch(console.error);
+  };
+
+  callLoginStatus(); // Call once immediately
+
+  // Set up interval for every 5 minutes
+  const intervalId = setInterval(callLoginStatus, 5 * 60 * 1000);
+
+  return () => clearInterval(intervalId);
+}, [user?.id, updateLoginStatus]); // Only depend on user.id and mutation
+
   const handleLogout = async () => {
     try {
       // Assuming you have current user ID stored in state or context
