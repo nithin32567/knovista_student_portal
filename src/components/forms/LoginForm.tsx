@@ -6,7 +6,7 @@ import { useDispatch } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { User, Lock, AlertCircle } from "lucide-react";
 import type { AppDispatch } from "../../store/store";
-import { useLoginMutation,useLoginStatusMutation } from "../../store/api/apiSlice";
+import { useLoginMutation } from "../../store/api/apiSlice";
 import { loginSuccess } from "../../store/slices/authSlice";
 import { useBlockedUser, type BlockedUserData } from "../../contexts/BlockedUserContext";
 import Button from "../ui/Button";
@@ -65,7 +65,7 @@ const LoginForm: React.FC<LoginFormProps> = ({
   const [serverError, setServerError] = useState<string | null>(null);
   const [isVisible, setIsVisible] = useState(false);
 
-  const [updateLoginStatus] = useLoginStatusMutation();
+
 
   useEffect(() => {
     const timer = setTimeout(() => setIsVisible(true), 100);
@@ -180,16 +180,6 @@ const LoginForm: React.FC<LoginFormProps> = ({
         } as any)
       );
 
-      // Call login-status here
-      try {
-        await updateLoginStatus({
-          student_id: String(result.data.student.id),
-          login_type: "login",
-        }).unwrap();
-      } catch (statusErr: any) {
-        // Optional: log but don't block login flow
-        console.error("Failed to update login status:", statusErr);
-      }
 
       if (onSuccess) {
         onSuccess();
