@@ -102,11 +102,16 @@ const getModulePerformanceHorizontalBarChartOptions = () => {
 
   // Prepare data: each bar should start from 0 and reach its performance level
   const seriesData = modulesData.map(item => {
-    const performance = item.performance?.performance || 'needs_improvement';
-    // Find the index of the performance level to determine bar height
-    const performanceIndex = performanceLevels.indexOf(performance);
-    // Add 1 so even needs_improvement shows a bar (0+1 = 1)
-    return performanceIndex !== -1 ? performanceIndex + 1 : 1;
+    const performance = item.performance?.performance || null; // Don't default to 'needs_improvement'
+    
+    // Explicitly check if performance is valid and in our categories
+    if (performance && performanceLevels.includes(performance.toLowerCase())) {
+      const performanceIndex = performanceLevels.indexOf(performance.toLowerCase());
+      return performanceIndex + 1; // Valid performance levels (1-4)
+    }
+    
+    // Null, undefined, or invalid performance = no bar (height 0)
+    return 0;
   });
 
   return {
@@ -154,14 +159,20 @@ const getModulePerformanceHorizontalBarChartOptions = () => {
       data: seriesData,
       itemStyle: {
         color: (params: any) => {
-          const performance = (modulesData[params.dataIndex]?.performance?.performance || 'needs_improvement') as keyof typeof colors;
+          const performance = modulesData[params.dataIndex]?.performance?.performance;
+          
+          // If no performance data or invalid, use gray/no-data color
+          if (!performance || !performanceLevels.includes(performance.toLowerCase())) {
+            return '#9ca3af'; // Gray color for no data
+          }
+          
           const colors = {
             'needs_improvement': '#f87171',
             'average': '#fdba74',
             'good': '#6366f1',
             'excellent': '#22c55e'
           };
-          return colors[performance];
+          return colors[performance.toLowerCase() as keyof typeof colors];
         }
       }
     }]
