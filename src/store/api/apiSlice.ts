@@ -563,6 +563,24 @@ interface CreateLeaveResponse {
   };
 }
 
+interface CompleteCourseRequest {
+  student_id: number;
+  section_id: number;
+}
+
+interface CompleteCourseResponse {
+  success: boolean;
+  message: string;
+  data: {
+    student_id: number;
+    section_id: number;
+    student_section_id: number;
+    completed_modules: number;
+    completed_topics: number;
+    actual_end_date: string | null;
+  };
+}
+
 export type ModulePerformanceStatus = "completed" | "active" | "new";
 
 export interface ModulePerformance {
@@ -1124,6 +1142,19 @@ export const apiSlice = createApi({
   providesTags: ["ModulePerformance"],
 }),
 
+  completeSection: builder.mutation<
+    CompleteCourseResponse,
+    CompleteCourseRequest
+  >({
+    query: ({ student_id, section_id }) => ({
+      url: "/student-sections/complete-course",
+      method: "POST",
+      body: { student_id, section_id },
+    }),
+    // Invalidate related cache tags to refresh data after completion
+    invalidatesTags: ["Progress", "Course", "Enrollment"],
+  }),
+
   }),
 });
 
@@ -1150,6 +1181,7 @@ export const {
 
   // Module unlock hooks
   useRequestUnlockNextModuleMutation,
+  useCompleteSectionMutation,
 
   // Get video
   useGetDyntubeVideoQuery,
