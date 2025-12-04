@@ -20,6 +20,7 @@ import {
   useGetStudentSectionDetailsQuery,
   useSubmitAssessmentMutation,
   useRequestUnlockNextModuleMutation,
+  useCompleteSectionMutation,
 } from "../../store/api/apiSlice";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
@@ -58,6 +59,9 @@ const InternshipDetailsPage = () => {
   // Unlock module mutation
   const [requestUnlockNextModule, { isLoading: isUnlockingModule }] =
     useRequestUnlockNextModuleMutation();
+
+  // Complete section mutation
+  const [completeSection, { isLoading: isCompletingSection }] = useCompleteSectionMutation();
 
   // Animation trigger
   useEffect(() => {
@@ -375,6 +379,32 @@ const InternshipDetailsPage = () => {
     );
   };
 
+  // NEW: Handler for complete section
+  const handleCompleteSection = async () => {
+    if (!courseData || !user?.id || !sectionId) return;
+
+    try {
+      const completeRequest = {
+        student_id: user.id,
+        section_id: parseInt(sectionId),
+      };
+
+      console.log("Completing section:", completeRequest);
+      
+      const result = await completeSection(completeRequest).unwrap();
+      console.log("Section completed successfully:", result);
+      
+      // Refetch course data to update the UI
+      refetch();
+    } catch (error) {
+      console.error("Failed to complete section:", error);
+      // Add error handling UI here (e.g., toast notification)
+    }
+  };
+
+
+
+
   // Helper function to render the appropriate content based on topic type
   const renderTopicContent = () => {
   if (!selectedTopic) return null;
@@ -554,32 +584,86 @@ const InternshipDetailsPage = () => {
             {isSidebarOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
 
-          {/* Unlock button - visible on all screens */}
-          <button
-            onClick={handleUnlockNextModule}
-            disabled={isUnlockButtonDisabled()}
-            className="flex items-center space-x-1 sm:space-x-2 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-3 py-2 sm:px-4 sm:py-2 rounded-lg font-medium transition-all duration-200 hover:scale-105 text-xs sm:text-base ml-2 sm:ml-4 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 flex-shrink-0"
-          >
-            {isUnlockingModule ? (
-              <>
-                <Loader className="w-3 h-3 sm:w-4 sm:h-4 animate-spin" />
-                <span className="hidden sm:inline">Requesting...</span>
-                <span className="sm:hidden">...</span>
-              </>
-            ) : hasPendingUnlockRequest() ? (
-              <>
-                <Loader className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-500 animate-spin" />
-                <span className="hidden sm:inline">Unlock Pending</span>
-                <span className="sm:hidden">Pending</span>
-              </>
-            ) : (
-              <>
-                <span>🔓</span>
-                <span className="hidden sm:inline">Unlock Next Module?</span>
-                <span className="sm:hidden">Unlock</span>
-              </>
+
+          {/* Action Buttons Container - NEW */}
+            <div className="flex items-center space-x-2 ml-2 sm:ml-4">
+              {/* Unlock button */}
+            {(!courseData || !courseData.data.modules || courseData.data.modules.length === 0) ? null : (
+              (() => {
+                const modules = courseData.data.modules;
+                const lastModule = modules[modules.length - 1];
+                const anyModuleActive = modules.some(m => m.student_module_status === "active");
+
+                if (lastModule.student_module_status === "active") {
+                  // Show Complete button enabled
+                  return (
+                    <button
+                      onClick={handleCompleteSection}
+                      disabled={false}
+                      className="flex items-center space-x-1 sm:space-x-2 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-3 py-2 sm:px-4 sm:py-2 rounded-lg font-medium transition-all duration-200 hover:scale-105 text-xs sm:text-base flex-shrink-0"
+                    >
+                      {isCompletingSection ? (
+                        <>
+                          <Loader className="w-3 h-3 sm:w-4 sm:h-4 animate-spin" />
+                          <span className="hidden sm:inline">Completing...</span>
+                          <span className="sm:hidden">...</span>
+                        </>
+                      ) : (
+                        <>
+                          <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4" />
+                          <span className="hidden sm:inline">Complete Section</span>
+                          <span className="sm:hidden">Complete</span>
+                        </>
+                      )}
+                    </button>
+                  );
+                } else if (!anyModuleActive) {
+                  // Show Complete button disabled
+                  return (
+                    <button
+                      onClick={handleCompleteSection}
+                      disabled={true}
+                      className="flex items-center space-x-1 sm:space-x-2 bg-gradient-to-r from-orange-500 to-orange-600 text-white px-3 py-2 sm:px-4 sm:py-2 rounded-lg font-medium opacity-50 cursor-not-allowed flex-shrink-0"
+                    >
+                      <CheckCircle className="w-3 h-3 sm:w-4 sm:h-4" />
+                      <span className="hidden sm:inline">Complete Section</span>
+                      <span className="sm:hidden">Complete</span>
+                    </button>
+                  );
+                } else {
+                  // Show Unlock button (enabled or disabled by existing logic)
+                  return (
+                    <button
+                      onClick={handleUnlockNextModule}
+                      disabled={isUnlockButtonDisabled()}
+                      className="flex items-center space-x-1 sm:space-x-2 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-3 py-2 sm:px-4 sm:py-2 rounded-lg font-medium transition-all duration-200 hover:scale-105 text-xs sm:text-base ml-2 sm:ml-4 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 flex-shrink-0"
+                    >
+                      {isUnlockingModule ? (
+                        <>
+                          <Loader className="w-3 h-3 sm:w-4 sm:h-4 animate-spin" />
+                          <span className="hidden sm:inline">Requesting...</span>
+                          <span className="sm:hidden">...</span>
+                        </>
+                      ) : hasPendingUnlockRequest() ? (
+                        <>
+                          <Loader className="w-3 h-3 sm:w-4 sm:h-4 text-yellow-500 animate-spin" />
+                          <span className="hidden sm:inline">Unlock Pending</span>
+                          <span className="sm:hidden">Pending</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>🔓</span>
+                          <span className="hidden sm:inline">Unlock Next Module?</span>
+                          <span className="sm:hidden">Unlock</span>
+                        </>
+                      )}
+                    </button>
+                  );
+                }
+              })()
             )}
-          </button>
+
+          </div>
         </div>
       </div>
 
