@@ -816,7 +816,7 @@ const InternshipDetailsPage = () => {
             </div>
 
             {/* Modules List */}
-            <div className="h-full lg:max-h-96 overflow-y-auto">
+            <div className="h-full max-h-[80vh] lg:max-h-96 overflow-y-auto">
               {modules.map((module, moduleIndex) => (
                 <div
                   key={moduleIndex}
