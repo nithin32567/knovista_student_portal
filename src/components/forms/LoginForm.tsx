@@ -204,6 +204,20 @@ const LoginForm: React.FC<LoginFormProps> = ({
         return;
       }
 
+      if (
+        err.data &&
+        (err.data.status === "Expired" || err.data.message?.toLowerCase().includes("expired"))
+      ) {
+        const blockedData: BlockedUserData = {
+          message: err.data.message || "Your courses has been expired.",
+          reason: err.data.data?.reason,
+          description: err.data.data?.description,
+          blocked_at: err.data.data?.blocked_at,
+        };
+        blockUser(blockedData);
+        return;
+      }
+
       // Handle specific cases based on your API response structure
       if (err.status === 401) {
         setError("login", { message: "Invalid email/username or password" });
