@@ -581,6 +581,29 @@ interface CompleteCourseResponse {
   };
 }
 
+// Complete Topic interfaces
+interface CompleteTopicRequest {
+  student_topic_id: number;
+}
+
+interface CompleteTopicResponse {
+  success: boolean;
+  message: string;
+  data: {
+    id: number;
+    student_id: number;
+    student_section_module_id: number;
+    topic_id: number;
+    status: string;
+    created_by: number;
+    created_at: string;
+    topic_started_by: number | null;
+    topic_started_at: string | null;
+    topic_last_accessed_at: string | null;
+    topic_completed_at: string;
+  };
+}
+
 export type ModulePerformanceStatus = "completed" | "active" | "new";
 
 export interface ModulePerformance {
@@ -892,7 +915,19 @@ export const apiSlice = createApi({
         method: "POST",
         body: data,
       }),
-      // Invalidate related cache tags to refresh data after request
+      invalidatesTags: ["Progress", "Course"],
+    }),
+
+    // Complete Topic - NEW ENDPOINT
+    completeStudentTopic: builder.mutation<
+      CompleteTopicResponse,
+      CompleteTopicRequest
+    >({
+      query: ({ student_topic_id }) => ({
+        url: "/student-section-topics/complete",
+        method: "POST",
+        body: { student_topic_id },
+      }),
       invalidatesTags: ["Progress", "Course"],
     }),
 
@@ -1182,6 +1217,9 @@ export const {
   // Module unlock hooks
   useRequestUnlockNextModuleMutation,
   useCompleteSectionMutation,
+
+  // Topic completion hook - NEW HOOK
+  useCompleteStudentTopicMutation,
 
   // Get video
   useGetDyntubeVideoQuery,
