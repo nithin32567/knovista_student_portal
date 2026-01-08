@@ -1,10 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Play, Loader, AlertCircle, ArrowLeft } from "lucide-react";
-import { useGetDyntubeVideoQuery } from "../store/api/apiSlice";
+import { useGetDyntubeVideoQuery, useCompleteStudentTopicMutation } from "../store/api/apiSlice";
 
 interface VideoPlayerProps {
   videoId: string;
   title: string;
+  studentTopicId: number;
+  topicStatus?: string;
   onVideoStart?: () => void;
   onVideoEnd?: () => void;
   onProgress?: (progress: number) => void;
@@ -13,61 +15,127 @@ interface VideoPlayerProps {
 const VideoPlayer: React.FC<VideoPlayerProps> = ({
   videoId,
   title,
+  studentTopicId,
+  topicStatus,
   onVideoStart,
+  onVideoEnd,
   onProgress,
 }) => {
   const [showPlayer, setShowPlayer] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
+  const [videoProgress, setVideoProgress] = useState(0);
+  const [videoCompleted, setVideoCompleted] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const progressCheckInterval = useRef<NodeJS.Timeout | null>(null);
 
   // Fetch video data from Dyntube API
-  const {
-    data: videoData,
-    isLoading,
-    error,
-  } = useGetDyntubeVideoQuery({ video_id: videoId }, { skip: !videoId });
+  const { data: videoData, isLoading, error } = useGetDyntubeVideoQuery(
+    { video_id: videoId },
+    { skip: !videoId }
+  );
 
-  // Load Dyntube player script
+  // Add the complete topic mutation
+  const [completeTopic] = 
+    useCompleteStudentTopicMutation();
+
+  // Cleanup on unmount
   useEffect(() => {
-    const script = document.createElement("script");
-    script.src = "https://embed.dyntube.com/v2/player/player.js";
-    script.async = true;
-
-    // Check if script is already loaded
-    const existingScript = document.querySelector(
-      'script[src="https://embed.dyntube.com/v2/player/player.js"]'
-    );
-    if (!existingScript) {
-      document.head.appendChild(script);
-    }
-
     return () => {
-      // Keep script loaded for other videos
+      if (progressCheckInterval.current) {
+        clearInterval(progressCheckInterval.current);
+      }
     };
   }, []);
 
+
+  // Format duration for display
+  const formatDuration = (duration: string): string => {
+    const timeString = duration.split('.')[0];
+    const parts = timeString.split(':');
+    
+    if (parts[0] === '00') {
+      return `${parts[1]}:${parts[2]}`;
+    }
+    return timeString;
+  };
+
+  const handleVideoComplete = async () => {
+    if (videoCompleted || topicStatus === 'completed') return;
+    
+    setVideoCompleted(true);
+    console.log("Video ended - marking topic as completed");
+    onVideoEnd?.();
+
+    try {
+      const result = await completeTopic({
+        student_topic_id: studentTopicId,
+      }).unwrap();
+
+      console.log("Topic marked as completed:", result);
+    } catch (error) {
+      console.error("Failed to mark topic as completed:", error);
+      setVideoCompleted(false);
+    }
+  };
+
+  // Handle video events from HTML5 video element
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+
+    const handlePlay = () => {
+      if (!hasStarted) {
+        setHasStarted(true);
+        onVideoStart?.();
+      }
+    };
+
+    const handleTimeUpdate = () => {
+      if (video.duration > 0) {
+        const progress = (video.currentTime / video.duration) * 100;
+        setVideoProgress(progress);
+        onProgress?.(progress);
+
+        // Check if video is 95% complete
+        if (progress >= 95 && !videoCompleted && topicStatus !== 'completed') {
+          handleVideoComplete();
+        }
+      }
+    };
+
+    const handleEnded = () => {
+      handleVideoComplete();
+    };
+
+    video.addEventListener('play', handlePlay);
+    video.addEventListener('timeupdate', handleTimeUpdate);
+    video.addEventListener('ended', handleEnded);
+
+    return () => {
+      video.removeEventListener('play', handlePlay);
+      video.removeEventListener('timeupdate', handleTimeUpdate);
+      video.removeEventListener('ended', handleEnded);
+    };
+  }, [hasStarted, videoCompleted, topicStatus]);
+
   const handlePlayClick = () => {
     setShowPlayer(true);
-    if (!hasStarted) {
-      setHasStarted(true);
-      onVideoStart?.();
-      // Simulate progress tracking
-      setTimeout(() => onProgress?.(10), 1000);
-      setTimeout(() => onProgress?.(25), 5000);
-    }
+    setHasStarted(true);
+    onVideoStart?.();
   };
 
   const handleBackToPoster = () => {
     setShowPlayer(false);
+    if (videoRef.current) {
+      videoRef.current.pause();
+    }
   };
 
   if (isLoading) {
     return (
       <div className="bg-black aspect-video flex items-center justify-center">
         <div className="text-center text-white px-4">
-          <Loader
-            size={32}
-            className="animate-spin mx-auto mb-4 sm:w-12 sm:h-12"
-          />
+          <Loader size={32} className="animate-spin mx-auto mb-4 sm:w-12 sm:h-12" />
           <p className="text-sm sm:text-base">Loading video...</p>
         </div>
       </div>
@@ -78,21 +146,25 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
     return (
       <div className="bg-black aspect-video flex items-center justify-center">
         <div className="text-center text-white px-4">
-          <AlertCircle
-            size={32}
-            className="mx-auto mb-4 text-red-400 sm:w-12 sm:h-12"
-          />
+          <AlertCircle size={32} className="mx-auto mb-4 text-red-400 sm:w-12 sm:h-12" />
           <p className="text-sm sm:text-base">Failed to load video</p>
-          <p className="text-xs sm:text-sm text-gray-400 mt-2">
-            Please try again later
-          </p>
+          <p className="text-xs sm:text-sm text-gray-400 mt-2">Please try again later</p>
         </div>
       </div>
     );
   }
 
-  const { data: video } = videoData;
-  const iframeUrl = `https://player.dyntube.com/iframes/${video.iframeLink}`;
+  const video = videoData.data;
+  
+  // Use HLS URL for video playback
+  const videoUrl = video.hlsUrlWeb || video.hlsUrl;
+  
+  // console.log("Video data:", {
+  //   key: video.key,
+  //   hlsUrl: video.hlsUrl,
+  //   hlsUrlWeb: video.hlsUrlWeb,
+  //   videoUrl: videoUrl
+  // });
 
   return (
     <div className="relative bg-black aspect-video group">
@@ -119,6 +191,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
             </h3>
           </div>
 
+
           {/* Play Button */}
           <div className="absolute inset-0 flex items-center justify-center">
             <button
@@ -127,7 +200,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
             >
               <Play
                 size={24}
-                className="text-gray-800 ml-1 sm:ml-2 group-hover:scale-110 transition-transform sm:w-8 sm:h-8 md:w-10 md:h-10"
+                className="text-gray-800 ml-1 sm:ml-2 group-hover:scale-110 transition-transform sm:w-8 sm:h-8 md:w-10 md:h-10 fill-current"
               />
             </button>
           </div>
@@ -138,76 +211,69 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
               <div className="flex items-center justify-center text-white">
                 <div className="text-center">
                   <div className="flex items-center justify-center flex-wrap gap-3 sm:gap-4 text-xs sm:text-sm mb-1">
-                    <span>⏱️ {video.duration}</span>
+                    <span>{formatDuration(video.duration)}</span>
                     <span>
-                      📺 {video.original.width}x{video.original.height}
+                      {video.original.width}x{video.original.height}
                     </span>
-                    <span>
-                      💾 {(video.sizeBytes / 1024 / 1024).toFixed(1)} MB
-                    </span>
+                    <span>{(video.sizeBytes / 1024 / 1024).toFixed(1)} MB</span>
                   </div>
-                  <div className="text-xs text-gray-300">
-                    Click the play button to start watching
-                  </div>
+                  <div className="text-xs text-gray-300">Click the play button to start watching</div>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Progress Indicator */}
-          {hasStarted && (
+          {hasStarted && videoProgress > 0 && (
             <div className="absolute top-0 left-0 right-0 h-1 bg-gray-700">
-              <div className="h-full bg-green-500 w-1/4 transition-all duration-500"></div>
+              <div
+                className="h-full bg-green-500 transition-all duration-500"
+                style={{ width: `${videoProgress}%` }}
+              />
             </div>
           )}
         </div>
       ) : (
-        // Dyntube Iframe Player View
+        // Video Player View
         <div className="relative w-full h-full">
           {/* Back Button */}
-          <div className="absolute top-2 left-2 sm:top-4 sm:left-4 z-10">
+          <div className="absolute top-2 left-2 sm:top-4 sm:left-4 z-20">
             <button
               onClick={handleBackToPoster}
               className="bg-black bg-opacity-70 text-white px-2 py-1 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm hover:bg-opacity-90 transition-colors backdrop-blur-sm flex items-center space-x-1 sm:space-x-2 shadow-lg"
             >
               <ArrowLeft size={14} className="sm:w-4 sm:h-4" />
               <span className="hidden sm:inline">Back</span>
-              <span className="sm:hidden">Back</span>
+              <span className="sm:hidden">←</span>
             </button>
           </div>
 
-          {/* Dyntube Iframe Player */}
-          <div className="w-full h-full">
-            <div
-              style={{
-                position: "relative",
-                width: "100%",
-                overflow: "hidden",
-                paddingTop: "56.25%", // 16:9 aspect ratio
-              }}
-            >
-              <iframe
-                style={{
-                  position: "absolute",
-                  top: 0,
-                  left: 0,
-                  bottom: 0,
-                  right: 0,
-                  width: "100%",
-                  height: "100%",
-                  border: "none",
-                }}
-                allow="autoplay; fullscreen; picture-in-picture"
-                allowFullScreen
-                src={iframeUrl}
-                title={video.title || title}
-                loading="lazy"
-                onLoad={() => {
-                  console.log("✅ Dyntube player loaded successfully");
-                }}
+          {/* Progress Bar */}
+          {hasStarted && (
+            <div className="absolute top-0 left-0 right-0 h-1 bg-gray-700 z-20">
+              <div
+                className="h-full bg-green-500 transition-all duration-500"
+                style={{ width: `${videoProgress}%` }}
               />
             </div>
-          </div>
+          )}
+
+
+          {/* HTML5 Video Player with HLS */}
+          <video
+            ref={videoRef}
+            className="w-full h-full"
+            controls
+            autoPlay
+            playsInline
+            poster={video.image.lgUrl}
+            src={videoUrl}
+            onError={() => {
+              console.error("Failed to load video from:", videoUrl);
+            }}
+          >
+            Your browser does not support the video tag.
+          </video>
         </div>
       )}
     </div>

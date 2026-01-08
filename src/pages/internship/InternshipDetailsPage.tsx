@@ -370,13 +370,45 @@ const InternshipDetailsPage = () => {
     );
   };
 
-  // Check if unlock button should be disabled
-  const isUnlockButtonDisabled = () => {
-    return (
-      isUnlockingModule ||
-      hasPendingUnlockRequest() ||
-      !courseData?.data.modules.some((m) => m.student_module_status === "new")
+  // Add helper function to check if ALL topics in ALL modules are completed
+  const areAllTopicsCompleted = () => {
+    if (!courseData?.data.modules || courseData.data.modules.length === 0) return false;
+    
+    return courseData.data.modules.every((module) => 
+      module.topics.every((topic: any) => topic.student_topic_status === "completed")
     );
+  };
+
+  // Add helper function to check if all topics in a module are completed
+  const isModuleFullyCompleted = (module: any) => {
+    return module.topics.every((topic: any) => topic.student_topic_status === "completed");
+  };
+
+  // Check if unlock button should be disabled
+  // Update isUnlockButtonDisabled function
+  const isUnlockButtonDisabled = () => {
+    if (!courseData?.data.modules || courseData.data.modules.length === 0) return true;
+    
+    // Find the currently active module
+    const activeModule = courseData.data.modules.find(
+      (m) => m.student_module_status === "active"
+    );
+    
+    // If there's an active module, check if all its topics are completed
+    if (activeModule) {
+      const allTopicsCompleted = isModuleFullyCompleted(activeModule);
+      
+      // Disable button if topics aren't complete OR there's a pending request OR no new modules
+      return (
+        !allTopicsCompleted ||
+        isUnlockingModule ||
+        hasPendingUnlockRequest() ||
+        !courseData?.data.modules.some((m) => m.student_module_status === "new")
+      );
+    }
+    
+    // If no active module, disable the button
+    return true;
   };
 
   // NEW: Handler for complete section
@@ -451,6 +483,8 @@ const InternshipDetailsPage = () => {
             onVideoStart={handleVideoStart}
             onVideoEnd={handleVideoEnd}
             onProgress={handleVideoProgress}
+            studentTopicId={selectedTopic.student_topic_id}
+            topicStatus={selectedTopic.student_topic_status}
           />
         );
 
@@ -593,14 +627,19 @@ const InternshipDetailsPage = () => {
                 const modules = courseData.data.modules;
                 const lastModule = modules[modules.length - 1];
                 const anyModuleActive = modules.some(m => m.student_module_status === "active");
+                const allTopicsComplete = areAllTopicsCompleted();
 
                 if (lastModule.student_module_status === "active") {
                   // Show Complete button enabled
                   return (
                     <button
                       onClick={handleCompleteSection}
-                      disabled={false}
-                      className="flex items-center space-x-1 sm:space-x-2 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white px-3 py-2 sm:px-4 sm:py-2 rounded-lg font-medium transition-all duration-200 hover:scale-105 text-xs sm:text-base flex-shrink-0"
+                      disabled={!allTopicsComplete || isCompletingSection}
+                      className={`flex items-center space-x-1 sm:space-x-2 bg-gradient-to-r from-orange-500 to-orange-600 text-white px-3 py-2 sm:px-4 sm:py-2 rounded-lg font-medium transition-all duration-200 text-xs sm:text-base flex-shrink-0 ${
+                        allTopicsComplete && !isCompletingSection 
+                          ? 'hover:from-orange-600 hover:to-orange-700 hover:scale-105 cursor-pointer' 
+                          : 'opacity-50 cursor-not-allowed'
+                      }`}
                     >
                       {isCompletingSection ? (
                         <>
