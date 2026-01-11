@@ -372,16 +372,30 @@ const InternshipDetailsPage = () => {
 
   // Add helper function to check if ALL topics in ALL modules are completed
   const areAllTopicsCompleted = () => {
-    if (!courseData?.data.modules || courseData.data.modules.length === 0) return false;
+  if (!courseData?.data.modules || courseData.data.modules.length === 0) return false;
+  
+  return courseData.data.modules.every((module) => {
+    // Filter to get only Video topics in this module
+    const videoTopics = module.topics.filter((topic: any) => topic.type === "Video");
     
-    return courseData.data.modules.every((module) => 
-      module.topics.every((topic: any) => topic.student_topic_status === "completed")
-    );
-  };
+    // If there are no Video topics in this module, consider it "completed"
+    if (videoTopics.length === 0) return true;
+    
+    // Check if all Video topics in this module are completed
+    return videoTopics.every((topic: any) => topic.student_topic_status === "completed");
+  });
+};
 
-  // Add helper function to check if all topics in a module are completed
+  // Add helper function to check if all Video topics in a module are completed
   const isModuleFullyCompleted = (module: any) => {
-    return module.topics.every((topic: any) => topic.student_topic_status === "completed");
+    // Filter to get only Video topics
+    const videoTopics = module.topics.filter((topic: any) => topic.type === "Video");
+    
+    // If there are no Video topics in the module, return true (nothing to complete)
+    if (videoTopics.length === 0) return true;
+    
+    // Check if all Video topics are completed
+    return videoTopics.every((topic: any) => topic.student_topic_status === "completed");
   };
 
   // Check if unlock button should be disabled
