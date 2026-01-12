@@ -74,8 +74,10 @@ export const BlockedUserProvider: React.FC<BlockedUserProviderProps> = ({
     // Clear authentication data
     localStorage.removeItem("knovista-token");
     localStorage.removeItem("knovista-user");
+    localStorage.removeItem("knovista-intern-type");
     sessionStorage.removeItem("knovista-token");
     sessionStorage.removeItem("knovista-user");
+    sessionStorage.removeItem("knovista-intern-type");
   };
 
   const unblockUser = () => {

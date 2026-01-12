@@ -28,6 +28,7 @@ const RequestExtensionModal = ({
   studentId,
 }: RequestExtensionModalProps) => {
   const [selectedBatchId, setSelectedBatchId] = useState<number | null>(null);
+  const [internType, setInternType] = useState<string | null>(null);
 
   const {
     data: sectionsData,
@@ -39,6 +40,26 @@ const RequestExtensionModal = ({
 
   const [createProgramExtension, { isLoading: isSubmitting, error }] =
     useCreateProgramExtensionMutation();
+
+  // Get intern_type from localStorage or sessionStorage
+  useEffect(() => {
+    const getInternType = () => {
+      // Check localStorage first (for rememberMe users)
+      let storedInternType = localStorage.getItem("knovista-intern-type");
+      
+      // If not found in localStorage, check sessionStorage
+      if (!storedInternType) {
+        storedInternType = sessionStorage.getItem("knovista-intern-type");
+      }
+      
+      setInternType(storedInternType);
+      console.log("Intern type from storage:", storedInternType);
+    };
+
+    if (isOpen) {
+      getInternType();
+    }
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -62,6 +83,10 @@ const RequestExtensionModal = ({
       }
     }
   }, [isOpen, sectionsData, selectedBatchId]);
+
+  // Check if intern_type is "demo" to disable button only
+  const isDemoIntern = internType === "demo";
+  const isButtonDisabled = isSubmitting || isDemoIntern;
 
   const internshipOptions = useMemo(() => {
     const sections = sectionsData?.data ?? [];
@@ -108,6 +133,14 @@ const RequestExtensionModal = ({
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    // Check if intern_type is demo
+    if (isDemoIntern) {
+      toast.error("Extension requests are not available for demo accounts.", {
+        duration: 3000,
+      });
+      return;
+    }
 
     if (selectedBatchId === null) {
       toast.error("Please choose an internship batch to request an extension.", {
@@ -228,6 +261,7 @@ const RequestExtensionModal = ({
                     type="button"
                     onClick={onClose}
                     className="rounded-full p-1 text-white transition-colors hover:bg-white/15"
+                    disabled={isSubmitting}
                   >
                     <X size={20} className="sm:h-6 sm:w-6" />
                   </button>
@@ -271,7 +305,8 @@ const RequestExtensionModal = ({
                         disabled={
                           isLoadingSections ||
                           isFetchingSections ||
-                          internshipOptions.length === 0
+                          internshipOptions.length === 0 ||
+                          isSubmitting
                         }
                         className="w-full appearance-none rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-700 shadow-sm transition-all focus:border-transparent focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:cursor-not-allowed disabled:bg-gray-100"
                       >
@@ -370,12 +405,13 @@ const RequestExtensionModal = ({
                     </button>
                     <button
                       type="submit"
-                      className="flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-primary-600 to-primary-700 px-4 py-2 text-sm font-medium text-white transition-all hover:from-primary-700 hover:to-primary-800 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
-                      disabled={
-                        isSubmitting ||
-                        selectedBatchId === null ||
-                        internshipOptions.length === 0
-                      }
+                      className={`flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-all sm:w-auto ${
+                        isDemoIntern
+                          ? "bg-gray-400 text-gray-700 cursor-not-allowed"
+                          : "bg-gradient-to-r from-primary-600 to-primary-700 text-white hover:from-primary-700 hover:to-primary-800 disabled:cursor-not-allowed disabled:opacity-60"
+                      }`}
+                      disabled={isButtonDisabled || selectedBatchId === null || internshipOptions.length === 0}
+                      title={isDemoIntern ? "Not available for demo accounts" : ""}
                     >
                       {isSubmitting ? (
                         <>

@@ -177,6 +177,7 @@ const LoginForm: React.FC<LoginFormProps> = ({
           token: result.data.token,
           rememberMe: data.rememberMe, // Pass rememberMe for storage handling
           posters: result.data.posters || [],
+          intern_type: result.data.intern_type, // THIS IS THE FIX!
         } as any)
       );
 

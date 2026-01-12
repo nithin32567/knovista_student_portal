@@ -38,6 +38,7 @@ interface AuthState {
   isBlocked: boolean;
   blockedMessage: string | null;
   posters: Poster[];
+  intern_type: string | null; 
 }
 
 const initialState: AuthState = {
@@ -50,6 +51,7 @@ const initialState: AuthState = {
   isBlocked: false,
   blockedMessage: null,
   posters: [],
+  intern_type: null,
 };
 
 const authSlice = createSlice({
@@ -63,7 +65,7 @@ const authSlice = createSlice({
     },
     loginSuccess: (
       state,
-      action: PayloadAction<{ user: User; token: string; rememberMe?: boolean; posters: Poster[] }>
+      action: PayloadAction<{ user: User; token: string; rememberMe?: boolean; posters: Poster[]; intern_type?: string }>
     ) => {
       state.loading = false;
       state.user = action.payload.user;
@@ -72,20 +74,17 @@ const authSlice = createSlice({
       state.error = null;
       state.rememberMe = action.payload.rememberMe || false;
       state.posters = action.payload.posters;
+      state.intern_type = action.payload.intern_type || null;
 
       // Store in localStorage if remember me is checked
       if (action.payload.rememberMe) {
         localStorage.setItem("knovista-token", action.payload.token);
-        localStorage.setItem(
-          "knovista-user",
-          JSON.stringify(action.payload.user)
-        );
+        localStorage.setItem("knovista-user", JSON.stringify(action.payload.user));
+        localStorage.setItem("knovista-intern-type", state.intern_type ?? "");
       } else {
         sessionStorage.setItem("knovista-token", action.payload.token);
-        sessionStorage.setItem(
-          "knovista-user",
-          JSON.stringify(action.payload.user)
-        );
+        sessionStorage.setItem("knovista-user", JSON.stringify(action.payload.user));
+        sessionStorage.setItem("knovista-intern-type", state.intern_type ?? "");
       }
     },
     loginFailure: (state, action: PayloadAction<string>) => {
@@ -103,20 +102,19 @@ const authSlice = createSlice({
     },
     registerSuccess: (
       state,
-      action: PayloadAction<{ user: User; token: string }>
+      action: PayloadAction<{ user: User; token: string; intern_type?: string }>
     ) => {
       state.loading = false;
       state.user = action.payload.user;
       state.token = action.payload.token;
       state.isAuthenticated = true;
       state.error = null;
+      state.intern_type = action.payload.intern_type || null;
 
       // Store in sessionStorage by default for new registrations
       sessionStorage.setItem("knovista-token", action.payload.token);
-      sessionStorage.setItem(
-        "knovista-user",
-        JSON.stringify(action.payload.user)
-      );
+      sessionStorage.setItem("knovista-user", JSON.stringify(action.payload.user));
+      sessionStorage.setItem("knovista-intern-type", state.intern_type ?? "");
     },
     registerFailure: (state, action: PayloadAction<string>) => {
       state.loading = false;
@@ -134,12 +132,15 @@ const authSlice = createSlice({
       state.loading = false;
       state.error = null;
       state.rememberMe = false;
+      state.intern_type = null;
 
       // Clear storage
       localStorage.removeItem("knovista-token");
       localStorage.removeItem("knovista-user");
+      localStorage.removeItem("knovista-intern-type");
       sessionStorage.removeItem("knovista-token");
       sessionStorage.removeItem("knovista-user");
+      sessionStorage.removeItem("knovista-intern-type");
     },
 
     // Update user profile
@@ -156,12 +157,13 @@ const authSlice = createSlice({
     // Restore session from storage
     restoreSession: (
       state,
-      action: PayloadAction<{ user: User; token: string; rememberMe: boolean }>
+      action: PayloadAction<{ user: User; token: string; rememberMe: boolean; intern_type: string | null }>
     ) => {
       state.user = action.payload.user;
       state.token = action.payload.token;
       state.isAuthenticated = true;
       state.rememberMe = action.payload.rememberMe;
+      state.intern_type = action.payload.intern_type;
     },
 
     // Clear error
@@ -181,12 +183,15 @@ const authSlice = createSlice({
       state.user = null;
       state.token = null;
       state.isAuthenticated = false;
+      state.intern_type = null;
 
       // Clear storage
       localStorage.removeItem("knovista-token");
       localStorage.removeItem("knovista-user");
+      localStorage.removeItem("knovista-intern-type");
       sessionStorage.removeItem("knovista-token");
       sessionStorage.removeItem("knovista-user");
+      sessionStorage.removeItem("knovista-intern-type");
     },
 
     // Unblock user action
@@ -227,3 +232,5 @@ export const selectIsAuthenticated = (state: { auth: AuthState }) =>
 export const selectAuthLoading = (state: { auth: AuthState }) =>
   state.auth.loading;
 export const selectAuthError = (state: { auth: AuthState }) => state.auth.error;
+export const selectintern_type = (state: { auth: AuthState }) =>
+  state.auth.intern_type;
