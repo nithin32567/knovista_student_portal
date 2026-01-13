@@ -1,4 +1,4 @@
-import { useState, useRef, FormEvent, Fragment } from "react";
+import { useState, useRef, FormEvent, Fragment, useEffect } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { X, Upload, FileIcon, AlertCircle } from "lucide-react";
 import toast from "react-hot-toast";
@@ -18,9 +18,29 @@ const CreateTicketModal = ({
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [attachments, setAttachments] = useState<File[]>([]);
+  const [internType, setInternType] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [createTicket, { isLoading, error }] = useCreateTicketMutation();
+
+  // Get intern_type from localStorage or sessionStorage
+  useEffect(() => {
+    const getInternType = () => {
+      // Check localStorage first (for rememberMe users)
+      let storedInternType = localStorage.getItem("knovista-intern-type");
+      
+      // If not found in localStorage, check sessionStorage
+      if (!storedInternType) {
+        storedInternType = sessionStorage.getItem("knovista-intern-type");
+      }
+      
+      setInternType(storedInternType);
+    };
+
+    if (isOpen) {
+      getInternType();
+    }
+  }, [isOpen]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -43,8 +63,20 @@ const CreateTicketModal = ({
     setAttachments(attachments.filter((_, i) => i !== index));
   };
 
+  // Check if intern_type is "demo" to disable button only
+  const isDemoIntern = internType === "demo";
+  const isButtonDisabled = isLoading || isDemoIntern;
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+
+    // Check if intern_type is demo
+    if (isDemoIntern) {
+      toast.error("Ticket creation is not available for demo accounts.", {
+        duration: 3000,
+      });
+      return;
+    }
 
     if (!title.trim() || !description.trim()) {
       toast.error("Please fill in all required fields", {
@@ -127,6 +159,7 @@ const CreateTicketModal = ({
                     onClick={onClose}
                     className="text-white hover:bg-white hover:bg-opacity-20 rounded-full p-1 transition-colors flex-shrink-0"
                     type="button"
+                    disabled={isLoading}
                   >
                     <X size={20} className="sm:w-6 sm:h-6" />
                   </button>
@@ -167,7 +200,7 @@ const CreateTicketModal = ({
                       className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all"
                       placeholder="Brief description of your issue"
                       required
-                      disabled={isLoading}
+                      disabled={isLoading} // Only disabled for loading, NOT for demo
                     />
                   </div>
 
@@ -187,7 +220,7 @@ const CreateTicketModal = ({
                       className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all resize-none"
                       placeholder="Provide detailed information about your issue..."
                       required
-                      disabled={isLoading}
+                      disabled={isLoading} // Only disabled for loading, NOT for demo
                     />
                   </div>
 
@@ -294,8 +327,13 @@ const CreateTicketModal = ({
                     </button>
                     <button
                       type="submit"
-                      className="w-full sm:w-auto px-4 sm:px-6 py-2 bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-lg hover:from-primary-700 hover:to-primary-800 transition-all font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm sm:text-base"
-                      disabled={isLoading}
+                      className={`w-full sm:w-auto px-4 sm:px-6 py-2 rounded-lg transition-all font-medium text-sm sm:text-base flex items-center justify-center gap-2 ${
+                        isDemoIntern
+                          ? "bg-gray-400 text-gray-700 cursor-not-allowed"
+                          : "bg-gradient-to-r from-primary-600 to-primary-700 text-white hover:from-primary-700 hover:to-primary-800 disabled:opacity-50 disabled:cursor-not-allowed"
+                      }`}
+                      disabled={isButtonDisabled}
+                      title={isDemoIntern ? "Not available for demo accounts" : ""}
                     >
                       {isLoading ? (
                         <>

@@ -35,12 +35,14 @@ const initializeApp = () => {
       // Check localStorage first (remember me)
       let token = localStorage.getItem("knovista-token");
       let userStr = localStorage.getItem("knovista-user");
+      let internType = localStorage.getItem("knovista-intern-type"); // ← NEW
       let rememberMe = true;
 
       // If not in localStorage, check sessionStorage
       if (!token) {
         token = sessionStorage.getItem("knovista-token");
         userStr = sessionStorage.getItem("knovista-user");
+        internType = sessionStorage.getItem("knovista-intern-type"); // ← NEW
         rememberMe = false;
       }
 
@@ -49,7 +51,14 @@ const initializeApp = () => {
 
         // Validate token (you might want to verify with backend)
         if (user && user.id && user.email) {
-          store.dispatch(restoreSession({ user, token, rememberMe }));
+          store.dispatch(
+            restoreSession({
+              user,
+              token,
+              rememberMe,
+              intern_type: internType, 
+            })
+          );
         } else {
           // Invalid user data, clear storage
           localStorage.removeItem("knovista-token");

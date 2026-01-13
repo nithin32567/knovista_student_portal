@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import { clsx } from "clsx";
 import { Lock, Eye, EyeOff, Check, AlertCircle } from "lucide-react";
@@ -9,6 +9,7 @@ import Button from "../../components/ui/Button";
 
 const SettingsPage: React.FC = () => {
   const { user } = useSelector((state: RootState) => state.auth);
+  const [internType, setInternType] = useState<string | null>(null);
   const [studentChangePassword, { isLoading }] =
     useStudentChangePasswordMutation();
 
@@ -28,6 +29,27 @@ const SettingsPage: React.FC = () => {
     type: "success" | "error";
     text: string;
   } | null>(null);
+
+  // Get intern_type from localStorage or sessionStorage
+  useEffect(() => {
+    const getInternType = () => {
+      // Check localStorage first (for rememberMe users)
+      let storedInternType = localStorage.getItem("knovista-intern-type");
+      
+      // If not found in localStorage, check sessionStorage
+      if (!storedInternType) {
+        storedInternType = sessionStorage.getItem("knovista-intern-type");
+      }
+      
+      setInternType(storedInternType);
+    };
+
+    getInternType();
+  }, []);
+
+  // Check if intern_type is "demo"
+  const isDemoIntern = internType === "demo";
+  const isFormDisabled = isLoading || isDemoIntern;
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -49,6 +71,15 @@ const SettingsPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setMessage(null);
+
+    // Check if intern_type is demo
+    if (isDemoIntern) {
+      setMessage({
+        type: "error",
+        text: "Password change is not available for demo accounts.",
+      });
+      return;
+    }
 
     // Validation
     if (
@@ -274,10 +305,11 @@ const SettingsPage: React.FC = () => {
               <div className="flex justify-end pt-4">
                 <Button
                   type="submit"
-                  variant="primary"
+                  variant={isDemoIntern ? "ghost" : "primary"}
                   size="md"
                   loading={isLoading}
-                  disabled={isLoading}
+                  disabled={isFormDisabled}
+                  title={isDemoIntern ? "Not available for demo accounts" : ""}
                 >
                   {isLoading ? "Changing Password..." : "Change Password"}
                 </Button>

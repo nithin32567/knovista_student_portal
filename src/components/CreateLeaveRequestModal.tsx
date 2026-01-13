@@ -24,6 +24,7 @@ const CreateLeaveRequestModal = ({
   const [description, setDescription] = useState("");
   const [proof, setProof] = useState<File | null>(null);
   const [noOfDays, setNoOfDays] = useState(1);
+  const [internType, setInternType] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: reasonsData } = useGetLeaveReasonsQuery();
@@ -32,7 +33,25 @@ const CreateLeaveRequestModal = ({
 
   const [proofError, setProofError] = useState<string>("");
 
-  const closeModal = () =>{
+  // Get intern_type from localStorage or sessionStorage
+  useEffect(() => {
+    const getInternType = () => {
+      // Check localStorage first (for rememberMe users)
+      let storedInternType = localStorage.getItem("knovista-intern-type");
+      
+      // If not found in localStorage, check sessionStorage
+      if (!storedInternType) {
+        storedInternType = sessionStorage.getItem("knovista-intern-type");
+      }
+      
+      setInternType(storedInternType);
+      console.log("Intern type from storage:", storedInternType);
+    };
+
+    getInternType();
+  }, [isOpen]); // Re-check when modal opens
+
+  const closeModal = () => {
     setStartDate("");
         setEndDate("");
         setReasonId("");
@@ -80,8 +99,20 @@ const CreateLeaveRequestModal = ({
     }
   };
 
+  // Check if intern_type is "demo" to disable button only
+  const isDemoIntern = internType === "demo";
+  const isButtonDisabled = isLoading || isDemoIntern;
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+
+    // Check if intern_type is demo
+    if (isDemoIntern) {
+      toast.error("Leave requests are not available for demo accounts.", {
+        duration: 3000,
+      });
+      return;
+    }
 
     if (!startDate || !endDate || !reasonId || !description.trim() || !proof) {
       if (!proof) {
@@ -116,7 +147,7 @@ const CreateLeaveRequestModal = ({
         setDescription("");
         setProof(null);
         setNoOfDays(1);
-        setProofError("")
+        setProofError("");
         if (fileInputRef.current) {
           fileInputRef.current.value = "";
         }
@@ -178,6 +209,7 @@ const CreateLeaveRequestModal = ({
                     onClick={closeModal}
                     className="text-white hover:bg-white hover:bg-opacity-20 rounded-full p-1 transition-colors flex-shrink-0"
                     type="button"
+                    disabled={isLoading}
                   >
                     <X size={20} className="sm:w-6 sm:h-6" />
                   </button>
@@ -218,7 +250,7 @@ const CreateLeaveRequestModal = ({
                         onChange={(e) => setStartDate(e.target.value)}
                         className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all"
                         required
-                        disabled={isLoading}
+                        disabled={isLoading} // Only disabled for loading, NOT for demo
                       />
                     </div>
 
@@ -237,7 +269,7 @@ const CreateLeaveRequestModal = ({
                         min={startDate}
                         className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all"
                         required
-                        disabled={isLoading}
+                        disabled={isLoading} // Only disabled for loading, NOT for demo
                       />
                     </div>
                   </div>
@@ -273,7 +305,7 @@ const CreateLeaveRequestModal = ({
                       onChange={(e) => setReasonId(e.target.value)}
                       className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all"
                       required
-                      disabled={isLoading}
+                      disabled={isLoading} // Only disabled for loading, NOT for demo
                     >
                       <option value="">Select a reason</option>
                       {reasonsData?.data.map((reason) => (
@@ -300,7 +332,7 @@ const CreateLeaveRequestModal = ({
                       className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all resize-none"
                       placeholder="Provide details about your leave request..."
                       required
-                      disabled={isLoading}
+                      disabled={isLoading} // Only disabled for loading, NOT for demo
                     />
                   </div>
 
@@ -317,14 +349,14 @@ const CreateLeaveRequestModal = ({
                       onChange={handleFileChange}
                       className="hidden"
                       accept="image/*,.pdf"
-                      disabled={isLoading || !!proof}
+                      disabled={isLoading || !!proof} // Only disabled for loading or if file already selected
                     />
 
                     {/* Upload Button */}
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      disabled={isLoading || !!proof}
+                      disabled={isLoading || !!proof} // Only disabled for loading or if file already selected
                       className={`w-full border-2 border-dashed rounded-lg px-3 sm:px-4 py-4 sm:py-6 text-center transition-all ${
                         proof
                           ? "border-gray-200 bg-gray-50 cursor-not-allowed"
@@ -380,7 +412,9 @@ const CreateLeaveRequestModal = ({
                     )}
                     {/* Error Message */}
                     {proofError && (
-                      <p className="text-red-600 text-xs sm:text-sm mt-2">{proofError}</p>
+                      <p className="text-red-600 text-xs sm:text-sm mt-2">
+                        {proofError}
+                      </p>
                     )}
                   </div>
 
@@ -396,8 +430,13 @@ const CreateLeaveRequestModal = ({
                     </button>
                     <button
                       type="submit"
-                      className="w-full sm:w-auto px-4 sm:px-6 py-2 bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-lg hover:from-primary-700 hover:to-primary-800 transition-all font-medium disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm sm:text-base"
-                      disabled={isLoading}
+                      className={`w-full sm:w-auto px-4 sm:px-6 py-2 rounded-lg transition-all font-medium text-sm sm:text-base flex items-center justify-center gap-2 ${
+                        isDemoIntern
+                          ? "bg-gray-400 text-gray-700 cursor-not-allowed"
+                          : "bg-gradient-to-r from-primary-600 to-primary-700 text-white hover:from-primary-700 hover:to-primary-800 disabled:opacity-50 disabled:cursor-not-allowed"
+                      }`}
+                      disabled={isButtonDisabled} // Disabled for demo OR loading
+                      title={isDemoIntern ? "Not available for demo accounts" : ""}
                     >
                       {isLoading ? (
                         <>

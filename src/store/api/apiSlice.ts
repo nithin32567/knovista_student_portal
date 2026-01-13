@@ -48,6 +48,7 @@ interface LoginSuccessResponse {
     token_type: string;
     expires_in: number;
     posters: Poster[];
+    intern_type?: string;
   };
 }
 

@@ -28,6 +28,16 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const videoRef = useRef<HTMLVideoElement>(null);
   const progressCheckInterval = useRef<NodeJS.Timeout | null>(null);
 
+  useEffect(() => {
+    setVideoCompleted(false);
+    setHasStarted(false);
+    setVideoProgress(0);
+    setShowPlayer(false);
+    if (videoRef.current) {
+      videoRef.current.currentTime = 0;
+    }
+  }, [videoId, studentTopicId]);
+
   // Fetch video data from Dyntube API
   const { data: videoData, isLoading, error } = useGetDyntubeVideoQuery(
     { video_id: videoId },
