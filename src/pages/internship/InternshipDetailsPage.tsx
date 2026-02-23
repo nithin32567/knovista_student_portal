@@ -281,10 +281,10 @@ const InternshipDetailsPage = () => {
     // updateTopicStatus({ topicId: selectedTopic.id, status: 'completed' });
   };
 
-  const handleVideoProgress = (progress: number) => {
-    // Called during video playback with progress percentage
-    console.log("Video progress:", progress);
-  };
+  // const handleVideoProgress = (_progress: number) => {
+  //   // Called during video playback with progress percentage
+  //   // console.log("Video progress:", progress);
+  // };
 
   const handleFileAccess = () => {
     // Called when file is accessed (preview or download)
@@ -496,7 +496,7 @@ const InternshipDetailsPage = () => {
             title={selectedTopic.name}
             onVideoStart={handleVideoStart}
             onVideoEnd={handleVideoEnd}
-            onProgress={handleVideoProgress}
+            // onProgress={handleVideoProgress}
             studentTopicId={selectedTopic.student_topic_id}
             topicStatus={selectedTopic.student_topic_status}
           />
