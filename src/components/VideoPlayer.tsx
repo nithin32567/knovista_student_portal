@@ -9,7 +9,7 @@ interface VideoPlayerProps {
   topicStatus?: string;
   onVideoStart?: () => void;
   onVideoEnd?: () => void;
-  onProgress?: (progress: number) => void;
+  // onProgress?: (progress: number) => void;
 }
 
 const VideoPlayer: React.FC<VideoPlayerProps> = ({
@@ -19,7 +19,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
   topicStatus,
   onVideoStart,
   onVideoEnd,
-  onProgress,
+  // onProgress,
 }) => {
   const [showPlayer, setShowPlayer] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
@@ -104,7 +104,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
       if (video.duration > 0) {
         const progress = (video.currentTime / video.duration) * 100;
         setVideoProgress(progress);
-        onProgress?.(progress);
+        // onProgress?.(progress);
 
         // Check if video is 95% complete
         if (progress >= 95 && !videoCompleted && topicStatus !== 'completed') {
