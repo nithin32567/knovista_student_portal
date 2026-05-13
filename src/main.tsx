@@ -6,6 +6,7 @@ import App from "./App";
 import { store } from "./store/store";
 import { BlockedUserProvider } from "./contexts/BlockedUserContext";
 import "./styles/globals.css";
+import "video.js/dist/video-js.css";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
