@@ -14,7 +14,6 @@ interface VideoPlayerProps {
 
 const VideoPlayer: React.FC<VideoPlayerProps> = ({
   videoId,
-  title,
   studentTopicId,
   topicStatus,
   onVideoStart,
@@ -59,13 +58,6 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
       videoCompletedRef.current = false;
       setVideoCompleted(false);
     }
-  };
-
-  // Format duration for display
-  const formatDuration = (duration: string): string => {
-    const timeString = duration.split(".")[0];
-    const parts = timeString.split(":");
-    return parts[0] === "00" ? `${parts[1]}:${parts[2]}` : timeString;
   };
 
   // Initialize Video.js player once video data is available
@@ -175,8 +167,6 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
     );
   }
 
-  const video = videoData.data;
-
   // ─── Player ─────────────────────────────────────────────────────────────────
   return (
     <div className="relative bg-black aspect-video">
@@ -189,24 +179,6 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
           />
         </div>
       )}
-
-      {/* Title overlay */}
-      <div className="absolute top-2 left-2 right-2 sm:top-4 sm:left-4 sm:right-16 z-10 pointer-events-none">
-        <h3 className="text-white text-sm sm:text-base font-semibold bg-black bg-opacity-60 px-2 py-1 sm:px-3 sm:py-1.5 rounded-lg backdrop-blur-sm line-clamp-1 w-fit max-w-full">
-          {title}
-        </h3>
-      </div>
-
-      {/* Video info (duration / resolution / size) */}
-      <div className="absolute bottom-14 left-2 right-2 sm:left-4 sm:right-4 z-10 pointer-events-none">
-        <div className="bg-black bg-opacity-60 px-3 py-1.5 rounded-lg backdrop-blur-sm w-fit mx-auto">
-          <div className="flex items-center gap-3 text-white text-xs sm:text-sm">
-            <span>{formatDuration(video.duration)}</span>
-            <span>{video.original.width}×{video.original.height}</span>
-            <span>{(video.sizeBytes / 1024 / 1024).toFixed(1)} MB</span>
-          </div>
-        </div>
-      </div>
 
       {/* Video.js mount point */}
       <div
