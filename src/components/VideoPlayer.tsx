@@ -84,6 +84,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
       preload: "auto",
       fluid: true,
       poster: video.image.lgUrl,
+      playbackRates: [1, 1.5, 2],
       html5: {
         vhs: {
           overrideNative: true,
