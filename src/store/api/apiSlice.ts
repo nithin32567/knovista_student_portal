@@ -318,14 +318,35 @@ interface Mentor {
   profile_pic: string | null;
 }
 
-interface MentorsResponse {
-  success: boolean;
-  data: {
-    personal_mentor: Mentor | null;
-    quality_analyst: Mentor | null;
-    placement_officer: Mentor | null;
-  };
+interface SectionBatch {
+  student_section_id: number;
+  batch_id: number;
+  batch_name: string;
+  expected_start_date: string;
+  expected_end_date: string;
+  actual_start_date: string | null;
+  actual_end_date: string | null;
+  status: string;
 }
+
+interface SectionMentors {
+  personal_mentor: Mentor[];
+  quality_analyst: Mentor[];
+  placement_officer: Mentor[];
+}
+
+interface Section {
+  section_id: number;
+  section_name: string;
+  section_code: string;
+  batches: SectionBatch[];
+  mentors: SectionMentors;
+}
+
+type MentorsResponse = {
+  success: boolean;
+  data: Section[];
+};
 
 // Student Dashboard response interface
 interface LastSectionDetails {
