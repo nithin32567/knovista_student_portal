@@ -177,6 +177,40 @@ const CreateLeaveRequestModal = ({
     }
   };
 
+
+  const isPastDate = (date: string) => {
+    return !!date && date < todayStr;
+  };
+
+  const handleStartDateChange = (value: string) => {
+
+    if (isPastDate(value)) {
+      setStartDate("");
+      return;
+    }
+
+    setStartDate(value);
+
+    if (endDate && endDate < value) {
+      setEndDate("");
+    }
+  };
+
+  const handleEndDateChange = (value: string) => {
+
+    if (isPastDate(value)) {
+      setEndDate("");
+      return;
+    }
+
+    if (startDate && value < startDate) {
+      setEndDate("");
+      return;
+    }
+
+    setEndDate(value);
+  };
+
   return (
     <Transition appear show={isOpen} as={Fragment}>
       <Dialog as="div" className="relative z-[9999]" onClose={closeModal}>
@@ -254,10 +288,10 @@ const CreateLeaveRequestModal = ({
                         type="date"
                         id="startDate"
                         value={startDate}
-                        onChange={(e) => setStartDate(e.target.value)}
+                        onChange={(e) => handleStartDateChange(e.target.value)}
                         className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all"
                         required
-                        disabled={isLoading} // Only disabled for loading, NOT for demo
+                        disabled={isLoading}
                         min={todayStr}
                       />
                     </div>
@@ -273,11 +307,11 @@ const CreateLeaveRequestModal = ({
                         type="date"
                         id="endDate"
                         value={endDate}
-                        onChange={(e) => setEndDate(e.target.value)}
+                        onChange={(e) => handleEndDateChange(e.target.value)}
                         min={startDate || todayStr}
                         className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all"
                         required
-                        disabled={isLoading} // Only disabled for loading, NOT for demo
+                        disabled={isLoading}
                       />
                     </div>
                   </div>
