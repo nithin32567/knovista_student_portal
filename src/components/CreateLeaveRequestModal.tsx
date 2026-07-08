@@ -99,6 +99,13 @@ const CreateLeaveRequestModal = ({
     }
   };
 
+  const getToday = () => {
+    const today = new Date();
+    return today.toISOString().split("T")[0];
+  };
+
+  const todayStr = getToday();
+
   // Check if intern_type is "demo" to disable button only
   const isDemoIntern = internType === "demo";
   const isButtonDisabled = isLoading || isDemoIntern;
@@ -251,6 +258,7 @@ const CreateLeaveRequestModal = ({
                         className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all"
                         required
                         disabled={isLoading} // Only disabled for loading, NOT for demo
+                        min={todayStr}
                       />
                     </div>
 
@@ -266,7 +274,7 @@ const CreateLeaveRequestModal = ({
                         id="endDate"
                         value={endDate}
                         onChange={(e) => setEndDate(e.target.value)}
-                        min={startDate}
+                        min={startDate || todayStr}
                         className="w-full px-3 sm:px-4 py-2 text-sm sm:text-base border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all"
                         required
                         disabled={isLoading} // Only disabled for loading, NOT for demo
