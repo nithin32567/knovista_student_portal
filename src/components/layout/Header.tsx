@@ -125,6 +125,9 @@ const Header: React.FC<HeaderProps> = ({
       case "Internship Program":
         navigate("/internship-program");
         break;
+      case "Live Classes":
+        navigate("/live-classes");
+        break;
       case "Technical Assistance":
         navigate("/technical-assistance");
         break;

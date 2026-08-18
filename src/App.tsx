@@ -25,6 +25,8 @@ import TechnicalAssistancePage from "./pages/technical_assistance/TechnicalAssis
 import QueriesPage from "./pages/queries/QueriesPage";
 import SettingsPage from "./pages/settings/SettingsPage";
 import LeaveRequestsPage from "./pages/leaves/LeaveRequestsPage";
+import StudentLiveClassesPage from "./pages/live-classes/StudentLiveClassesPage";
+import StudentZoomMeetingPage from "./pages/live-classes/StudentZoomMeetingPage";
 
 // Layout
 import Layout from "./components/layout/Layout";
@@ -408,6 +410,9 @@ function App() {
             </ProtectedRoute>
           }
         />
+
+        <Route path="/live-classes" element={<ProtectedRoute><Layout><StudentLiveClassesPage /></Layout></ProtectedRoute>} />
+        <Route path="/live-classes/:id/join" element={<ProtectedRoute><StudentZoomMeetingPage /></ProtectedRoute>} />
 
         {/* Support Route */}
         <Route
