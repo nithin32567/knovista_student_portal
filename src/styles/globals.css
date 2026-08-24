@@ -55,7 +55,13 @@
 }
 
 /* Base Styles */
-* {
+/*
+ * Keep application-wide visual defaults inside the React application root.
+ * The Zoom Meeting SDK mounts its client view as a sibling of #root and ships
+ * its own Bootstrap-based styles. Applying these rules to that SDK tree can
+ * make the client view render as an empty full-screen panel after joining.
+ */
+#root * {
   border-color: var(--color-border);
 }
 
@@ -69,13 +75,19 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* The Zoom Meeting SDK creates this fixed, full-screen element while it is
+ * preparing. It must stay hidden until the student explicitly joins. */
+#zmmtg-root {
+  display: none;
+}
+
 /* Focus Styles */
-*:focus {
+#root *:focus {
   outline: 2px solid transparent;
   outline-offset: 2px;
 }
 
-*:focus-visible {
+#root *:focus-visible {
   outline: 2px solid var(--color-ring);
   outline-offset: 2px;
 }
@@ -845,7 +857,7 @@ a:hover {
 }
 
 /* Dark Mode Transitions */
-* {
+#root * {
   transition-property: background-color, border-color, color, fill, stroke,
     opacity, box-shadow, transform;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
@@ -854,9 +866,9 @@ a:hover {
 
 /* Accessibility & Performance Controls */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  #root *,
+  #root *::before,
+  #root *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

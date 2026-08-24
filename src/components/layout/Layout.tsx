@@ -24,6 +24,7 @@ const Layout: React.FC<LayoutProps> = ({
 
   const navItems = [
     "Dashboard",
+    "Live Classes",
     "Internship Program",
     "Technical Assistance",
     "Queries",
@@ -37,6 +38,8 @@ const Layout: React.FC<LayoutProps> = ({
       setActiveTab("Dashboard");
     } else if (path.includes("/internship")) {
       setActiveTab("Internship Program");
+    } else if (path.includes("/live-classes")) {
+      setActiveTab("Live Classes");
     } else if (path.includes("/technical-assistance")) {
       setActiveTab("Technical Assistance");
     } else if (path.includes("/queries")) {
@@ -103,6 +106,9 @@ const Layout: React.FC<LayoutProps> = ({
         break;
       case "Internship Program":
         navigate("/internship-program");
+        break;
+      case "Live Classes":
+        navigate("/live-classes");
         break;
       case "Technical Assistance":
         navigate("/technical-assistance");

@@ -651,6 +651,24 @@ export interface ModulePerformanceResponse {
   data: ModulePerformanceItem[];
 }
 
+export interface StudentLiveClass {
+  id: number;
+  topic: string;
+  section_name: string;
+  start_datetime: string;
+  end_datetime: string;
+  duration: number;
+  status: string;
+  zoom_meeting?: { meeting_number: string; password: string } | null;
+}
+
+interface StudentLiveClassesResponse { success: boolean; data: StudentLiveClass[]; }
+interface ZoomSignatureResponse { signature: string; userName?: string; userEmail?: string; }
+interface ChatTokenResponse {
+  accessToken: string;
+  [key: string]: unknown;
+}
+
 
 // Get API base URL from environment variables with fallback
 const getApiBaseUrl = () => {
@@ -720,8 +738,24 @@ export const apiSlice = createApi({
     "Leaves",
     "LeaveReasons",
     "ModulePerformance",
+    "LiveClasses",
   ],
   endpoints: (builder) => ({
+    getStudentLiveClasses: builder.query<StudentLiveClassesResponse, { month: number; year: number }>({
+      // The API determines the student's assigned classes from the bearer token.
+      // Do not send a student ID from the browser.
+      query: ({ month, year }) => ({ url: `/student/live-classes?type=month&month=${String(month).padStart(2, "0")}&year=${year}`, method: "GET" }),
+      providesTags: ["LiveClasses"],
+    }),
+    getZoomMeetingSignature: builder.mutation<ZoomSignatureResponse, { meetingNumber: string; role: 0 }>({
+      query: (body) => ({ url: "/student/zoom/meeting-signature", method: "POST", body }),
+    }),
+    getChatToken: builder.mutation<ChatTokenResponse, void>({
+      query: () => ({
+        url: "/chat/token",
+        method: "POST",
+      }),
+    }),
     // Authentication endpoints
     // Updated login endpoint in your apiSlice.ts
     login: builder.mutation<
@@ -1282,6 +1316,10 @@ export const {
 
   // Module performance
   useGetModulePerformanceQuery,
+
+  useGetStudentLiveClassesQuery,
+  useGetZoomMeetingSignatureMutation,
+  useGetChatTokenMutation,
 
   // Login Status
   useLoginStatusMutation,

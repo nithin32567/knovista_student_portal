@@ -5,6 +5,7 @@ interface ImportMetaEnv {
   // API Configuration
   readonly VITE_API_BASE_URL: string;
   readonly VITE_API_TIMEOUT: string;
+  readonly VITE_AI_CHAT_BASE_URL: string;
 
   // Authentication
   readonly VITE_JWT_SECRET: string;
