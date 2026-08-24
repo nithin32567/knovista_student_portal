@@ -1,6 +1,9 @@
 import { useState, useEffect } from "react";
-import { Mail, Phone, Plus, MessageCircle } from "lucide-react";
-import { useGetStudentMentorsQuery } from "../../store/api/apiSlice";
+import { Mail, Phone, Plus, MessageCircle, MessagesSquare } from "lucide-react";
+import {
+  useGetChatTokenMutation,
+  useGetStudentMentorsQuery,
+} from "../../store/api/apiSlice";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import logo from "../../assets/knovista.png";
@@ -20,6 +23,8 @@ const TechnicalAssistancePage = () => {
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [isTicketModalOpen, setIsTicketModalOpen] = useState(false);
   const [isSuggestionModalOpen, setIsSuggestionModalOpen] = useState(false);
+  const [isOpeningChat, setIsOpeningChat] = useState(false);
+  const [getChatToken] = useGetChatTokenMutation();
 
   useEffect(() => {
     const getInternType = () => {
@@ -50,6 +55,28 @@ const TechnicalAssistancePage = () => {
   const getAnimationClasses = (baseClasses: string, animatedClasses: string) => {
     if (prefersReducedMotion) return baseClasses;
     return `${baseClasses} ${animatedClasses}`;
+  };
+
+  const openChats = async () => {
+    if (isOpeningChat) return;
+
+    setIsOpeningChat(true);
+
+    try {
+      const { accessToken } = await getChatToken().unwrap();
+      const chatBaseUrl = import.meta.env.VITE_AI_CHAT_BASE_URL;
+
+      if (!accessToken || !chatBaseUrl) {
+        throw new Error("Chat is not configured. Please contact support.");
+      }
+
+      const chatUrl = `${chatBaseUrl.replace(/\/$/, "")}/auth/${encodeURIComponent(accessToken)}`;
+      window.open(chatUrl, "_blank", "noopener,noreferrer");
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "Unable to start a chat right now.");
+    } finally {
+      setIsOpeningChat(false);
+    }
   };
 
   if (isLoadingMentors) {
@@ -290,6 +317,22 @@ const TechnicalAssistancePage = () => {
                             </svg>
                           </a>
                         )}
+
+                        {/* Knovista AI chats */}
+                        <button
+                          type="button"
+                          onClick={openChats}
+                          disabled={isOpeningChat}
+                          className={`
+                            group flex items-center justify-center w-10 h-10 rounded-full bg-primary-50 hover:bg-primary-600
+                            transition-all duration-300 disabled:cursor-wait disabled:opacity-60
+                            ${getAnimationClasses("", "hover:scale-110 hover:shadow-md")}
+                          `}
+                          title={isOpeningChat ? "Opening chats..." : "Go to chats"}
+                          aria-label="Go to chats"
+                        >
+                          <MessagesSquare className="w-5 h-5 text-primary-600 group-hover:text-white transition-colors" />
+                        </button>
 
                         {/* Botim */}
                         {isDemoIntern ? (

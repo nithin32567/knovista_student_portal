@@ -664,6 +664,10 @@ export interface StudentLiveClass {
 
 interface StudentLiveClassesResponse { success: boolean; data: StudentLiveClass[]; }
 interface ZoomSignatureResponse { signature: string; userName?: string; userEmail?: string; }
+interface ChatTokenResponse {
+  accessToken: string;
+  [key: string]: unknown;
+}
 
 
 // Get API base URL from environment variables with fallback
@@ -745,6 +749,12 @@ export const apiSlice = createApi({
     }),
     getZoomMeetingSignature: builder.mutation<ZoomSignatureResponse, { meetingNumber: string; role: 0 }>({
       query: (body) => ({ url: "/student/zoom/meeting-signature", method: "POST", body }),
+    }),
+    getChatToken: builder.mutation<ChatTokenResponse, void>({
+      query: () => ({
+        url: "/chat/token",
+        method: "POST",
+      }),
     }),
     // Authentication endpoints
     // Updated login endpoint in your apiSlice.ts
@@ -1309,6 +1319,7 @@ export const {
 
   useGetStudentLiveClassesQuery,
   useGetZoomMeetingSignatureMutation,
+  useGetChatTokenMutation,
 
   // Login Status
   useLoginStatusMutation,
