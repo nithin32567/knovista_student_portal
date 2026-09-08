@@ -5,13 +5,15 @@ import type { RootState } from "../../store/store";
 import {
   useGetStudentDashboardQuery,
   useGetDailyQuotesQuery,
-  useGetModulePerformanceQuery
+  useGetModulePerformanceQuery,
+  useGetChatTokenMutation,
 } from "../../store/api/apiSlice";
 import CreateLeaveRequestModal from "../../components/CreateLeaveRequestModal";
 import RequestExtensionModal from "../../components/RequestExtensionModal";
 import ReactECharts from "echarts-for-react";
 import PosterModal from "@/components/PosterModal";
 import { clearPosters } from "../../store/slices/authSlice";
+import { MessagesSquare, Video } from "lucide-react";
 
 const StudentDashboard: React.FC = () => {
   const navigate = useNavigate();
@@ -23,6 +25,7 @@ const StudentDashboard: React.FC = () => {
 
   const { data: dailyQuotesData, isLoading: isLoadingQuotes } =
     useGetDailyQuotesQuery();
+  const [getChatToken] = useGetChatTokenMutation();
 
   const dispatch = useDispatch();
   const posters = useSelector((state: RootState) => state.auth.posters);
@@ -182,6 +185,29 @@ const getModulePerformanceHorizontalBarChartOptions = () => {
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [isLeaveModalOpen, setIsLeaveModalOpen] = useState(false);
   const [isExtensionModalOpen, setIsExtensionModalOpen] = useState(false);
+  const [isOpeningChat, setIsOpeningChat] = useState(false);
+
+  const openChats = async () => {
+    if (isOpeningChat) return;
+
+    setIsOpeningChat(true);
+
+    try {
+      const { accessToken } = await getChatToken().unwrap();
+      const chatBaseUrl = import.meta.env.VITE_AI_CHAT_BASE_URL;
+
+      if (!accessToken || !chatBaseUrl) {
+        throw new Error("Chat is not configured. Please contact support.");
+      }
+
+      const chatUrl = `${chatBaseUrl.replace(/\/$/, "")}/auth/${encodeURIComponent(accessToken)}`;
+      window.open(chatUrl, "_blank", "noopener,noreferrer");
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "Unable to start a chat right now.");
+    } finally {
+      setIsOpeningChat(false);
+    }
+  };
 
   // Select a random quote from the daily quotes
   const todaysQuote = useMemo(() => {
@@ -338,6 +364,20 @@ const getModulePerformanceHorizontalBarChartOptions = () => {
                   onClick: () => setIsExtensionModalOpen(true),
                 },
                 {
+                  icon: <MessagesSquare />,
+                  title: "Live Chat",
+                  action: isOpeningChat ? "Opening..." : "Start Chat",
+                  hasValue: false,
+                  onClick: openChats,
+                },
+                {
+                  icon: <Video />,
+                  title: "Live Classes",
+                  action: "View Classes",
+                  hasValue: false,
+                  onClick: () => navigate("/live-classes"),
+                },
+                {
                   icon: (
                     <>
                       <path
@@ -365,6 +405,7 @@ const getModulePerformanceHorizontalBarChartOptions = () => {
                 <div
                   key={index}
                   onClick={item.onClick}
+                  aria-busy={item.title === "Live Chat" ? isOpeningChat : undefined}
                   className={`
                     bg-white rounded-lg md:rounded-xl shadow-sm hover:shadow-lg p-2.5 md:p-4
                     flex flex-col items-center justify-between group cursor-pointer
