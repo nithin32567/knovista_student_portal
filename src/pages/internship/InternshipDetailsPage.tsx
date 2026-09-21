@@ -492,6 +492,7 @@ const InternshipDetailsPage = () => {
       case "Video":
         return (
           <VideoPlayer
+            key={`${selectedTopic.student_topic_id}-${selectedTopic.file_url}`}
             videoId={selectedTopic.file_url}
             title={selectedTopic.name}
             onVideoStart={handleVideoStart}
