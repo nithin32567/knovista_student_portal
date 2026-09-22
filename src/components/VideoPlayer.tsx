@@ -273,7 +273,8 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
     const video = videoData.data;
     const videoUrl = video.hlsUrlWeb || video.hlsUrl;
-
+    const mp4FallbackUrl = video.mp4Url || video.mp4Urls?.[0];
+    let usingMp4Fallback = false;
     if (playerRef.current) {
       playerRef.current.dispose();
       playerRef.current = null;
@@ -282,16 +283,25 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
     const videoEl = document.createElement("video-js");
     videoEl.classList.add("vjs-big-play-centered", "w-full", "h-full");
+    // Prevent iPad Safari from moving the video into its own fullscreen player.
+    // Keeping it inline lets Video.js cleanly dispose and initialise the next
+    // lesson in the same page.
+    videoEl.setAttribute("playsinline", "");
+    videoEl.setAttribute("webkit-playsinline", "");
     videoRef.current.appendChild(videoEl);
 
     const player = videojs(videoEl, {
       controls: true,
       autoplay: false,
       preload: "auto",
+      playsinline: true,
       fluid: true,
       poster: video.image.lgUrl,
       playbackRates: [1, 1.5, 2],
       html5: {
+        // The supplied Dyntube stream is compatible with Video.js VHS. Keep
+        // this enabled on Safari too: native Safari HLS rejects some stream
+        // manifests/codecs with MEDIA_ERR_SRC_NOT_SUPPORTED.
         vhs: { overrideNative: true },
         nativeAudioTracks: false,
         nativeVideoTracks: false,
@@ -325,7 +335,21 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
     });
 
     player.on("ended", () => handleVideoComplete());
-    player.on("error", () => console.error("Video.js player error:", player.error()));
+    player.on("error", () => {
+      const playerError = player.error();
+
+      // Some HLS manifests served by the provider are rejected by iPad Safari.
+      // The API also supplies an MP4 rendition, which Safari can play natively.
+      if (playerError?.code === 4 && mp4FallbackUrl && !usingMp4Fallback) {
+        usingMp4Fallback = true;
+        console.warn("HLS was unsupported; retrying the MP4 fallback.");
+        player.src({ src: mp4FallbackUrl, type: "video/mp4" });
+        player.load();
+        return;
+      }
+
+      console.error("Video.js player error:", playerError);
+    });
 
     return () => {
       resolutionPortalNodeRef.current = null;
