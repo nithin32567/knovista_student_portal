@@ -21,6 +21,7 @@ import StudentDashboard from "./pages/dashboard/StudentDashboard";
 import AdminDashboard from "./pages/dashboard/AdminDashboard";
 import InternshipProgram from "./pages/internship/InternshipProgram";
 import InternshipDetailsPage from "./pages/internship/InternshipDetailsPage";
+import AddonCourseDetailsPage from "./pages/internship/AddonCourseDetailsPage";
 import TechnicalAssistancePage from "./pages/technical_assistance/TechnicalAssistancePage";
 import QueriesPage from "./pages/queries/QueriesPage";
 import SettingsPage from "./pages/settings/SettingsPage";
@@ -406,6 +407,17 @@ function App() {
             <ProtectedRoute>
               <Layout>
                 <InternshipDetailsPage />
+              </Layout>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/addon-course/:courseId"
+          element={
+            <ProtectedRoute>
+              <Layout>
+                <AddonCourseDetailsPage />
               </Layout>
             </ProtectedRoute>
           }
