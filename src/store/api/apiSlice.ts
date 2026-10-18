@@ -105,6 +105,87 @@ interface StudentSectionsResponse {
   data: StudentSection[];
 }
 
+interface AddonCourseVideo {
+  id: number;
+  addon_course_id: number;
+  title: string;
+  description: string | null;
+  dyntube_video_id: string;
+  video_url?: string;
+  thumbnail: string | null;
+  thumbnail_url?: string | null;
+  duration: number | null;
+  priority: number;
+  status?: "completed" | "not_completed";
+  completed_datetime?: string | null;
+  is_last_completed?: boolean;
+}
+
+interface AddonCourse {
+  id: number;
+  name: string;
+  description: string | null;
+  created_at: string;
+  icon: string | null;
+  cover_image: string | null;
+  icon_url: string | null;
+  cover_image_url: string | null;
+  videos_count: number;
+  videos?: AddonCourseVideo[];
+}
+
+interface AddonCourseListResponse {
+  success: boolean;
+  data: AddonCourse[];
+  pagination: {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+    from: number | null;
+    to: number | null;
+  };
+}
+
+interface StudentAddonCourseProgress {
+  id: number;
+  student_id?: number;
+  addon_course_id?: number;
+  start_datetime: string;
+  last_updated: string;
+  end_datetime: string | null;
+  status: "in_progress" | "completed";
+}
+
+interface StudentAddonCourseDetailsResponse {
+  success: boolean;
+  data: {
+    course: Pick<AddonCourse, "id" | "name" | "description">;
+    progress: StudentAddonCourseProgress | null;
+    total_videos: number;
+    completed_videos: number;
+    last_completed_video_id: number | null;
+    videos: AddonCourseVideo[];
+  };
+}
+
+interface StudentAddonCourseStartResponse {
+  success: boolean;
+  message: string;
+  data: StudentAddonCourseProgress;
+}
+
+interface CompleteAddonCourseVideoResponse {
+  success: boolean;
+  message: string;
+  data: {
+    student_addon_course: StudentAddonCourseProgress;
+    total_videos: number;
+    completed_videos: number;
+    completed_video_ids: number[];
+  };
+}
+
 // Assessment interface for MCQ questions
 interface Assessment {
   id: number;
@@ -739,6 +820,7 @@ export const apiSlice = createApi({
     "LeaveReasons",
     "ModulePerformance",
     "LiveClasses",
+    "AddonCourses",
   ],
   endpoints: (builder) => ({
     getStudentLiveClasses: builder.query<StudentLiveClassesResponse, { month: number; year: number }>({
@@ -874,6 +956,65 @@ export const apiSlice = createApi({
         body: { student_id },
       }),
       providesTags: ["Enrollment"],
+    }),
+
+    getStudentAddonCourses: builder.query<
+      AddonCourseListResponse,
+      { name?: string; page?: number; per_page?: number } | void
+    >({
+      query: (filters) => {
+        const params = new URLSearchParams();
+        if (filters?.name) params.set("name", filters.name);
+        if (filters?.page) params.set("page", String(filters.page));
+        if (filters?.per_page) params.set("per_page", String(filters.per_page));
+        const query = params.toString();
+
+        return {
+          url: `/student/addon-courses${query ? `?${query}` : ""}`,
+          method: "GET",
+        };
+      },
+      providesTags: (result) => [
+        { type: "AddonCourses", id: "LIST" },
+        ...(result?.data.map((course) => ({ type: "AddonCourses" as const, id: course.id })) ?? []),
+      ],
+    }),
+
+    getStudentAddonCourseDetails: builder.query<
+      StudentAddonCourseDetailsResponse,
+      { id: number }
+    >({
+      query: ({ id }) => ({
+        url: `/student/addon-courses/${id}/videos`,
+        method: "GET",
+      }),
+      providesTags: (_result, _error, { id }) => [{ type: "AddonCourses", id }],
+    }),
+
+    startStudentAddonCourse: builder.mutation<
+      StudentAddonCourseStartResponse,
+      { id: number }
+    >({
+      query: ({ id }) => ({
+        url: `/student/addon-courses/${id}/start`,
+        method: "POST",
+      }),
+      invalidatesTags: (_result, _error, { id }) => [{ type: "AddonCourses", id }],
+    }),
+
+    completeStudentAddonCourseVideo: builder.mutation<
+      CompleteAddonCourseVideoResponse,
+      { student_id: number; addon_course_id: number; addon_course_video_id: number }
+    >({
+      query: (body) => ({
+        url: "/addon-courses/videos/complete",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: (_result, _error, { addon_course_id }) => [
+        { type: "AddonCourses", id: addon_course_id },
+        { type: "AddonCourses", id: "LIST" },
+      ],
     }),
 
     // Course Details
@@ -1261,6 +1402,10 @@ export const {
 
   // Get students section query
   useGetStudentSectionsQuery,
+  useGetStudentAddonCoursesQuery,
+  useGetStudentAddonCourseDetailsQuery,
+  useStartStudentAddonCourseMutation,
+  useCompleteStudentAddonCourseVideoMutation,
 
   // Get Section Details
   useGetStudentSectionDetailsQuery,

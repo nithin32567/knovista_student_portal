@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { Calendar, Clock } from "lucide-react";
-import { useGetStudentSectionsQuery } from "../../store/api/apiSlice";
+import { ArrowRight, BookOpen, Calendar, Clock, PlayCircle } from "lucide-react";
+import { useGetStudentAddonCoursesQuery, useGetStudentSectionsQuery } from "../../store/api/apiSlice";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { useNavigate } from "react-router-dom";
@@ -22,6 +22,11 @@ const InternshipProgram = () => {
     { student_id: user?.id || 0 },
     { skip: !user?.id }
   );
+  const {
+    data: addonCoursesData,
+    isLoading: isLoadingAddonCourses,
+    error: addonCoursesError,
+  } = useGetStudentAddonCoursesQuery();
 
   // Animation trigger
   useEffect(() => {
@@ -160,6 +165,82 @@ const InternshipProgram = () => {
             </div>
           ))}
         </div>
+
+        <section className="mt-12">
+          <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="mb-1 text-xs font-semibold uppercase tracking-[0.16em] text-orange-600">Keep learning</p>
+              <h2 className="text-2xl font-bold text-gray-900">Add-on Courses</h2>
+              <p className="mt-1 text-sm text-gray-500">Explore extra courses available alongside your internship programs.</p>
+            </div>
+            {!isLoadingAddonCourses && !addonCoursesError && (
+              <span className="text-sm font-medium text-gray-500">
+                {addonCoursesData?.pagination.total ?? addonCoursesData?.data.length ?? 0} courses available
+              </span>
+            )}
+          </div>
+
+          {isLoadingAddonCourses ? (
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {[0, 1, 2].map((item) => <div key={item} className="h-56 animate-pulse rounded-2xl bg-white shadow-sm" />)}
+            </div>
+          ) : addonCoursesError ? (
+            <div className="rounded-2xl border border-gray-200 bg-white p-6 text-sm text-gray-500 shadow-sm">
+              Add-on courses are temporarily unavailable. You can still access your internship programs above.
+            </div>
+          ) : addonCoursesData?.data.length ? (
+            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {addonCoursesData.data.map((course, index) => (
+                <article
+                  key={course.id}
+                  className={`group overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary-200 hover:shadow-xl ${isLoaded ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"}`}
+                  style={{ transitionDelay: `${index * 80}ms` }}
+                >
+                  <div className="relative flex h-36 items-center justify-center overflow-hidden bg-gradient-to-br from-primary-800 via-primary-700 to-indigo-600">
+                    {course.cover_image_url ? (
+                      <img src={course.cover_image_url} alt="" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                    ) : (
+                      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.22),transparent_45%)]" />
+                    )}
+                    <div className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-lg border border-white/70 bg-white/90 p-1.5 text-primary-700 shadow-sm">
+                      {course.icon_url ? (
+                        <img src={course.icon_url} alt="" className="h-full w-full object-contain" />
+                      ) : (
+                        <BookOpen className="h-4 w-4" />
+                      )}
+                    </div>
+                    <span className="absolute bottom-3 left-4 rounded-full bg-black/25 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
+                      {course.videos_count} {course.videos_count === 1 ? "video" : "videos"}
+                    </span>
+                  </div>
+                  <div className="flex min-h-48 flex-col p-5">
+                    <h3 className="text-lg font-bold text-gray-900 transition-colors group-hover:text-primary-700">{course.name}</h3>
+                    <p className="mt-2 line-clamp-2 min-h-10 text-sm leading-5 text-gray-500">
+                      {course.description || "Build new skills with this additional course."}
+                    </p>
+                    <div className="mt-auto flex items-center justify-between pt-5">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-500">
+                        <PlayCircle className="h-4 w-4 text-orange-500" /> On-demand lessons
+                      </span>
+                      <button
+                        onClick={() => navigate(`/addon-course/${course.id}`)}
+                        className="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-600"
+                      >
+                        Open course <ArrowRight className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-gray-300 bg-white p-8 text-center">
+              <BookOpen className="mx-auto h-9 w-9 text-gray-300" />
+              <p className="mt-3 font-semibold text-gray-700">No add-on courses available</p>
+              <p className="mt-1 text-sm text-gray-500">Additional courses will appear here when they are available.</p>
+            </div>
+          )}
+        </section>
       </div>
     </div>
   );

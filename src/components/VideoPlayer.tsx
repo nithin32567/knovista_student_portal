@@ -6,10 +6,13 @@ import { useGetDyntubeVideoQuery, useCompleteStudentTopicMutation } from "../sto
 interface VideoPlayerProps {
   videoId: string;
   title: string;
-  studentTopicId: number;
+  studentTopicId?: number;
   topicStatus?: string;
+  sourceUrl?: string;
+  poster?: string | null;
   onVideoStart?: () => void;
   onVideoEnd?: () => void;
+  onVideoComplete?: () => void | Promise<unknown>;
 }
 
 type Resolution = "Auto" | "360p" | "480p" | "720p" | "1080p";
@@ -26,8 +29,11 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
   videoId,
   studentTopicId,
   topicStatus,
+  sourceUrl,
+  poster,
   onVideoStart,
   onVideoEnd,
+  onVideoComplete,
 }) => {
   const videoRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<ReturnType<typeof videojs> | null>(null);
@@ -53,7 +59,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
     setVideoProgress(0);
     setSelectedResolution("Auto");
     setAvailableResolutions(["Auto"]);
-  }, [videoId, studentTopicId]);
+  }, [videoId, studentTopicId, sourceUrl]);
 
   // Close resolution menu on outside click
   useEffect(() => {
@@ -68,7 +74,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
   const { data: videoData, isLoading, error } = useGetDyntubeVideoQuery(
     { video_id: videoId },
-    { skip: !videoId }
+    { skip: !videoId || !!sourceUrl }
   );
 
   const [completeTopic] = useCompleteStudentTopicMutation();
@@ -79,8 +85,12 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
     setVideoCompleted(true);
     onVideoEnd?.();
     try {
-      const result = await completeTopic({ student_topic_id: studentTopicId }).unwrap();
-      console.log("Topic marked as completed:", result);
+      if (onVideoComplete) {
+        await onVideoComplete();
+      } else if (!sourceUrl && studentTopicId) {
+        const result = await completeTopic({ student_topic_id: studentTopicId }).unwrap();
+        console.log("Topic marked as completed:", result);
+      }
     } catch (err) {
       console.error("Failed to mark topic as completed:", err);
       videoCompletedRef.current = false;
@@ -269,11 +279,11 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
   // Initialize Video.js player
   useEffect(() => {
-    if (!videoData?.data || !videoRef.current) return;
+    if ((!sourceUrl && !videoData?.data) || !videoRef.current) return;
 
-    const video = videoData.data;
-    const videoUrl = video.hlsUrlWeb || video.hlsUrl;
-    const mp4FallbackUrl = video.mp4Url || video.mp4Urls?.[0];
+    const video = videoData?.data;
+    const videoUrl = sourceUrl || video?.hlsUrlWeb || video?.hlsUrl || "";
+    const mp4FallbackUrl = sourceUrl ? undefined : video?.mp4Url || video?.mp4Urls?.[0];
     let usingMp4Fallback = false;
     if (playerRef.current) {
       playerRef.current.dispose();
@@ -296,7 +306,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
       preload: "auto",
       playsinline: true,
       fluid: true,
-      poster: video.image.lgUrl,
+      poster: poster || video?.image.lgUrl,
       playbackRates: [1, 1.5, 2],
       html5: {
         // The supplied Dyntube stream is compatible with Video.js VHS. Keep
@@ -306,7 +316,12 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
         nativeAudioTracks: false,
         nativeVideoTracks: false,
       },
-      sources: [{ src: videoUrl, type: "application/x-mpegURL" }],
+      sources: [{
+        src: videoUrl,
+        type: sourceUrl
+          ? (sourceUrl.includes(".m3u8") ? "application/x-mpegURL" : "video/mp4")
+          : "application/x-mpegURL",
+      }],
     });
 
     playerRef.current = player;
@@ -358,9 +373,9 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
         playerRef.current = null;
       }
     };
-  }, [videoData]);
+  }, [videoData, sourceUrl, poster]);
 
-  if (isLoading) {
+  if (!sourceUrl && isLoading) {
     return (
       <div className="bg-black aspect-video flex items-center justify-center">
         <div className="text-center text-white px-4">
@@ -371,7 +386,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
     );
   }
 
-  if (error || !videoData?.data) {
+  if (!sourceUrl && (error || !videoData?.data)) {
     return (
       <div className="bg-black aspect-video flex items-center justify-center">
         <div className="text-center text-white px-4">
