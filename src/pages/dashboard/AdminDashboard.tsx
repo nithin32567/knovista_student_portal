@@ -141,7 +141,7 @@ const AdminDashboard: React.FC = () => {
                       {activity.action}
                     </p>
                     <p className="text-xs text-gray-500">
-                      {activity.user} • {activity.time}
+                      {activity?.user}  {activity.time}
                     </p>
                   </div>
                 </div>
@@ -155,3 +155,5 @@ const AdminDashboard: React.FC = () => {
 };
 
 export default AdminDashboard;
+
+
