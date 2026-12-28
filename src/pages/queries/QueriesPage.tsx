@@ -1,28 +1,35 @@
-import { useState, useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
-  Ticket,
   Calendar,
-  FileText,
-  Paperclip,
+  Clock,
   Lightbulb,
+  Paperclip,
   Plus,
   Search,
-  Clock,
+  Ticket,
 } from "lucide-react";
-import {
-  useGetTicketListQuery,
-  useGetSuggestionsQuery,
-  useGetProgramExtensionsQuery,
-} from "../../store/api/apiSlice";
 import { useSelector } from "react-redux";
+import {
+  useGetProgramExtensionsQuery,
+  useGetSuggestionsQuery,
+  useGetTicketListQuery,
+} from "../../store/api/apiSlice";
 import { RootState } from "../../store/store";
 import CreateTicketModal from "../../components/CreateTicketModal";
 import AddSuggestionModal from "../../components/AddSuggestionModal";
 import RequestExtensionModal from "../../components/RequestExtensionModal";
+import StudentPortalShell from "../../components/student-dashboard/StudentPortalShell";
+
+const getInitials = (name?: string | null) => {
+  if (!name?.trim()) return "ST";
+  const parts = name.trim().split(/\s+/);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+};
 
 const QueriesPage = () => {
   const { user } = useSelector((state: RootState) => state.auth);
-  const studentId = user?.id || 7; // Fallback to 7 for testing
+  const studentId = user?.id || 7; // Preserve existing fallback
 
   const {
     data: ticketsData,
@@ -30,13 +37,12 @@ const QueriesPage = () => {
     isFetching: isFetchingTickets,
   } = useGetTicketListQuery({ student_id: studentId });
 
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const [activeTab, setActiveTab] = useState<
     "tickets" | "suggestions" | "extensions"
   >("tickets");
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
+  const [selectedId, setSelectedId] = useState<number | null>(null);
   const [isTicketModalOpen, setIsTicketModalOpen] = useState(false);
   const [isSuggestionModalOpen, setIsSuggestionModalOpen] = useState(false);
   const [isExtensionModalOpen, setIsExtensionModalOpen] = useState(false);
@@ -48,25 +54,6 @@ const QueriesPage = () => {
     );
     return () => clearTimeout(handler);
   }, [searchTerm]);
-
-  // Check for reduced motion preference
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setPrefersReducedMotion(mediaQuery.matches);
-
-    const handleChange = (e: MediaQueryListEvent) => {
-      setPrefersReducedMotion(e.matches);
-    };
-
-    mediaQuery.addEventListener("change", handleChange);
-    return () => mediaQuery.removeEventListener("change", handleChange);
-  }, []);
-
-  // Animation trigger
-  useEffect(() => {
-    const timer = setTimeout(() => setIsLoaded(true), 100);
-    return () => clearTimeout(timer);
-  }, []);
 
   const suggestionQueryArgs = useMemo(() => {
     const args: { student_id: number; keyword?: string } = {
@@ -92,14 +79,6 @@ const QueriesPage = () => {
     isFetching: isFetchingExtensions,
   } = useGetProgramExtensionsQuery({ student_id: studentId });
 
-  const getAnimationClasses = (
-    baseClasses: string,
-    animatedClasses: string
-  ) => {
-    if (prefersReducedMotion) return baseClasses;
-    return `${baseClasses} ${animatedClasses}`;
-  };
-
   const normalizeStatus = (status: string | null | undefined) =>
     (status || "").toLowerCase().replace(/[_-]/g, " ");
 
@@ -115,63 +94,43 @@ const QueriesPage = () => {
       .join(" ");
   };
 
-  const getTicketStatusStyles = (status: string | null | undefined) => {
+  const getStatusDotColor = (status: string | null | undefined) => {
     const normalized = normalizeStatus(status);
-    switch (normalized) {
-      case "open":
-        return "bg-blue-100 text-blue-700";
-      case "in progress":
-        return "bg-yellow-100 text-yellow-700";
-      case "resolved":
-        return "bg-green-100 text-green-700";
-      case "closed":
-        return "bg-gray-200 text-gray-700";
-      default:
-        return "bg-primary-100 text-primary-700";
+    if (
+      normalized === "resolved" ||
+      normalized === "implemented" ||
+      normalized === "completed" ||
+      normalized === "approved" ||
+      normalized === "accepted" ||
+      normalized === "granted" ||
+      normalized === "answered"
+    ) {
+      return "var(--sd-green)";
     }
-  };
-
-  const getSuggestionStatusStyles = (status: string | null | undefined) => {
-    const normalized = normalizeStatus(status);
-    switch (normalized) {
-      case "active":
-      case "open":
-        return "bg-blue-100 text-blue-700";
-      case "under review":
-      case "in review":
-      case "review":
-      case "reviewed":
-        return "bg-yellow-100 text-yellow-700";
-      case "implemented":
-      case "resolved":
-      case "completed":
-        return "bg-green-100 text-green-700";
-      case "archived":
-      case "inactive":
-        return "bg-gray-200 text-gray-700";
-      default:
-        return "bg-primary-100 text-primary-700";
+    if (
+      normalized === "rejected" ||
+      normalized === "declined" ||
+      normalized === "denied"
+    ) {
+      return "var(--sd-danger)";
     }
-  };
-
-  const getExtensionStatusStyles = (status: string | null | undefined) => {
-    const normalized = normalizeStatus(status);
-    switch (normalized) {
-      case "new":
-      case "pending":
-      case "in review":
-        return "bg-blue-100 text-blue-700";
-      case "approved":
-      case "accepted":
-      case "granted":
-        return "bg-green-100 text-green-700";
-      case "rejected":
-      case "declined":
-      case "denied":
-        return "bg-red-100 text-red-700";
-      default:
-        return "bg-gray-200 text-gray-700";
+    if (
+      normalized === "closed" ||
+      normalized === "archived" ||
+      normalized === "inactive"
+    ) {
+      return "var(--sd-text-muted)";
     }
+    if (
+      normalized === "in progress" ||
+      normalized === "under review" ||
+      normalized === "in review" ||
+      normalized === "review" ||
+      normalized === "reviewed"
+    ) {
+      return "var(--sd-accent-text)";
+    }
+    return "var(--sd-blue-icon)";
   };
 
   const formatDateValue = (value: string | null | undefined) => {
@@ -221,8 +180,14 @@ const QueriesPage = () => {
     });
   }, [ticketsData, activeTab, debouncedSearchTerm]);
 
-  const suggestions = suggestionsData?.data ?? [];
-  const extensions = extensionsData?.data ?? [];
+  const suggestions = useMemo(
+    () => suggestionsData?.data ?? [],
+    [suggestionsData?.data]
+  );
+  const extensions = useMemo(
+    () => extensionsData?.data ?? [],
+    [extensionsData?.data]
+  );
 
   const extensionStats = useMemo(() => {
     const pending = extensions.filter((extension) => {
@@ -306,6 +271,11 @@ const QueriesPage = () => {
       ? isLoadingSuggestions
       : isLoadingExtensions;
 
+  const isFetchingCurrent =
+    (isFetchingTickets && activeTab === "tickets") ||
+    (isFetchingSuggestions && activeTab === "suggestions") ||
+    (isFetchingExtensions && activeTab === "extensions");
+
   const suggestionsCount = suggestions.length;
   const extensionsCount = extensions.length;
   const resultsCount =
@@ -316,233 +286,302 @@ const QueriesPage = () => {
       : filteredExtensions.length;
   const hasSearchTerm = debouncedSearchTerm.length > 0;
 
+  // Keep selected item valid for the active filtered list
+  const selectedTicket = useMemo(() => {
+    if (activeTab !== "tickets" || filteredTickets.length === 0) return null;
+    return (
+      filteredTickets.find((t) => t.id === selectedId) ?? filteredTickets[0]
+    );
+  }, [activeTab, filteredTickets, selectedId]);
+
+  const selectedSuggestion = useMemo(() => {
+    if (activeTab !== "suggestions" || suggestions.length === 0) return null;
+    return suggestions.find((s) => s.id === selectedId) ?? suggestions[0];
+  }, [activeTab, suggestions, selectedId]);
+
+  const selectedExtension = useMemo(() => {
+    if (activeTab !== "extensions" || filteredExtensions.length === 0)
+      return null;
+    return (
+      filteredExtensions.find((e) => e.id === selectedId) ??
+      filteredExtensions[0]
+    );
+  }, [activeTab, filteredExtensions, selectedId]);
+
+  const studentInitials = getInitials(user?.name);
+
   return (
-    <div className="bg-gray-50 min-h-screen">
-      {/* Header */}
-      <div
-        className={`
-        bg-gradient-to-r from-primary-700 to-primary-800 text-white px-4 py-6
-        transform transition-all duration-700 ease-out
-        ${isLoaded ? "translate-y-0 opacity-100" : "-translate-y-4 opacity-0"}
-      `}
-      >
-        <div className="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-          <div
-            className={getAnimationClasses(
-              "",
-              `transform transition-all duration-500 ease-out ${
-                isLoaded ? "translate-x-0 opacity-100" : "-translate-x-4 opacity-0"
-              }`
-            )}
-            style={{ transitionDelay: "150ms" }}
-          >
-            <h1 className="text-2xl font-bold mb-1 bg-gradient-to-r from-white to-primary-100 bg-clip-text text-transparent">
-              Support Center
+    <StudentPortalShell activeNav="queries">
+      <div className="flex flex-col gap-5">
+        {/* Heading Row */}
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1
+              className="text-[27px] leading-[32.4px] font-bold"
+              style={{ color: "var(--sd-text)" }}
+            >
+              Queries
             </h1>
-            <p className="text-primary-100">
-              Track your tickets and share suggestions all in one place.
+            <p
+              className="mt-1 text-[13.5px] leading-[20.9px]"
+              style={{ color: "var(--sd-text-muted)" }}
+            >
+              Track your tickets, share suggestions, and request extensions.
             </p>
           </div>
-          <div
-            className={getAnimationClasses(
-              "flex flex-col sm:flex-row gap-3",
-              `transform transition-all duration-500 ease-out ${
-                isLoaded ? "translate-x-0 opacity-100" : "translate-x-4 opacity-0"
-              }`
-            )}
-            style={{ transitionDelay: "300ms" }}
-          >
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => setIsTicketModalOpen(true)}
-              className={getAnimationClasses(
-                "group inline-flex items-center justify-center gap-2 bg-gradient-to-r from-orange-500 to-orange-600 text-white px-4 py-2 rounded-lg font-medium transition-all duration-200",
-                "hover:from-orange-600 hover:to-orange-700 hover:shadow-lg hover:scale-[1.02] active:scale-95"
-              )}
+              className="sd-btn-primary h-[36px] px-4 text-[13px]"
             >
-              <Plus
-                size={16}
-                className={getAnimationClasses(
-                  "",
-                  "transition-transform duration-200 group-hover:rotate-90"
-                )}
-              />
-              Create Ticket
+              <Plus size={15} strokeWidth={2} />
+              <span>Create Ticket</span>
             </button>
             <button
               type="button"
               onClick={() => setIsSuggestionModalOpen(true)}
-              className={getAnimationClasses(
-                "group inline-flex items-center justify-center gap-2 bg-primary-600 text-white px-4 py-2 rounded-lg font-medium transition-all duration-200 border border-primary-500",
-                "hover:bg-primary-800 hover:shadow-lg hover:scale-[1.02] active:scale-95"
-              )}
+              className="sd-btn-outline h-[36px] px-4 text-[13px]"
             >
-              <Plus
-                size={16}
-                className={getAnimationClasses(
-                  "",
-                  "transition-transform duration-200 group-hover:rotate-90"
-                )}
-              />
-              Add Suggestion
+              <Plus size={15} strokeWidth={1.8} />
+              <span>Add Suggestion</span>
             </button>
             <button
               type="button"
               onClick={() => setIsExtensionModalOpen(true)}
-              className={getAnimationClasses(
-                "group inline-flex items-center justify-center gap-2 bg-white text-primary-700 px-4 py-2 rounded-lg font-medium transition-all duration-200 border border-primary-200",
-                "hover:bg-primary-50 hover:shadow-lg hover:scale-[1.02] active:scale-95"
-              )}
+              className="sd-btn-outline h-[36px] px-4 text-[13px]"
             >
-              <Clock
-                size={16}
-                className={getAnimationClasses(
-                  "",
-                  "transition-transform duration-200 group-hover:-rotate-6"
-                )}
-              />
-              Request Extension
+              <Clock size={14} strokeWidth={1.8} />
+              <span>Request Extension</span>
             </button>
           </div>
         </div>
-      </div>
 
-      {/* Content */}
-      <div className="max-w-7xl mx-auto px-4 py-8 space-y-8">
-        {/* Highlight cards */}
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          <div className="bg-white border border-gray-200 rounded-2xl p-6 flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-500">Support Tickets</p>
-              <p className="text-3xl font-semibold text-gray-900 mt-1">
-                {isLoadingTickets && !ticketsData ? "..." : ticketsStats.total}
+        {/* Summary KPI Strip (Figma card anatomy) */}
+        <div className="grid grid-cols-1 gap-[18px] sm:grid-cols-3">
+          <div className="sd-card flex items-center justify-between gap-3 p-[18px]">
+            <div className="min-w-0">
+              <p
+                className="text-[13.5px] font-bold"
+                style={{ color: "var(--sd-text-secondary)" }}
+              >
+                Support Tickets
               </p>
-              <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-gray-500">
-                <span className="flex items-center gap-2">
-                  <span className="inline-block h-2 w-2 rounded-full bg-blue-500" />
+              <p
+                className="mt-1.5 text-[30px] leading-[30px] font-bold"
+                style={{ color: "var(--sd-text)", letterSpacing: "-0.3px" }}
+              >
+                {isLoadingTickets && !ticketsData ? "—" : ticketsStats.total}
+              </p>
+              <div
+                className="mt-2.5 flex flex-wrap items-center gap-3 text-[12.5px]"
+                style={{ color: "var(--sd-text-muted)" }}
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    className="h-[6px] w-[6px] rounded-full"
+                    style={{ backgroundColor: "var(--sd-blue-icon)" }}
+                  />
                   Open:{" "}
-                  {isLoadingTickets && !ticketsData ? "..." : ticketsStats.open}
+                  {isLoadingTickets && !ticketsData ? "—" : ticketsStats.open}
                 </span>
-                <span className="flex items-center gap-2">
-                  <span className="inline-block h-2 w-2 rounded-full bg-green-500" />
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    className="h-[6px] w-[6px] rounded-full"
+                    style={{ backgroundColor: "var(--sd-green)" }}
+                  />
                   Resolved:{" "}
                   {isLoadingTickets && !ticketsData
-                    ? "..."
+                    ? "—"
                     : ticketsStats.resolved}
                 </span>
               </div>
             </div>
-            <div className="bg-primary-100 text-primary-700 p-3 rounded-xl">
-              <Ticket size={28} />
-            </div>
+            <span
+              className="inline-flex h-[40px] w-[40px] flex-shrink-0 items-center justify-center rounded-[12px]"
+              style={{
+                backgroundColor: "var(--sd-purple-soft)",
+                color: "var(--sd-purple-text)",
+              }}
+            >
+              <Ticket size={20} strokeWidth={1.6} />
+            </span>
           </div>
-          <div className="bg-white border border-gray-200 rounded-2xl p-6 flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-500">Suggestions Shared</p>
-              <p className="text-3xl font-semibold text-gray-900 mt-1">
+
+          <div className="sd-card flex items-center justify-between gap-3 p-[18px]">
+            <div className="min-w-0">
+              <p
+                className="text-[13.5px] font-bold"
+                style={{ color: "var(--sd-text-secondary)" }}
+              >
+                Suggestions Shared
+              </p>
+              <p
+                className="mt-1.5 text-[30px] leading-[30px] font-bold"
+                style={{ color: "var(--sd-text)", letterSpacing: "-0.3px" }}
+              >
                 {isLoadingSuggestions && !suggestionsData
-                  ? "..."
+                  ? "—"
                   : suggestionsCount}
               </p>
-              <p className="mt-3 text-xs text-gray-500">
+              <p
+                className="mt-2.5 truncate text-[12.5px]"
+                style={{ color: "var(--sd-text-muted)" }}
+              >
                 {latestSuggestionDateLabel
                   ? `Latest on ${latestSuggestionDateLabel}`
-                  : "Share your ideas to help us improve."}
+                  : "Share ideas to improve the portal."}
               </p>
             </div>
-            <div className="bg-orange-100 text-orange-600 p-3 rounded-xl">
-              <Lightbulb size={28} />
-            </div>
+            <span
+              className="inline-flex h-[40px] w-[40px] flex-shrink-0 items-center justify-center rounded-[12px]"
+              style={{
+                backgroundColor: "var(--sd-accent-soft)",
+                color: "var(--sd-accent-text)",
+              }}
+            >
+              <Lightbulb size={20} strokeWidth={1.6} />
+            </span>
           </div>
-          <div className="bg-white border border-gray-200 rounded-2xl p-6 flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-500">Extension Requests</p>
-              <p className="text-3xl font-semibold text-gray-900 mt-1">
+
+          <div className="sd-card flex items-center justify-between gap-3 p-[18px]">
+            <div className="min-w-0">
+              <p
+                className="text-[13.5px] font-bold"
+                style={{ color: "var(--sd-text-secondary)" }}
+              >
+                Extension Requests
+              </p>
+              <p
+                className="mt-1.5 text-[30px] leading-[30px] font-bold"
+                style={{ color: "var(--sd-text)", letterSpacing: "-0.3px" }}
+              >
                 {isLoadingExtensions && !extensionsData
-                  ? "..."
+                  ? "—"
                   : extensionStats.total}
               </p>
-              <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-gray-500">
-                <span className="flex items-center gap-2">
-                  <span className="inline-block h-2 w-2 rounded-full bg-blue-500" />
+              <div
+                className="mt-2.5 flex flex-wrap items-center gap-3 text-[12.5px]"
+                style={{ color: "var(--sd-text-muted)" }}
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    className="h-[6px] w-[6px] rounded-full"
+                    style={{ backgroundColor: "var(--sd-blue-icon)" }}
+                  />
                   Pending:{" "}
                   {isLoadingExtensions && !extensionsData
-                    ? "..."
+                    ? "—"
                     : extensionStats.pending}
                 </span>
-                <span className="flex items-center gap-2">
-                  <span className="inline-block h-2 w-2 rounded-full bg-green-500" />
+                <span className="inline-flex items-center gap-1.5">
+                  <span
+                    className="h-[6px] w-[6px] rounded-full"
+                    style={{ backgroundColor: "var(--sd-green)" }}
+                  />
                   Approved:{" "}
                   {isLoadingExtensions && !extensionsData
-                    ? "..."
+                    ? "—"
                     : extensionStats.approved}
                 </span>
               </div>
             </div>
-            <div className="bg-primary-100 text-primary-700 p-3 rounded-xl">
-              <Clock size={28} />
-            </div>
+            <span
+              className="inline-flex h-[40px] w-[40px] flex-shrink-0 items-center justify-center rounded-[12px]"
+              style={{
+                backgroundColor: "var(--sd-blue-tint)",
+                color: "var(--sd-blue-icon)",
+              }}
+            >
+              <Clock size={20} strokeWidth={1.6} />
+            </span>
           </div>
         </div>
 
-        {/* Tabbed content */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between px-6 py-4">
-            <div className="flex w-full md:w-auto bg-gray-100 rounded-xl p-1">
+        {/* Master-Detail Queries Workspace (Figma 43:113) */}
+        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[310px_minmax(0,1fr)]">
+          {/* Left pane: Tabs, Search & List (Figma 43:115) */}
+          <aside className="sd-card flex flex-col gap-3.5 p-5">
+            {/* Segmented tabs matching Figma 39:222 */}
+            <div
+              className="grid grid-cols-3 rounded-full p-[3px]"
+              style={{ backgroundColor: "var(--sd-track)" }}
+              role="tablist"
+              aria-label="Query categories"
+            >
               {[
                 {
                   id: "tickets" as const,
                   label: "Tickets",
                   count:
                     isLoadingTickets && !ticketsData
-                      ? "..."
+                      ? "·"
                       : ticketsStats.total.toString(),
                 },
                 {
                   id: "suggestions" as const,
-                  label: "Suggestions",
+                  label: "Ideas",
                   count:
                     isLoadingSuggestions && !suggestionsData
-                      ? "..."
+                      ? "·"
                       : suggestionsCount.toString(),
                 },
                 {
                   id: "extensions" as const,
-                  label: "Extensions",
+                  label: "Extend",
                   count:
                     isLoadingExtensions && !extensionsData
-                      ? "..."
+                      ? "·"
                       : extensionsCount.toString(),
                 },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={getAnimationClasses(
-                    `flex-1 md:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                      activeTab === tab.id
-                        ? "bg-white text-primary-700 shadow-sm"
-                        : "text-gray-600 hover:text-primary-700"
-                    }`,
-                    "hover:shadow-md"
-                  )}
-                >
-                  <span>{tab.label}</span>
-                  <span
-                    className={`ml-2 inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs ${
-                      activeTab === tab.id
-                        ? "bg-primary-100 text-primary-700"
-                        : "bg-gray-200 text-gray-600"
-                    }`}
+              ].map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => {
+                      setActiveTab(tab.id);
+                      setSelectedId(null);
+                    }}
+                    className="inline-flex h-[32px] items-center justify-center gap-1 rounded-full px-2 text-[12.5px] leading-none transition"
+                    style={{
+                      backgroundColor: isActive
+                        ? "var(--sd-surface)"
+                        : "transparent",
+                      color: isActive
+                        ? "var(--sd-text)"
+                        : "var(--sd-text-secondary)",
+                      fontWeight: isActive ? 600 : 500,
+                    }}
                   >
-                    {tab.count}
-                  </span>
-                </button>
-              ))}
+                    <span>{tab.label}</span>
+                    <span
+                      className="text-[11px]"
+                      style={{ color: "var(--sd-text-muted)" }}
+                    >
+                      {tab.count}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-            <div className="relative w-full md:w-80">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+
+            {/* Search input */}
+            <div
+              className="flex h-[38px] items-center gap-2 rounded-full px-3"
+              style={{
+                backgroundColor: "var(--sd-surface-subtle)",
+                border: "1px solid var(--sd-border)",
+              }}
+            >
+              <Search
+                size={15}
+                className="flex-shrink-0"
+                style={{ color: "var(--sd-text-muted)" }}
+              />
               <input
                 type="text"
                 value={searchTerm}
@@ -552,432 +591,745 @@ const QueriesPage = () => {
                     ? "Search tickets..."
                     : activeTab === "suggestions"
                     ? "Search suggestions..."
-                    : "Search extension requests..."
+                    : "Search extensions..."
                 }
-                className="w-full pl-10 pr-16 py-2 rounded-lg border border-gray-200 focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm text-gray-700 outline-none transition-all"
+                aria-label="Search queries"
+                className="min-w-0 flex-1 border-0 bg-transparent text-[13px] outline-none"
+                style={{
+                  color: "var(--sd-text)",
+                  backgroundColor: "transparent",
+                }}
               />
               {searchTerm && (
                 <button
                   type="button"
                   onClick={() => setSearchTerm("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-500 hover:text-gray-700 transition-colors"
+                  className="text-[12px] font-semibold"
+                  style={{ color: "var(--sd-accent-text)" }}
                 >
                   Clear
                 </button>
               )}
             </div>
-          </div>
 
-          {hasSearchTerm && (
-            <div className="px-6 text-xs text-gray-500">
-              Showing {resultsCount} result{resultsCount === 1 ? "" : "s"} for "
-              {debouncedSearchTerm}"
-            </div>
-          )}
+            {hasSearchTerm && (
+              <p
+                className="px-1 text-[12px]"
+                style={{ color: "var(--sd-text-muted)" }}
+              >
+                Showing {resultsCount} result{resultsCount === 1 ? "" : "s"} for
+                &ldquo;{debouncedSearchTerm}&rdquo;
+              </p>
+            )}
 
-          <div className="bg-gray-50 border-t border-gray-100 px-6 py-6">
+            {/* List items (Figma 43:122) */}
             {isInitialLoading ? (
-              <div className="text-center py-12">
-                <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary-700"></div>
-                <p className="mt-4 text-gray-600">
-                  {activeTab === "tickets"
-                    ? "Loading tickets..."
-                    : activeTab === "suggestions"
-                    ? "Loading suggestions..."
-                    : "Loading extension requests..."}
-                </p>
+              <div className="space-y-2">
+                {[0, 1, 2].map((i) => (
+                  <div
+                    key={i}
+                    className="h-[72px] animate-pulse rounded-[12px]"
+                    style={{ backgroundColor: "var(--sd-track)" }}
+                  />
+                ))}
               </div>
             ) : activeTab === "tickets" ? (
-              filteredTickets.length > 0 ? (
-                <div className="space-y-4">
-                  {filteredTickets.map((ticket, index) => (
-                    <div
-                      key={ticket.id}
-                      className={`
-                        bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden
-                        ${getAnimationClasses(
-                          "transition-all duration-300",
-                          `hover:shadow-md ${
-                            isLoaded
-                              ? "translate-y-0 opacity-100"
-                              : "translate-y-6 opacity-0"
-                          }`
-                        )}
-                      `}
+              filteredTickets.length === 0 ? (
+                <p
+                  className="py-6 text-center text-[13px]"
+                  style={{ color: "var(--sd-text-muted)" }}
+                >
+                  {hasSearchTerm ? "No matching tickets." : "No tickets yet."}
+                </p>
+              ) : (
+                <div className="flex max-h-[540px] flex-col gap-1 overflow-y-auto pr-0.5">
+                  {filteredTickets.map((ticket) => {
+                    const isSelected = selectedTicket?.id === ticket.id;
+                    const dotColor = ticket.replied_comment
+                      ? "var(--sd-green)"
+                      : getStatusDotColor(ticket.status);
+                    const statusText = ticket.replied_comment
+                      ? "Answered"
+                      : formatStatusLabel(ticket.status);
+                    return (
+                      <button
+                        key={ticket.id}
+                        type="button"
+                        onClick={() => setSelectedId(ticket.id)}
+                        className="w-full rounded-[12px] p-3 text-left transition-colors"
+                        style={{
+                          backgroundColor: isSelected
+                            ? "var(--sd-accent-soft)"
+                            : "transparent",
+                        }}
+                      >
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className="h-[7px] w-[7px] flex-shrink-0 rounded-full"
+                            style={{ backgroundColor: dotColor }}
+                          />
+                          <span
+                            className="text-[12.5px] leading-[19.4px] font-medium"
+                            style={{ color: dotColor }}
+                          >
+                            {statusText}
+                          </span>
+                        </div>
+                        <div
+                          className="mt-1 line-clamp-2 text-[14.5px] leading-[21px] font-semibold"
+                          style={{ color: "var(--sd-text)" }}
+                        >
+                          {ticket.title}
+                        </div>
+                        <div
+                          className="mt-0.5 text-[12.5px]"
+                          style={{ color: "var(--sd-text-muted)" }}
+                        >
+                          {formatDateValue(ticket.created_at)}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )
+            ) : activeTab === "suggestions" ? (
+              suggestions.length === 0 ? (
+                <p
+                  className="py-6 text-center text-[13px]"
+                  style={{ color: "var(--sd-text-muted)" }}
+                >
+                  {hasSearchTerm
+                    ? "No matching suggestions."
+                    : "No suggestions yet."}
+                </p>
+              ) : (
+                <div className="flex max-h-[540px] flex-col gap-1 overflow-y-auto pr-0.5">
+                  {suggestions.map((suggestion) => {
+                    const isSelected = selectedSuggestion?.id === suggestion.id;
+                    const dotColor = getStatusDotColor(suggestion.status);
+                    return (
+                      <button
+                        key={suggestion.id}
+                        type="button"
+                        onClick={() => setSelectedId(suggestion.id)}
+                        className="w-full rounded-[12px] p-3 text-left transition-colors"
+                        style={{
+                          backgroundColor: isSelected
+                            ? "var(--sd-accent-soft)"
+                            : "transparent",
+                        }}
+                      >
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className="h-[7px] w-[7px] flex-shrink-0 rounded-full"
+                            style={{ backgroundColor: dotColor }}
+                          />
+                          <span
+                            className="text-[12.5px] leading-[19.4px] font-medium"
+                            style={{ color: dotColor }}
+                          >
+                            {formatStatusLabel(suggestion.status)}
+                          </span>
+                        </div>
+                        <div
+                          className="mt-1 line-clamp-2 text-[14.5px] leading-[21px] font-semibold"
+                          style={{ color: "var(--sd-text)" }}
+                        >
+                          {suggestion.suggesstion ||
+                            `Suggestion #${suggestion.id}`}
+                        </div>
+                        <div
+                          className="mt-0.5 text-[12.5px]"
+                          style={{ color: "var(--sd-text-muted)" }}
+                        >
+                          {formatDateValue(suggestion.created_at)}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              )
+            ) : filteredExtensions.length === 0 ? (
+              <p
+                className="py-6 text-center text-[13px]"
+                style={{ color: "var(--sd-text-muted)" }}
+              >
+                {hasSearchTerm
+                  ? "No matching extensions."
+                  : "No extension requests yet."}
+              </p>
+            ) : (
+              <div className="flex max-h-[540px] flex-col gap-1 overflow-y-auto pr-0.5">
+                {filteredExtensions.map((extension) => {
+                  const isSelected = selectedExtension?.id === extension.id;
+                  const dotColor = getStatusDotColor(extension.status);
+                  return (
+                    <button
+                      key={extension.id}
+                      type="button"
+                      onClick={() => setSelectedId(extension.id)}
+                      className="w-full rounded-[12px] p-3 text-left transition-colors"
                       style={{
-                        transitionDelay: prefersReducedMotion
-                          ? "0ms"
-                          : `${200 + index * 100}ms`,
+                        backgroundColor: isSelected
+                          ? "var(--sd-accent-soft)"
+                          : "transparent",
                       }}
                     >
-                      <div className="p-6">
-                        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-                          {/* Left Section */}
-                          <div className="flex-1">
-                            <div className="flex items-start gap-3">
-                              <div className="bg-primary-100 p-2 rounded-lg">
-                                <Ticket className="text-primary-700" size={20} />
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <h3 className="text-lg font-semibold text-gray-900 mb-1">
-                                  {ticket.title}
-                                </h3>
-                                <p className="text-sm text-gray-600 mb-3 line-clamp-2">
-                                  {ticket.description}
-                                </p>
-                                <div className="flex flex-wrap items-center gap-4 text-xs text-gray-500">
-                                  <div className="flex items-center gap-1">
-                                    <Calendar size={14} />
-                                    <span>
-                                      {ticket.created_at
-                                        ? new Date(
-                                            ticket.created_at
-                                          ).toLocaleDateString("en-US", {
-                                            year: "numeric",
-                                            month: "short",
-                                            day: "numeric",
-                                          })
-                                        : "Date unavailable"}
-                                    </span>
-                                  </div>
-                                  <div className="flex items-center gap-1">
-                                    <FileText size={14} />
-                                    <span>Details</span>
-                                  </div>
-                                  {ticket.attachments.length > 0 && (
-                                    <div className="flex items-center gap-1">
-                                      <Paperclip size={14} />
-                                      <span>
-                                        {ticket.attachments.length} attachment
-                                        {ticket.attachments.length === 1
-                                          ? ""
-                                          : "s"}
-                                      </span>
-                                    </div>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                          </div>
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          className="h-[7px] w-[7px] flex-shrink-0 rounded-full"
+                          style={{ backgroundColor: dotColor }}
+                        />
+                        <span
+                          className="text-[12.5px] leading-[19.4px] font-medium"
+                          style={{ color: dotColor }}
+                        >
+                          {formatStatusLabel(extension.status)}
+                        </span>
+                      </div>
+                      <div
+                        className="mt-1 line-clamp-2 text-[14.5px] leading-[21px] font-semibold"
+                        style={{ color: "var(--sd-text)" }}
+                      >
+                        {extension.batch?.name ||
+                          `Batch #${extension.batch?.id ?? extension.id}`}
+                      </div>
+                      <div
+                        className="mt-0.5 text-[12.5px]"
+                        style={{ color: "var(--sd-text-muted)" }}
+                      >
+                        {formatDateValue(extension.created_at)}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
-                          {/* Right Section - Status */}
-                          <div className="flex flex-col items-end gap-2">
-                            <span
-                              className={`px-3 py-1 rounded-full text-xs font-medium ${getTicketStatusStyles(
-                                ticket.status
-                              )}`}
+            {isFetchingCurrent && (
+              <p
+                className="text-center text-[12px]"
+                style={{ color: "var(--sd-text-muted)" }}
+              >
+                Refreshing {activeTab}...
+              </p>
+            )}
+          </aside>
+
+          {/* Right pane: Selected item thread / details (Figma 43:141) */}
+          <section
+            className="sd-card flex flex-col gap-5 p-5 lg:p-6"
+            aria-label="Selected query details"
+          >
+            {isInitialLoading ? (
+              <div className="space-y-4 py-6">
+                <div
+                  className="h-7 w-2/3 animate-pulse rounded-lg"
+                  style={{ backgroundColor: "var(--sd-track)" }}
+                />
+                <div
+                  className="h-24 w-full animate-pulse rounded-xl"
+                  style={{ backgroundColor: "var(--sd-track)" }}
+                />
+                <div
+                  className="h-24 w-full animate-pulse rounded-xl"
+                  style={{ backgroundColor: "var(--sd-track)" }}
+                />
+              </div>
+            ) : activeTab === "tickets" ? (
+              selectedTicket ? (
+                <>
+                  {/* Thread header (Figma 43:142) */}
+                  <div className="sd-divider-b flex flex-wrap items-start justify-between gap-3 pb-4">
+                    <div className="min-w-0 flex-1">
+                      <h2
+                        className="text-[22px] leading-[27px] font-bold"
+                        style={{ color: "var(--sd-text)" }}
+                      >
+                        {selectedTicket.title}
+                      </h2>
+                      <p
+                        className="mt-1.5 text-[13.5px] leading-[20.9px]"
+                        style={{ color: "var(--sd-text-secondary)" }}
+                      >
+                        Asked on {formatDateValue(selectedTicket.created_at)}
+                        {selectedTicket.attachments.length > 0
+                          ? ` · ${selectedTicket.attachments.length} attachment${
+                              selectedTicket.attachments.length === 1 ? "" : "s"
+                            }`
+                          : ""}
+                      </p>
+                    </div>
+                    <span
+                      className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-semibold"
+                      style={{
+                        backgroundColor: "var(--sd-surface-subtle)",
+                        border: "1px solid var(--sd-border)",
+                        color: getStatusDotColor(selectedTicket.status),
+                      }}
+                    >
+                      <span
+                        className="h-[6px] w-[6px] rounded-full"
+                        style={{
+                          backgroundColor: getStatusDotColor(
+                            selectedTicket.status
+                          ),
+                        }}
+                      />
+                      {formatStatusLabel(selectedTicket.status)}
+                    </span>
+                  </div>
+
+                  {/* Student message row (Figma 43:154) */}
+                  <div className="sd-divider-b grid grid-cols-[34px_minmax(0,1fr)] gap-3 pb-[18px]">
+                    <div
+                      className="flex h-[34px] w-[34px] items-center justify-center rounded-full text-[12px] font-semibold text-white"
+                      style={{ backgroundColor: "var(--sd-purple)" }}
+                    >
+                      {studentInitials}
+                    </div>
+                    <div className="min-w-0">
+                      <p
+                        className="text-[13.5px] font-bold"
+                        style={{ color: "var(--sd-text)" }}
+                      >
+                        You{" "}
+                        <span
+                          className="font-normal"
+                          style={{ color: "var(--sd-text-muted)" }}
+                        >
+                          {formatDateValue(selectedTicket.created_at)}
+                        </span>
+                      </p>
+                      <p
+                        className="mt-1.5 whitespace-pre-line text-[15px] leading-[23.25px]"
+                        style={{ color: "var(--sd-text)" }}
+                      >
+                        {selectedTicket.description}
+                      </p>
+
+                      {selectedTicket.attachments.length > 0 && (
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {selectedTicket.attachments.map((attachment, idx) => (
+                            <a
+                              key={idx}
+                              href={attachment}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="sd-btn-outline h-[30px] px-3 text-[12px]"
                             >
-                              {formatStatusLabel(ticket.status)}
-                            </span>
-                          </div>
+                              <Paperclip size={12} />
+                              <span>Attachment {idx + 1}</span>
+                            </a>
+                          ))}
                         </div>
+                      )}
+                    </div>
+                  </div>
 
-                        {/* Attachments Preview */}
-                        {ticket.attachments.length > 0 && (
-                          <div className="mt-4 pt-4 border-t border-gray-100">
-                            <p className="text-xs text-gray-500 mb-2">
-                              Attachments:
-                            </p>
-                            <div className="flex flex-wrap gap-2">
-                              {ticket.attachments.map((attachment, idx) => (
+                  {/* Reply row (Figma 43:173) */}
+                  {selectedTicket.replied_comment ? (
+                    <div className="grid grid-cols-[34px_minmax(0,1fr)] gap-3 py-1">
+                      <div
+                        className="flex h-[34px] w-[34px] items-center justify-center rounded-full text-[12px] font-semibold"
+                        style={{
+                          backgroundColor: "var(--sd-accent-avatar)",
+                          color: "var(--sd-accent-ink)",
+                        }}
+                      >
+                        KN
+                      </div>
+                      <div className="min-w-0">
+                        <p
+                          className="text-[13.5px] font-bold"
+                          style={{ color: "var(--sd-text)" }}
+                        >
+                          Support reply{" "}
+                          {selectedTicket.replied_on && (
+                            <span
+                              className="font-normal"
+                              style={{ color: "var(--sd-text-muted)" }}
+                            >
+                              {formatDateValue(selectedTicket.replied_on)}
+                            </span>
+                          )}
+                        </p>
+                        <p
+                          className="mt-1.5 whitespace-pre-line text-[15px] leading-[23.25px]"
+                          style={{ color: "var(--sd-text)" }}
+                        >
+                          {selectedTicket.replied_comment}
+                        </p>
+
+                        {selectedTicket.reply_attachments.length > 0 && (
+                          <div className="mt-3 flex flex-wrap gap-2">
+                            {selectedTicket.reply_attachments.map(
+                              (attachment, idx) => (
                                 <a
                                   key={idx}
                                   href={attachment}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded-md text-xs text-gray-700 transition-colors"
+                                  className="sd-btn-outline h-[30px] px-3 text-[12px]"
                                 >
                                   <Paperclip size={12} />
-                                  Attachment {idx + 1}
+                                  <span>Reply {idx + 1}</span>
                                 </a>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Reply Section */}
-                        {ticket.replied_comment && (
-                          <div className="pt-4 border-t border-gray-100 bg-green-50 -mx-6 -mb-6 p-6 mt-6">
-                            <div className="flex items-start gap-2 mb-2">
-                              <div className="bg-green-600 text-white px-2 py-0.5 rounded text-xs font-medium">
-                                Reply
-                              </div>
-                              {ticket.replied_on && (
-                                <span className="text-xs text-gray-500">
-                                  {new Date(
-                                    ticket.replied_on
-                                  ).toLocaleDateString("en-US", {
-                                    year: "numeric",
-                                    month: "short",
-                                    day: "numeric",
-                                  })}
-                                </span>
-                              )}
-                            </div>
-                            <p className="text-sm text-gray-700">
-                              {ticket.replied_comment}
-                            </p>
-                            {ticket.reply_attachments.length > 0 && (
-                              <div className="mt-3 flex flex-wrap gap-2">
-                                {ticket.reply_attachments.map(
-                                  (attachment, idx) => (
-                                    <a
-                                      key={idx}
-                                      href={attachment}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="inline-flex items-center gap-1 px-3 py-1 bg-white hover:bg-gray-50 rounded-md text-xs text-gray-700 transition-colors border border-gray-200"
-                                    >
-                                      <Paperclip size={12} />
-                                      Reply {idx + 1}
-                                    </a>
-                                  )
-                                )}
-                              </div>
+                              )
                             )}
                           </div>
                         )}
                       </div>
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="bg-white rounded-xl border border-dashed border-gray-200 p-12 text-center">
-                  <div className="bg-gray-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Ticket className="text-gray-400" size={32} />
+                  ) : (
+                    <div className="grid grid-cols-[34px_minmax(0,1fr)] gap-3 py-1">
+                      <div
+                        className="flex h-[34px] w-[34px] items-center justify-center rounded-full text-[10px] font-semibold"
+                        style={{
+                          backgroundColor: "var(--sd-track)",
+                          color: "var(--sd-text-secondary)",
+                        }}
+                      >
+                        KN
+                      </div>
+                      <div>
+                        <p
+                          className="text-[13.5px] font-bold"
+                          style={{ color: "var(--sd-text)" }}
+                        >
+                          Support team
+                        </p>
+                        <p
+                          className="mt-1 text-[14.5px] leading-[22px]"
+                          style={{ color: "var(--sd-text-muted)" }}
+                        >
+                          Waiting for a reply from the support team.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Footer prompt bar (Figma 43:249) */}
+                  <div
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] px-4 py-3.5"
+                    style={{
+                      backgroundColor: "var(--sd-surface-subtle)",
+                      border: "1px solid var(--sd-border)",
+                    }}
+                  >
+                    <span
+                      className="text-[15px] font-medium"
+                      style={{ color: "var(--sd-text)" }}
+                    >
+                      Have another question?
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setIsTicketModalOpen(true)}
+                      className="sd-btn-primary"
+                    >
+                      Create Ticket
+                    </button>
                   </div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                </>
+              ) : (
+                <div className="flex flex-col items-center justify-center py-14 text-center">
+                  <span
+                    className="inline-flex h-14 w-14 items-center justify-center rounded-full"
+                    style={{
+                      backgroundColor: "var(--sd-surface-subtle)",
+                      color: "var(--sd-text-muted)",
+                    }}
+                  >
+                    <Ticket size={26} strokeWidth={1.5} />
+                  </span>
+                  <h2
+                    className="mt-4 text-[18px] font-bold"
+                    style={{ color: "var(--sd-text)" }}
+                  >
                     No Tickets Yet
-                  </h3>
-                  <p className="text-gray-600 mb-6">
+                  </h2>
+                  <p
+                    className="mt-1.5 max-w-sm text-[13.5px]"
+                    style={{ color: "var(--sd-text-muted)" }}
+                  >
                     You haven&apos;t created any support tickets. Start by
                     sharing what you need help with.
                   </p>
                   <button
                     type="button"
                     onClick={() => setIsTicketModalOpen(true)}
-                    className="inline-flex items-center gap-2 bg-primary-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-700 transition-colors"
+                    className="sd-btn-primary mt-5 h-[38px] px-5"
                   >
-                    <Plus size={14} />
-                    Create your first ticket
+                    <Plus size={15} />
+                    <span>Create your first ticket</span>
                   </button>
                 </div>
               )
             ) : activeTab === "suggestions" ? (
-              suggestionsCount > 0 ? (
-                <div className="space-y-4">
-                  {suggestions.map((suggestion, index) => (
-                    <div
-                      key={suggestion.id}
-                      className={`
-                        bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden
-                        ${getAnimationClasses(
-                          "transition-all duration-300",
-                          `hover:shadow-md ${
-                            isLoaded
-                              ? "translate-y-0 opacity-100"
-                              : "translate-y-6 opacity-0"
-                          }`
-                        )}
-                      `}
+              selectedSuggestion ? (
+                <>
+                  <div className="sd-divider-b flex flex-wrap items-start justify-between gap-3 pb-4">
+                    <div>
+                      <h2
+                        className="text-[22px] leading-[27px] font-bold"
+                        style={{ color: "var(--sd-text)" }}
+                      >
+                        Suggestion #{selectedSuggestion.id}
+                      </h2>
+                      <p
+                        className="mt-1.5 text-[13.5px]"
+                        style={{ color: "var(--sd-text-secondary)" }}
+                      >
+                        {selectedSuggestion.student
+                          ? `${selectedSuggestion.student.first_name} ${selectedSuggestion.student.last_name}`
+                          : "You"}{" "}
+                        · {formatDateValue(selectedSuggestion.created_at)}
+                      </p>
+                    </div>
+                    <span
+                      className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-semibold"
                       style={{
-                        transitionDelay: prefersReducedMotion
-                          ? "0ms"
-                          : `${200 + index * 100}ms`,
+                        backgroundColor: "var(--sd-surface-subtle)",
+                        border: "1px solid var(--sd-border)",
+                        color: getStatusDotColor(selectedSuggestion.status),
                       }}
                     >
-                      <div className="p-6">
-                        <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-                          <div className="flex-1">
-                            <div className="flex items-start gap-3">
-                              <div className="bg-orange-100 p-2 rounded-lg">
-                                <Lightbulb className="text-orange-600" size={20} />
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <h3 className="text-lg font-semibold text-gray-900 mb-1">
-                                  Suggestion #{suggestion.id}
-                                </h3>
-                                {suggestion.student && (
-                                  <p className="text-xs text-gray-500">
-                                    {suggestion.student.first_name}{" "}
-                                    {suggestion.student.last_name}
-                                    {suggestion.student.email
-                                      ? ` • ${suggestion.student.email}`
-                                      : ""}
-                                  </p>
-                                )}
-                                <p className="mt-3 text-sm text-gray-700 whitespace-pre-line">
-                                  {suggestion.suggesstion}
-                                </p>
-                                <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-gray-500">
-                                  <div className="flex items-center gap-1">
-                                    <Calendar size={14} />
-                                    <span>
-                                      {suggestion.created_at
-                                        ? new Date(
-                                            suggestion.created_at
-                                          ).toLocaleDateString("en-US", {
-                                            year: "numeric",
-                                            month: "short",
-                                            day: "numeric",
-                                          })
-                                        : "Date unavailable"}
-                                    </span>
-                                  </div>
-                                  <div className="flex items-center gap-1">
-                                    <FileText size={14} />
-                                    <span>Status</span>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                          <div className="flex flex-col items-end gap-2">
-                            <span
-                              className={`px-3 py-1 rounded-full text-xs font-medium ${getSuggestionStatusStyles(
-                                suggestion.status
-                              )}`}
-                            >
-                              {formatStatusLabel(suggestion.status)}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="bg-white rounded-xl border border-dashed border-gray-200 p-12 text-center">
-                  <div className="bg-orange-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Lightbulb className="text-orange-500" size={32} />
+                      <span
+                        className="h-[6px] w-[6px] rounded-full"
+                        style={{
+                          backgroundColor: getStatusDotColor(
+                            selectedSuggestion.status
+                          ),
+                        }}
+                      />
+                      {formatStatusLabel(selectedSuggestion.status)}
+                    </span>
                   </div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">
+
+                  <div className="grid grid-cols-[34px_minmax(0,1fr)] gap-3 py-1">
+                    <div
+                      className="flex h-[34px] w-[34px] items-center justify-center rounded-full text-[12px] font-semibold text-white"
+                      style={{ backgroundColor: "var(--sd-purple)" }}
+                    >
+                      {studentInitials}
+                    </div>
+                    <div className="min-w-0">
+                      <p
+                        className="text-[13.5px] font-bold"
+                        style={{ color: "var(--sd-text)" }}
+                      >
+                        {selectedSuggestion.student
+                          ? `${selectedSuggestion.student.first_name} ${selectedSuggestion.student.last_name}`
+                          : "You"}
+                        {selectedSuggestion.student?.email && (
+                          <span
+                            className="ml-2 font-normal"
+                            style={{ color: "var(--sd-text-muted)" }}
+                          >
+                            {selectedSuggestion.student.email}
+                          </span>
+                        )}
+                      </p>
+                      <p
+                        className="mt-2 whitespace-pre-line text-[15px] leading-[23.25px]"
+                        style={{ color: "var(--sd-text)" }}
+                      >
+                        {selectedSuggestion.suggesstion}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] px-4 py-3.5"
+                    style={{
+                      backgroundColor: "var(--sd-surface-subtle)",
+                      border: "1px solid var(--sd-border)",
+                    }}
+                  >
+                    <span
+                      className="text-[15px] font-medium"
+                      style={{ color: "var(--sd-text)" }}
+                    >
+                      Have another idea to share?
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setIsSuggestionModalOpen(true)}
+                      className="sd-btn-primary"
+                    >
+                      Add Suggestion
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <div className="flex flex-col items-center justify-center py-14 text-center">
+                  <span
+                    className="inline-flex h-14 w-14 items-center justify-center rounded-full"
+                    style={{
+                      backgroundColor: "var(--sd-accent-soft)",
+                      color: "var(--sd-accent-text)",
+                    }}
+                  >
+                    <Lightbulb size={26} strokeWidth={1.5} />
+                  </span>
+                  <h2
+                    className="mt-4 text-[18px] font-bold"
+                    style={{ color: "var(--sd-text)" }}
+                  >
                     No Suggestions Yet
-                  </h3>
-                  <p className="text-gray-600 mb-6">
+                  </h2>
+                  <p
+                    className="mt-1.5 max-w-sm text-[13.5px]"
+                    style={{ color: "var(--sd-text-muted)" }}
+                  >
                     Share your ideas and suggestions to help us build a better
                     experience for you.
                   </p>
                   <button
                     type="button"
                     onClick={() => setIsSuggestionModalOpen(true)}
-                    className="inline-flex items-center gap-2 bg-orange-500 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-orange-600 transition-colors"
+                    className="sd-btn-primary mt-5 h-[38px] px-5"
                   >
-                    <Plus size={14} />
-                    Add your first suggestion
+                    <Plus size={15} />
+                    <span>Add your first suggestion</span>
                   </button>
                 </div>
               )
-            ) : filteredExtensions.length > 0 ? (
-              <div className="space-y-4">
-                {filteredExtensions.map((extension, index) => (
-                  <div
-                    key={extension.id}
-                    className={`
-                      bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden
-                      ${getAnimationClasses(
-                        "transition-all duration-300",
-                        `hover:shadow-md ${
-                          isLoaded
-                            ? "translate-y-0 opacity-100"
-                            : "translate-y-6 opacity-0"
-                        }`
-                      )}
-                    `}
+            ) : selectedExtension ? (
+              <>
+                <div className="sd-divider-b flex flex-wrap items-start justify-between gap-3 pb-4">
+                  <div>
+                    <h2
+                      className="text-[22px] leading-[27px] font-bold"
+                      style={{ color: "var(--sd-text)" }}
+                    >
+                      {selectedExtension.batch?.name ||
+                        `Batch #${
+                          selectedExtension.batch?.id ?? selectedExtension.id
+                        }`}
+                    </h2>
+                    {selectedExtension.student && (
+                      <p
+                        className="mt-1.5 text-[13.5px]"
+                        style={{ color: "var(--sd-text-secondary)" }}
+                      >
+                        Requested by {selectedExtension.student.first_name}{" "}
+                        {selectedExtension.student.last_name}
+                        {selectedExtension.student.email
+                          ? ` · ${selectedExtension.student.email}`
+                          : ""}
+                      </p>
+                    )}
+                  </div>
+                  <span
+                    className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-semibold"
                     style={{
-                      transitionDelay: prefersReducedMotion
-                        ? "0ms"
-                        : `${200 + index * 100}ms`,
+                      backgroundColor: "var(--sd-surface-subtle)",
+                      border: "1px solid var(--sd-border)",
+                      color: getStatusDotColor(selectedExtension.status),
                     }}
                   >
-                    <div className="p-6">
-                      <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-                        <div className="flex-1">
-                          <div className="flex items-start gap-3">
-                            <div className="bg-primary-100 p-2 rounded-lg">
-                              <Clock className="text-primary-700" size={20} />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <h3 className="text-lg font-semibold text-gray-900 mb-1">
-                                {extension.batch?.name ||
-                                  `Batch #${extension.batch?.id ?? extension.id}`}
-                              </h3>
-                              {extension.student && (
-                                <p className="text-xs text-gray-500">
-                                  Requested by {extension.student.first_name}{" "}
-                                  {extension.student.last_name}
-                                  {extension.student.email
-                                    ? ` • ${extension.student.email}`
-                                    : ""}
-                                </p>
-                              )}
-                              <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-gray-500">
-                                <div className="flex items-center gap-1">
-                                  <Calendar size={14} />
-                                  <span>
-                                    Requested on{" "}
-                                    {formatDateValue(extension.created_at)}
-                                  </span>
-                                </div>
-                                {extension.updated_at &&
-                                extension.updated_at !== extension.created_at ? (
-                                  <div className="flex items-center gap-1">
-                                    <Clock size={14} />
-                                    <span>
-                                      Updated on{" "}
-                                      {formatDateValue(extension.updated_at)}
-                                    </span>
-                                  </div>
-                                ) : null}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex flex-col items-end gap-2">
-                          <span
-                            className={`px-3 py-1 rounded-full text-xs font-medium ${getExtensionStatusStyles(
-                              extension.status
-                            )}`}
-                          >
-                            {formatStatusLabel(extension.status)}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="bg-white rounded-xl border border-dashed border-gray-200 p-12 text-center">
-                <div className="bg-primary-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Clock className="text-primary-600" size={32} />
+                    <span
+                      className="h-[6px] w-[6px] rounded-full"
+                      style={{
+                        backgroundColor: getStatusDotColor(
+                          selectedExtension.status
+                        ),
+                      }}
+                    />
+                    {formatStatusLabel(selectedExtension.status)}
+                  </span>
                 </div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">
+
+                <div className="flex flex-col gap-3 text-[14px]">
+                  <div className="flex items-center gap-2.5">
+                    <Calendar
+                      size={16}
+                      style={{ color: "var(--sd-text-muted)" }}
+                    />
+                    <span style={{ color: "var(--sd-text-secondary)" }}>
+                      Requested on{" "}
+                      <strong style={{ color: "var(--sd-text)" }}>
+                        {formatDateValue(selectedExtension.created_at)}
+                      </strong>
+                    </span>
+                  </div>
+                  {selectedExtension.updated_at &&
+                    selectedExtension.updated_at !==
+                      selectedExtension.created_at && (
+                      <div className="flex items-center gap-2.5">
+                        <Clock
+                          size={16}
+                          style={{ color: "var(--sd-text-muted)" }}
+                        />
+                        <span style={{ color: "var(--sd-text-secondary)" }}>
+                          Updated on{" "}
+                          <strong style={{ color: "var(--sd-text)" }}>
+                            {formatDateValue(selectedExtension.updated_at)}
+                          </strong>
+                        </span>
+                      </div>
+                    )}
+                </div>
+
+                <div
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] px-4 py-3.5"
+                  style={{
+                    backgroundColor: "var(--sd-surface-subtle)",
+                    border: "1px solid var(--sd-border)",
+                  }}
+                >
+                  <span
+                    className="text-[15px] font-medium"
+                    style={{ color: "var(--sd-text)" }}
+                  >
+                    Need additional time for another batch?
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setIsExtensionModalOpen(true)}
+                    className="sd-btn-primary"
+                  >
+                    Request Extension
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="flex flex-col items-center justify-center py-14 text-center">
+                <span
+                  className="inline-flex h-14 w-14 items-center justify-center rounded-full"
+                  style={{
+                    backgroundColor: "var(--sd-blue-tint)",
+                    color: "var(--sd-blue-icon)",
+                  }}
+                >
+                  <Clock size={26} strokeWidth={1.5} />
+                </span>
+                <h2
+                  className="mt-4 text-[18px] font-bold"
+                  style={{ color: "var(--sd-text)" }}
+                >
                   No Extension Requests Yet
-                </h3>
-                <p className="text-gray-600 mb-6">
+                </h2>
+                <p
+                  className="mt-1.5 max-w-sm text-[13.5px]"
+                  style={{ color: "var(--sd-text-muted)" }}
+                >
                   Need additional time to complete your program? Submit an
                   extension request.
                 </p>
                 <button
                   type="button"
                   onClick={() => setIsExtensionModalOpen(true)}
-                  className="inline-flex items-center gap-2 bg-primary-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary-700 transition-colors"
+                  className="sd-btn-primary mt-5 h-[38px] px-5"
                 >
-                  <Plus size={14} />
-                  Request extension
+                  <Plus size={15} />
+                  <span>Request extension</span>
                 </button>
               </div>
             )}
-
-            {(isFetchingTickets && activeTab === "tickets") ||
-            (isFetchingSuggestions && activeTab === "suggestions") ||
-            (isFetchingExtensions && activeTab === "extensions") ? (
-              <div className="mt-8 text-center text-xs text-gray-400">
-                Refreshing {activeTab}...
-              </div>
-            ) : null}
-          </div>
+          </section>
         </div>
       </div>
 
@@ -998,7 +1350,7 @@ const QueriesPage = () => {
         onClose={() => setIsExtensionModalOpen(false)}
         studentId={studentId}
       />
-    </div>
+    </StudentPortalShell>
   );
 };
 

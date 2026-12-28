@@ -29,7 +29,7 @@ import LeaveRequestsPage from "./pages/leaves/LeaveRequestsPage";
 import StudentLiveClassesPage from "./pages/live-classes/StudentLiveClassesPage";
 import StudentZoomMeetingPage from "./pages/live-classes/StudentZoomMeetingPage";
 
-// Layout
+// Layoutupd
 import Layout from "./components/layout/Layout";
 
 // Modern Placeholder Component
@@ -49,118 +49,116 @@ const ModernPlaceholder: React.FC<{
   gradientFrom = "from-primary-600",
   gradientTo = "to-secondary-600",
 }) => {
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+    const [isLoaded, setIsLoaded] = useState(false);
+    const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setPrefersReducedMotion(mediaQuery.matches);
+    useEffect(() => {
+      const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+      setPrefersReducedMotion(mediaQuery.matches);
 
-    const handleChange = (e: MediaQueryListEvent) => {
-      setPrefersReducedMotion(e.matches);
+      const handleChange = (e: MediaQueryListEvent) => {
+        setPrefersReducedMotion(e.matches);
+      };
+
+      mediaQuery.addEventListener("change", handleChange);
+      return () => mediaQuery.removeEventListener("change", handleChange);
+    }, []);
+
+    useEffect(() => {
+      const timer = setTimeout(() => setIsLoaded(true), 100);
+      return () => clearTimeout(timer);
+    }, []);
+
+    const getAnimationClasses = (
+      baseClasses: string,
+      animatedClasses: string
+    ) => {
+      if (prefersReducedMotion) return baseClasses;
+      return `${baseClasses} ${animatedClasses}`;
     };
 
-    mediaQuery.addEventListener("change", handleChange);
-    return () => mediaQuery.removeEventListener("change", handleChange);
-  }, []);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setIsLoaded(true), 100);
-    return () => clearTimeout(timer);
-  }, []);
-
-  const getAnimationClasses = (
-    baseClasses: string,
-    animatedClasses: string
-  ) => {
-    if (prefersReducedMotion) return baseClasses;
-    return `${baseClasses} ${animatedClasses}`;
-  };
-
-  return (
-    <div className="min-h-screen bg-gray-50 p-6">
-      <div className="max-w-4xl mx-auto">
-        {/* Header Section */}
-        <div
-          className={`
-          text-center mb-12
-          ${getAnimationClasses(
-            "transition-all duration-700",
-            `transform ${
-              isLoaded ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
-            }`
-          )}
-        `}
-        >
-          {/* Icon */}
+    return (
+      <div className="min-h-screen bg-gray-50 p-6">
+        <div className="max-w-4xl mx-auto">
+          {/* Header Section */}
           <div
             className={`
+          text-center mb-12
+          ${getAnimationClasses(
+              "transition-all duration-700",
+              `transform ${isLoaded ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"
+              }`
+            )}
+        `}
+          >
+            {/* Icon */}
+            <div
+              className={`
             inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br ${gradientFrom} ${gradientTo} text-white mb-6 shadow-lg
             ${getAnimationClasses(
-              "transition-all duration-500",
-              "hover:scale-110 animate-bounce-in"
-            )}
+                "transition-all duration-500",
+                "hover:scale-110 animate-bounce-in"
+              )}
           `}
-            style={{ animationDelay: "200ms" }}
-          >
-            <div className="text-3xl">{icon}</div>
-          </div>
+              style={{ animationDelay: "200ms" }}
+            >
+              <div className="text-3xl">{icon}</div>
+            </div>
 
-          {/* Title */}
-          <h1
-            className={`
+            {/* Title */}
+            <h1
+              className={`
             text-4xl font-bold text-gray-900 mb-4
             ${getAnimationClasses("", "animate-fadeIn")}
           `}
-            style={{ animationDelay: "400ms" }}
-          >
-            {title}
-          </h1>
+              style={{ animationDelay: "400ms" }}
+            >
+              {title}
+            </h1>
 
-          {/* Description */}
-          <p
-            className={`
+            {/* Description */}
+            <p
+              className={`
             text-xl text-gray-600 max-w-2xl mx-auto
             ${getAnimationClasses("", "animate-slideUp")}
           `}
-            style={{ animationDelay: "600ms" }}
-          >
-            {description}
-          </p>
-        </div>
+              style={{ animationDelay: "600ms" }}
+            >
+              {description}
+            </p>
+          </div>
 
-        {/* Coming Soon Card */}
-        <div
-          className={`
+          {/* Coming Soon Card */}
+          <div
+            className={`
           bg-white rounded-2xl shadow-xl p-8 mb-8
           ${getAnimationClasses(
-            "transition-all duration-500",
-            `transform hover:scale-105 hover:shadow-2xl ${
-              isLoaded ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
-            }`
-          )}
+              "transition-all duration-500",
+              `transform hover:scale-105 hover:shadow-2xl ${isLoaded ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0"
+              }`
+            )}
         `}
-          style={{ transitionDelay: "300ms" }}
-        >
-          <div className="text-center">
-            <div
-              className={`
+            style={{ transitionDelay: "300ms" }}
+          >
+            <div className="text-center">
+              <div
+                className={`
               inline-flex items-center px-4 py-2 rounded-full bg-gradient-to-r ${gradientFrom} ${gradientTo} text-white text-sm font-medium mb-6
               ${getAnimationClasses("", "animate-pulse")}
             `}
-            >
-              🚀 Coming Soon
-            </div>
+              >
+                🚀 Coming Soon
+              </div>
 
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">
-              We're Building Something Amazing
-            </h2>
+              <h2 className="text-2xl font-bold text-gray-900 mb-4">
+                We're Building Something Amazing
+              </h2>
 
-            <p className="text-gray-600 mb-8">
-              This feature is currently under development. We're working hard to
-              bring you the best experience possible.
-            </p>
-            {/* 
+              <p className="text-gray-600 mb-8">
+                This feature is currently under development. We're working hard to
+                bring you the best experience possible.
+              </p>
+              {/* 
             {comingSoonFeatures.length > 0 && (
               <div className="space-y-3 mb-8">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">
@@ -220,11 +218,11 @@ const ModernPlaceholder: React.FC<{
                 🏠 Back to Dashboard
               </button>
             </div> */}
+            </div>
           </div>
-        </div>
 
-        {/* Progress Indicator */}
-        {/* <div
+          {/* Progress Indicator */}
+          {/* <div
           className={`
           bg-white rounded-xl p-6 text-center
           ${getAnimationClasses(
@@ -260,10 +258,10 @@ const ModernPlaceholder: React.FC<{
             75% Complete • Expected Launch: Coming Soon
           </p>
         </div> */}
+        </div>
       </div>
-    </div>
-  );
-};
+    );
+  };
 
 // Protected Route Component
 const ProtectedRoute: React.FC<{
@@ -366,14 +364,12 @@ function App() {
           }
         />
 
-        {/* Protected Routes with Layout */}
+        {/* Protected Routes */}
         <Route
           path="/dashboard"
           element={
             <ProtectedRoute>
-              <Layout>
-                <StudentDashboard />
-              </Layout>
+              <StudentDashboard />
             </ProtectedRoute>
           }
         />
@@ -394,9 +390,7 @@ function App() {
           path="/internship-program"
           element={
             <ProtectedRoute>
-              <Layout>
-                <InternshipProgram />
-              </Layout>
+              <InternshipProgram />
             </ProtectedRoute>
           }
         />
@@ -423,7 +417,7 @@ function App() {
           }
         />
 
-        <Route path="/live-classes" element={<ProtectedRoute><Layout><StudentLiveClassesPage /></Layout></ProtectedRoute>} />
+        <Route path="/live-classes" element={<ProtectedRoute><StudentLiveClassesPage /></ProtectedRoute>} />
         <Route path="/live-classes/:id/join" element={<ProtectedRoute><StudentZoomMeetingPage /></ProtectedRoute>} />
 
         {/* Support Route */}
@@ -431,9 +425,7 @@ function App() {
           path="/technical-assistance"
           element={
             <ProtectedRoute>
-              <Layout>
-                <TechnicalAssistancePage />
-              </Layout>
+              <TechnicalAssistancePage />
             </ProtectedRoute>
           }
         />
@@ -442,9 +434,7 @@ function App() {
           path="/queries"
           element={
             <ProtectedRoute>
-              <Layout>
-                <QueriesPage />
-              </Layout>
+              <QueriesPage />
             </ProtectedRoute>
           }
         />
@@ -453,9 +443,7 @@ function App() {
           path="/leave"
           element={
             <ProtectedRoute>
-              <Layout>
-                <LeaveRequestsPage />
-              </Layout>
+              <LeaveRequestsPage />
             </ProtectedRoute>
           }
         />

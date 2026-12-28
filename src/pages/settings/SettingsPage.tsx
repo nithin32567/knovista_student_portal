@@ -1,17 +1,47 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import { clsx } from "clsx";
-import { Lock, Eye, EyeOff, Check, AlertCircle } from "lucide-react";
+import { AlertCircle, Check, Eye, EyeOff, Lock } from "lucide-react";
 import type { RootState } from "../../store/store";
-import { useStudentChangePasswordMutation } from "../../store/api/apiSlice";
-import Layout from "../../components/layout/Layout";
-import Button from "../../components/ui/Button";
+import {
+  useGetStudentSectionsQuery,
+  useStudentChangePasswordMutation,
+} from "../../store/api/apiSlice";
+import StudentPortalShell, {
+  type StudentThemePreference,
+} from "../../components/student-dashboard/StudentPortalShell";
+
+const formatShortDate = (value?: string | null) => {
+  if (!value) return null;
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+};
 
 const SettingsPage: React.FC = () => {
   const { user } = useSelector((state: RootState) => state.auth);
   const [internType, setInternType] = useState<string | null>(null);
+  const [themePref, setThemePref] = useState<StudentThemePreference>(() => {
+    try {
+      const saved = localStorage.getItem("knovista-student-theme");
+      if (saved === "light" || saved === "dark" || saved === "system") {
+        return saved;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return "light";
+  });
+
   const [studentChangePassword, { isLoading }] =
     useStudentChangePasswordMutation();
+  const { data: sectionsData } = useGetStudentSectionsQuery(
+    { student_id: user?.id || 0 },
+    { skip: !user?.id }
+  );
 
   const [formData, setFormData] = useState({
     currentPassword: "",
@@ -30,24 +60,13 @@ const SettingsPage: React.FC = () => {
     text: string;
   } | null>(null);
 
-  // Get intern_type from localStorage or sessionStorage
   useEffect(() => {
-    const getInternType = () => {
-      // Check localStorage first (for rememberMe users)
-      let storedInternType = localStorage.getItem("knovista-intern-type");
-      
-      // If not found in localStorage, check sessionStorage
-      if (!storedInternType) {
-        storedInternType = sessionStorage.getItem("knovista-intern-type");
-      }
-      
-      setInternType(storedInternType);
-    };
-
-    getInternType();
+    const storedInternType =
+      localStorage.getItem("knovista-intern-type") ||
+      sessionStorage.getItem("knovista-intern-type");
+    setInternType(storedInternType);
   }, []);
 
-  // Check if intern_type is "demo"
   const isDemoIntern = internType === "demo";
   const isFormDisabled = isLoading || isDemoIntern;
 
@@ -57,7 +76,6 @@ const SettingsPage: React.FC = () => {
       ...prev,
       [name]: value,
     }));
-    // Clear message when user starts typing
     if (message) setMessage(null);
   };
 
@@ -72,7 +90,6 @@ const SettingsPage: React.FC = () => {
     e.preventDefault();
     setMessage(null);
 
-    // Check if intern_type is demo
     if (isDemoIntern) {
       setMessage({
         type: "error",
@@ -81,7 +98,6 @@ const SettingsPage: React.FC = () => {
       return;
     }
 
-    // Validation
     if (
       !formData.currentPassword ||
       !formData.newPassword ||
@@ -131,194 +147,364 @@ const SettingsPage: React.FC = () => {
           type: "success",
           text: result.message || "Password changed successfully",
         });
-        // Clear form
         setFormData({
           currentPassword: "",
           newPassword: "",
           confirmPassword: "",
         });
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const errObj = error as { data?: { message?: string }; message?: string };
       setMessage({
         type: "error",
         text:
-          error?.data?.message || error?.message || "Failed to change password",
+          errObj?.data?.message ||
+          errObj?.message ||
+          "Failed to change password",
       });
     }
   };
 
-  return (
-    <Layout>
-      <div className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-3xl mx-auto">
-          {/* Header */}
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900">
-              Settings
-            </h1>
-            <p className="mt-2 text-sm text-gray-600">
-              Manage your account settings and preferences
-            </p>
-          </div>
+  const primarySection = sectionsData?.data?.[0] ?? null;
+  const startLabel = formatShortDate(
+    primarySection?.actual_start_date || primarySection?.expected_start_date
+  );
+  const endLabel = formatShortDate(primarySection?.expected_end_date);
+  const programSummary = primarySection
+    ? `${primarySection.section_name}${
+        startLabel && endLabel ? `, ${startLabel} to ${endLabel}` : ""
+      }`
+    : null;
 
-          {/* Change Password Card */}
-          <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-            <div className="p-6 border-b border-gray-200">
-              <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 bg-primary-100/20 rounded-lg flex items-center justify-center">
-                  <Lock className="h-5 w-5 text-primary-600" />
-                </div>
-                <div>
-                  <h2 className="text-lg font-semibold text-gray-900">
-                    Change Password
-                  </h2>
-                  <p className="text-sm text-gray-600">
-                    Update your password to keep your account secure
-                  </p>
-                </div>
-              </div>
+  const inputStyle = {
+    backgroundColor: "var(--sd-surface)",
+    border: "1px solid var(--sd-border-strong)",
+    color: "var(--sd-text)",
+  };
+
+  return (
+    <StudentPortalShell
+      activeNav="settings"
+      themePreference={themePref}
+      onThemePreferenceChange={setThemePref}
+    >
+      <div className="flex max-w-[820px] flex-col gap-5">
+        {/* Heading (Figma 47:115) */}
+        <div>
+          <h1
+            className="text-[27px] leading-[32.4px] font-bold"
+            style={{ color: "var(--sd-text)" }}
+          >
+            Settings
+          </h1>
+          <p
+            className="mt-1 text-[14px] leading-[21px]"
+            style={{ color: "var(--sd-text-muted)" }}
+          >
+            Manage your appearance, account details, and password.
+          </p>
+        </div>
+
+        {/* Appearance Card (Figma 47:118) */}
+        <section className="sd-card p-5" aria-labelledby="sd-appearance-heading">
+          <h2
+            id="sd-appearance-heading"
+            className="text-[17px] leading-[22.1px] font-bold"
+            style={{ color: "var(--sd-text)" }}
+          >
+            Appearance
+          </h2>
+
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-3 py-3.5">
+            <div>
+              <p
+                className="text-[15px] leading-[23.25px] font-bold"
+                style={{ color: "var(--sd-text)" }}
+              >
+                Theme
+              </p>
+              <p
+                className="text-[13.5px] leading-[20.9px]"
+                style={{ color: "var(--sd-text-muted)" }}
+              >
+                System follows your phone or laptop setting
+              </p>
             </div>
 
-            <form onSubmit={handleSubmit} className="p-6 space-y-6">
-              {/* Message Alert */}
-              {message && (
-                <div
-                  className={clsx(
-                    "p-4 rounded-lg flex items-start space-x-3",
-                    message.type === "success"
-                      ? "bg-green-50/20 text-green-800"
-                      : "bg-red-50/20 text-red-800"
-                  )}
-                >
-                  {message.type === "success" ? (
-                    <Check className="h-5 w-5 flex-shrink-0 mt-0.5" />
-                  ) : (
-                    <AlertCircle className="h-5 w-5 flex-shrink-0 mt-0.5" />
-                  )}
-                  <p className="text-sm font-medium">{message.text}</p>
-                </div>
-              )}
-
-              {/* Current Password */}
-              <div>
-                <label
-                  htmlFor="currentPassword"
-                  className="block text-sm font-medium text-gray-700 mb-2"
-                >
-                  Current Password
-                </label>
-                <div className="relative">
-                  <input
-                    type={showPasswords.current ? "text" : "password"}
-                    id="currentPassword"
-                    name="currentPassword"
-                    value={formData.currentPassword}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-2.5 pr-10 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent text-gray-900 placeholder-gray-400 transition-colors duration-200"
-                    placeholder="Enter your current password"
-                    required
-                  />
+            <div
+              className="inline-flex h-[38px] items-center rounded-full p-[3px]"
+              style={{ backgroundColor: "var(--sd-track)" }}
+              role="radiogroup"
+              aria-label="Theme"
+            >
+              {(
+                [
+                  { id: "light", label: "Light" },
+                  { id: "dark", label: "Dark" },
+                  { id: "system", label: "System" },
+                ] as const
+              ).map((option) => {
+                const isSelected = themePref === option.id;
+                return (
                   <button
+                    key={option.id}
                     type="button"
-                    onClick={() => togglePasswordVisibility("current")}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors duration-200"
+                    role="radio"
+                    aria-checked={isSelected}
+                    onClick={() => setThemePref(option.id)}
+                    className="h-[32px] rounded-full px-3 text-[13px] leading-none transition"
+                    style={{
+                      backgroundColor: isSelected
+                        ? "var(--sd-surface)"
+                        : "transparent",
+                      color: isSelected
+                        ? "var(--sd-text)"
+                        : "var(--sd-text-secondary)",
+                      fontWeight: isSelected ? 600 : 500,
+                    }}
                   >
-                    {showPasswords.current ? (
-                      <EyeOff className="h-5 w-5" />
-                    ) : (
-                      <Eye className="h-5 w-5" />
-                    )}
+                    {option.label}
                   </button>
-                </div>
-              </div>
-
-              {/* New Password */}
-              <div>
-                <label
-                  htmlFor="newPassword"
-                  className="block text-sm font-medium text-gray-700 mb-2"
-                >
-                  New Password
-                </label>
-                <div className="relative">
-                  <input
-                    type={showPasswords.new ? "text" : "password"}
-                    id="newPassword"
-                    name="newPassword"
-                    value={formData.newPassword}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-2.5 pr-10 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent text-gray-900 placeholder-gray-400 transition-colors duration-200"
-                    placeholder="Enter your new password"
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => togglePasswordVisibility("new")}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors duration-200"
-                  >
-                    {showPasswords.new ? (
-                      <EyeOff className="h-5 w-5" />
-                    ) : (
-                      <Eye className="h-5 w-5" />
-                    )}
-                  </button>
-                </div>
-                <p className="mt-1 text-xs text-gray-500">
-                  Must be at least 6 characters long
-                </p>
-              </div>
-
-              {/* Confirm New Password */}
-              <div>
-                <label
-                  htmlFor="confirmPassword"
-                  className="block text-sm font-medium text-gray-700 mb-2"
-                >
-                  Confirm New Password
-                </label>
-                <div className="relative">
-                  <input
-                    type={showPasswords.confirm ? "text" : "password"}
-                    id="confirmPassword"
-                    name="confirmPassword"
-                    value={formData.confirmPassword}
-                    onChange={handleInputChange}
-                    className="w-full px-4 py-2.5 pr-10 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent text-gray-900 placeholder-gray-400 transition-colors duration-200"
-                    placeholder="Confirm your new password"
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => togglePasswordVisibility("confirm")}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors duration-200"
-                  >
-                    {showPasswords.confirm ? (
-                      <EyeOff className="h-5 w-5" />
-                    ) : (
-                      <Eye className="h-5 w-5" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {/* Submit Button */}
-              <div className="flex justify-end pt-4">
-                <Button
-                  type="submit"
-                  variant={isDemoIntern ? "ghost" : "primary"}
-                  size="md"
-                  loading={isLoading}
-                  disabled={isFormDisabled}
-                  title={isDemoIntern ? "Not available for demo accounts" : ""}
-                >
-                  {isLoading ? "Changing Password..." : "Change Password"}
-                </Button>
-              </div>
-            </form>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        </section>
+
+        {/* Account Card (Figma 47:207) */}
+        <section className="sd-card p-5" aria-labelledby="sd-account-heading">
+          <h2
+            id="sd-account-heading"
+            className="text-[17px] leading-[22.1px] font-bold"
+            style={{ color: "var(--sd-text)" }}
+          >
+            Account
+          </h2>
+
+          <div className="mt-1 flex flex-col">
+            <div className="sd-divider-b flex flex-wrap items-center justify-between gap-3 py-3.5 text-[15px] leading-[23.25px]">
+              <span style={{ color: "var(--sd-text-muted)" }}>Name</span>
+              <span style={{ color: "var(--sd-text)" }}>
+                {user?.name || "Student"}
+              </span>
+            </div>
+
+            {user?.email && (
+              <div className="sd-divider-b flex flex-wrap items-center justify-between gap-3 py-3.5 text-[15px] leading-[23.25px]">
+                <span style={{ color: "var(--sd-text-muted)" }}>Email</span>
+                <span style={{ color: "var(--sd-text)" }}>{user.email}</span>
+              </div>
+            )}
+
+            {programSummary && (
+              <div className="sd-divider-b flex flex-wrap items-center justify-between gap-3 py-3.5 text-[15px] leading-[23.25px]">
+                <span style={{ color: "var(--sd-text-muted)" }}>Program</span>
+                <span style={{ color: "var(--sd-text)" }}>
+                  {programSummary}
+                </span>
+              </div>
+            )}
+
+            {primarySection?.batch?.name && (
+              <div className="flex flex-wrap items-center justify-between gap-3 py-3.5 text-[15px] leading-[23.25px]">
+                <span style={{ color: "var(--sd-text-muted)" }}>Batch</span>
+                <span
+                  style={{
+                    color: "var(--sd-text)",
+                    fontFamily: "var(--sd-font-mono)",
+                  }}
+                >
+                  {primarySection.batch.name}
+                </span>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Change Password Card (preserving full existing functionality) */}
+        <section className="sd-card p-5" aria-labelledby="sd-password-heading">
+          <div className="sd-divider-b flex items-center gap-3 pb-4">
+            <span
+              className="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[12px]"
+              style={{
+                backgroundColor: "var(--sd-accent-soft)",
+                color: "var(--sd-accent-text)",
+              }}
+            >
+              <Lock size={19} strokeWidth={1.6} />
+            </span>
+            <div>
+              <h2
+                id="sd-password-heading"
+                className="text-[17px] leading-[22.1px] font-bold"
+                style={{ color: "var(--sd-text)" }}
+              >
+                Change Password
+              </h2>
+              <p
+                className="text-[13.5px] leading-[20px]"
+                style={{ color: "var(--sd-text-muted)" }}
+              >
+                Update your password to keep your account secure
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-4">
+            {message && (
+              <div
+                className="flex items-start gap-2.5 rounded-[12px] px-4 py-3 text-[13.5px] font-medium"
+                style={{
+                  backgroundColor:
+                    message.type === "success"
+                      ? "var(--sd-green-tint)"
+                      : "var(--sd-accent-soft)",
+                  color:
+                    message.type === "success"
+                      ? "var(--sd-green)"
+                      : "var(--sd-danger)",
+                }}
+                role="alert"
+              >
+                {message.type === "success" ? (
+                  <Check size={17} className="mt-0.5 flex-shrink-0" />
+                ) : (
+                  <AlertCircle size={17} className="mt-0.5 flex-shrink-0" />
+                )}
+                <span>{message.text}</span>
+              </div>
+            )}
+
+            {/* Current Password */}
+            <label className="flex flex-col gap-1.5">
+              <span
+                className="text-[13.5px] font-semibold"
+                style={{ color: "var(--sd-text)" }}
+              >
+                Current Password
+              </span>
+              <div className="relative">
+                <input
+                  type={showPasswords.current ? "text" : "password"}
+                  id="currentPassword"
+                  name="currentPassword"
+                  value={formData.currentPassword}
+                  onChange={handleInputChange}
+                  className="h-[42px] w-full rounded-[10px] pl-3.5 pr-10 text-[14px] outline-none"
+                  style={inputStyle}
+                  placeholder="Enter your current password"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => togglePasswordVisibility("current")}
+                  aria-label={
+                    showPasswords.current ? "Hide password" : "Show password"
+                  }
+                  className="absolute right-3 top-1/2 -translate-y-1/2 transition-opacity hover:opacity-75"
+                  style={{ color: "var(--sd-text-muted)" }}
+                >
+                  {showPasswords.current ? (
+                    <EyeOff size={18} />
+                  ) : (
+                    <Eye size={18} />
+                  )}
+                </button>
+              </div>
+            </label>
+
+            {/* New Password */}
+            <label className="flex flex-col gap-1.5">
+              <span
+                className="text-[13.5px] font-semibold"
+                style={{ color: "var(--sd-text)" }}
+              >
+                New Password
+              </span>
+              <div className="relative">
+                <input
+                  type={showPasswords.new ? "text" : "password"}
+                  id="newPassword"
+                  name="newPassword"
+                  value={formData.newPassword}
+                  onChange={handleInputChange}
+                  className="h-[42px] w-full rounded-[10px] pl-3.5 pr-10 text-[14px] outline-none"
+                  style={inputStyle}
+                  placeholder="Enter your new password"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => togglePasswordVisibility("new")}
+                  aria-label={
+                    showPasswords.new ? "Hide password" : "Show password"
+                  }
+                  className="absolute right-3 top-1/2 -translate-y-1/2 transition-opacity hover:opacity-75"
+                  style={{ color: "var(--sd-text-muted)" }}
+                >
+                  {showPasswords.new ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+              <span
+                className="text-[12px]"
+                style={{ color: "var(--sd-text-muted)" }}
+              >
+                Must be at least 6 characters long
+              </span>
+            </label>
+
+            {/* Confirm New Password */}
+            <label className="flex flex-col gap-1.5">
+              <span
+                className="text-[13.5px] font-semibold"
+                style={{ color: "var(--sd-text)" }}
+              >
+                Confirm New Password
+              </span>
+              <div className="relative">
+                <input
+                  type={showPasswords.confirm ? "text" : "password"}
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  value={formData.confirmPassword}
+                  onChange={handleInputChange}
+                  className="h-[42px] w-full rounded-[10px] pl-3.5 pr-10 text-[14px] outline-none"
+                  style={inputStyle}
+                  placeholder="Confirm your new password"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => togglePasswordVisibility("confirm")}
+                  aria-label={
+                    showPasswords.confirm ? "Hide password" : "Show password"
+                  }
+                  className="absolute right-3 top-1/2 -translate-y-1/2 transition-opacity hover:opacity-75"
+                  style={{ color: "var(--sd-text-muted)" }}
+                >
+                  {showPasswords.confirm ? (
+                    <EyeOff size={18} />
+                  ) : (
+                    <Eye size={18} />
+                  )}
+                </button>
+              </div>
+            </label>
+
+            <div className="flex justify-end pt-2">
+              <button
+                type="submit"
+                disabled={isFormDisabled}
+                title={isDemoIntern ? "Not available for demo accounts" : ""}
+                className="sd-btn-primary h-[40px] px-5 text-[14px] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isLoading ? "Changing Password..." : "Change Password"}
+              </button>
+            </div>
+          </form>
+        </section>
       </div>
-    </Layout>
+    </StudentPortalShell>
   );
 };
 
